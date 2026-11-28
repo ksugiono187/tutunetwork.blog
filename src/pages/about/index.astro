@@ -1,0 +1,114 @@
+---
+import { CircleCheck, Mail, Rss, ArrowRight } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TelegramIcon from '@/components/ui/TelegramIcon.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { getPublishedPosts } from '@/utils/blog';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="关于我们"
+  description={`了解 ${SITE_CONFIG.name} 的定位、测评原则、网络指南内容方向与联系方式。`}
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <!-- Bio Card -->
+    <section class="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <img
+          src={SITE_CONFIG.author.avatar}
+          alt={SITE_CONFIG.author.name}
+          width="88"
+          height="88"
+          class="h-22 w-22 rounded-3xl object-cover ring-1 ring-black/5 shadow-sm dark:ring-white/10"
+        />
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
+              {SITE_CONFIG.name}
+            </h1>
+            <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-medium text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+              {SITE_CONFIG.domain}
+            </span>
+          </div>
+          <p class="mt-1 text-sm font-medium text-[var(--accent)]">{SITE_CONFIG.author.role}</p>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {SITE_CONFIG.author.bio}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3 border-t border-[var(--border-subtle)] pt-5 text-xs">
+        <a
+          href={SITE_CONFIG.telegram.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2 font-medium text-sky-700 transition-colors hover:border-sky-400 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-300"
+        >
+          <TelegramIcon class="h-3.5 w-3.5" />
+          <span>{SITE_CONFIG.telegram.label} (@tutunetwork)</span>
+        </a>
+        <a
+          href={`mailto:${SITE_CONFIG.author.email}`}
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Mail class="h-3.5 w-3.5" />
+          <span>{SITE_CONFIG.author.email}</span>
+        </a>
+        <a
+          href="/rss.xml"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Rss class="h-3.5 w-3.5" />
+          <span>订阅 RSS ({posts.length} 篇)</span>
+        </a>
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
+        >
+          <span>开始阅读</span>
+          <ArrowRight class="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </section>
+
+    <!-- Editorial Principles -->
+    <section class="mt-10">
+      <h2 class="mb-5 text-xl font-bold text-[var(--text-primary)]">内容原则与站点理念</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {SITE_CONFIG.author.principles.map((p) => (
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div class="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[var(--accent)] dark:bg-indigo-950/70">
+              <CircleCheck class="h-4 w-4" />
+            </div>
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">{p.title}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{p.description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-[var(--text-primary)]">框架与技术栈</h2>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        本站围绕内容优先与极速加载构建，围绕科学上网配置指南与<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>实测选型整理长期笔记，同时摒弃冗余运行时脚本，确保在任何网络环境下都能即时呈现：
+      </p>
+      <ul class="mt-4 grid gap-3 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
+        <li class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+          <strong class="text-[var(--text-primary)]">核心引擎：</strong> Astro + TypeScript Content Layer（Zod 类型校验）
+        </li>
+        <li class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+          <strong class="text-[var(--text-primary)]">排版样式：</strong> Tailwind CSS v4 + 双主题（浅色/深色平滑切换）
+        </li>
+        <li class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+          <strong class="text-[var(--text-primary)]">写作格式：</strong> Markdown / MDX + Shiki 语法高亮与一键复制
+        </li>
+        <li class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+          <strong class="text-[var(--text-primary)]">发现能力：</strong> 全站 ⌘K 检索、RSS 2.0、Sitemap 与结构化 JSON-LD
+        </li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

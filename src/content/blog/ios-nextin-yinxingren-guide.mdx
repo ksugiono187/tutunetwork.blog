@@ -1,0 +1,238 @@
+---
+title: 'iOS 客户端 Nextin 下载与安装教程：站点识别码 yxr 接入「隐形人」全步骤详解'
+description: '以主力品牌「隐形人」为例，手把手演示 iPhone / iPad 切换外区 Apple ID 下载 Nextin（Clash Mihomo 内核）、输入站点识别码 yxr 注册登录、开启 VPN 权限及优选香港/日本节点完整教程。'
+pubDate: 2026-11-28
+category: network
+tags:
+  - 科学上网
+  - iOS教程
+  - Nextin
+  - Clash
+series: network-handbook
+seriesOrder: 5
+featured: true
+keyTakeaways:
+  - 'Nextin 基于 Clash Meta (Mihomo) 内核开发（NEXTIN INC 出品），免去手动复制 YAML 订阅，输入站点识别码 yxr 即可直连绑定「隐形人」。'
+  - '务必仅在【App Store】内切换外区 Apple ID 下载应用，切勿在系统【设置】中的 iCloud 登录陌生账号，下载完成后即可切回日常国区 ID。'
+  - '开启连接并授予 iOS VPN 配置权限后，建议在【选择节点】中优先选择延迟更低的香港或日本专线节点。'
+---
+
+对于 iPhone、iPad 用户来说，配置代理客户端最容易卡在「不知去哪找外区安装包」「手动复制订阅链接频繁报错」两件事上。
+
+**Nextin**（由 `NEXTIN INC` 开发者打造、基于 **Clash Meta / Mihomo** 内核）提供了原生的 SwiftUI 中文界面，最大的特点是支持 **站点识别码直接导入**——无需反复复制冗长订阅网址，只要在首次进入时填入本站主推品牌 **「隐形人」** 的专属识别码 **`yxr`**，就能直接完成账号登录与规则配置。
+
+<div class="not-prose my-6 flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex items-center gap-4">
+    <img
+      src="/images/tutorials/nextin/nextin-logo.jpg"
+      alt="Nextin iOS 客户端官方图标"
+      width="64"
+      height="64"
+      class="h-16 w-16 shrink-0 rounded-2xl border border-[var(--border-subtle)] object-cover shadow-xs"
+    />
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+          iOS / iPadOS 客户端
+        </span>
+        <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+          Clash Mihomo 内核
+        </span>
+      </div>
+      <h2 class="mt-1.5 text-lg font-bold text-[var(--text-primary)]">
+        Nextin × 隐形人专属接入参数
+      </h2>
+      <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
+        站点识别码：<code class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono font-bold text-[var(--accent)]">yxr</code> · 官网下单享 8 折（无次数限制）优惠码：<code class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono font-bold text-[var(--accent)]">tutunetwork888</code>
+      </p>
+    </div>
+  </div>
+  <a
+    href="/airports/yinxingren/"
+    class="inline-flex shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+  >
+    查看隐形人套餐与优惠码 →
+  </a>
+</div>
+
+<Callout type="warning" title="操作前的重要安全提醒">
+  <p>1. <strong>仅退出【App Store】登录，切勿退出系统【设置】中的 Apple ID（iCloud）</strong>！避免手机照片、通讯录误同步或触发锁机风险。</p>
+  <p>2. 本篇演示以 <strong>隐形人</strong>（站点识别码 <code>yxr</code>）作为示范机场品牌；如需先挑选年付或月付配套，可前往 <a href="/airports/yinxingren/#plans">隐形人九档套餐对照表</a> 了解规格。</p>
+</Callout>
+
+---
+
+## 第一部分：获取外区应用与登录「隐形人」专属站点
+
+### 第 1 步：切换至非中国大陆区 App Store 账号
+
+由于中国区 App Store 商店政策限制未上架相关代理工具，下载前需要先切换外区（如美区、港区、日区或台区）Apple ID：
+
+1. 在 iPhone 桌面找到并打开蓝色的 **【App Store】**；
+2. 点击屏幕右上角的 **个人头像** 图标进入「账户」页面；
+3. **一直向下滑动到页面最底部**，点击红色/蓝色的 **【退出登录】**，随后在顶部重新登录提前准备好的外区 Apple ID。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-01-apple-id.jpg"
+    alt="在 iPhone 上打开 App Store、点击右上角头像并下滑退出登录"
+    loading="lazy"
+    class="w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：仅需在 App Store 右上角账户页下滑退出原账号，换登外区 ID 即可
+  </figcaption>
+</figure>
+
+---
+
+### 第 2 步：在 App Store 搜索并下载安装 Nextin
+
+1. 登录外区账号后，点击 App Store 右下角 **【搜索】**，输入关键词 **`nextin`**；
+2. 认准蓝白渐变双线 `N` 字图标、标题为 **Nextin（Proxy client powered by Clash）**、开发者署名为 **`NEXTIN INC`** 的正版应用；
+3. 点击右侧 **【Get / 获取】** 完成下载与安装，安装完毕后点击 **【打开】** 启动客户端。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-02-appstore-get.jpg"
+    alt="在 App Store 搜索 Nextin 并点击 Get 获取下载"
+    loading="lazy"
+    class="max-h-[520px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：核对图标及开发者 NEXTIN INC 后点击 Get 下载（下载完成即可把 App Store 切回原国区 ID）
+  </figcaption>
+</figure>
+
+---
+
+### 第 3 步：输入「隐形人」站点识别码 `yxr`
+
+1. 首次打开 Nextin 后，首页会直接展示站点识别码输入框；
+2. 点击输入框，准确填入小写字母 **`yxr`**（对应本站主推品牌「隐形人」专属标识）；
+3. 点击下方白色按钮 **【下一步】** 进入品牌专属账号门户。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-03-site-code.jpg"
+    alt="在 Nextin 启动页面输入站点识别码 yxr 并点击下一步"
+    loading="lazy"
+    class="max-h-[540px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：输入隐形人专属站点识别码 yxr，无需手工粘贴订阅链接
+  </figcaption>
+</figure>
+
+---
+
+### 第 4 步：注册新账号或登录已有「隐形人」账号
+
+通过识别码验证后，界面顶部会出现 **隐形人** 品牌名称与标志：
+
+- **还没有账号的新用户**：可点击密码栏左下方的 **「注册账号」** 完成新用户注册；如果打算提前选定配套并享受 8 折立减优惠，也可先通过 <LinkCard title="隐形人专属推荐入口" description="注册购买与复购均享 8 折且无使用次数限制的专属优惠码 tutunetwork888，支持年付轻量至 1.6TB 团队全档位。" href="/airports/yinxingren/" badge="8折不限次" /> 了解各档套餐后注册。
+- **已有账号的用户**：直接输入您的注册 **邮箱** 与 **用户密码**，点击 **【登入】** 即可自动同步订阅配置与 Rule 分流规则。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-04-login.jpg"
+    alt="Nextin 隐形人专属登录页：支持直接注册账号或输入邮箱密码登入"
+    loading="lazy"
+    class="max-h-[540px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：填入隐形人账户邮箱与密码登入，或点击左下方「注册账号」开通
+  </figcaption>
+</figure>
+
+---
+
+## 第二部分：授权系统权限、一键连接与优选线路指南
+
+完成登录进入 **隐形人** 专属控制台后，按照以下四步即可快速联网、完成首次系统授权并挑出最快节点：
+
+### 第 5 步：确认【规则】模式并点击【未连接】按钮发起连接
+
+1. 进入 Nextin 主界面后，可以看到左下角实时显示的「隐形人」剩余流量配额；
+2. 建议先扫一眼右下角的 **【代理模式】**，确认处于 **`规则`（Rule）** 状态（避免国内网站绕行）；
+3. 直接点击画面正中央大圆形的 **【未连接】** 电源按钮即可触发启动。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-05-connect.jpg"
+    alt="Nextin 主界面示意图：确认代理模式为规则，点击中央未连接按钮开始连接"
+    loading="lazy"
+    class="max-h-[540px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：确认「代理模式」保持为「规则」，点击中央「未连接」大按钮发起连接
+  </figcaption>
+</figure>
+
+---
+
+### 第 6 步：依次点击【继续】与系统【允许】完成 VPN 权限授权
+
+首次建立加密隧道时，系统会连续弹出两个确认提示（仅需首次使用授权一次）：
+
+1. 先在 App 内的 **「VPN 设置与隐私」** 说明窗中点击右下角 **【继续】**；
+2. 紧接着会触发 iOS 系统弹窗 **「“Nextin”想添加 VPN 配置」**，点击左侧 **【允许】**，并使用 Face ID、触控 ID 或输入 **手机锁屏密码** 完成验证，主界面电源按钮随即切换为“已连接”。
+
+<div class="not-prose my-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure class="flex flex-col items-center">
+    <img
+      src="/images/tutorials/nextin/step-06-vpn-privacy.jpg"
+      alt="在 Nextin VPN 设置与隐私弹窗点击继续"
+      loading="lazy"
+      class="max-h-[520px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+    />
+    <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+      （1）在应用内「VPN 设置与隐私」提示窗点击「继续」
+    </figcaption>
+  </figure>
+
+  <figure class="flex flex-col items-center">
+    <img
+      src="/images/tutorials/nextin/step-07-vpn-allow.jpg"
+      alt="在 iOS 系统添加 VPN 配置弹窗点击允许并验证锁屏密码"
+      loading="lazy"
+      class="max-h-[520px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+    />
+    <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+      （2）在系统「想添加 VPN 配置」弹窗点击「允许」并验证锁屏密码
+    </figcaption>
+  </figure>
+</div>
+
+---
+
+### 第 7–8 步：点击【选择节点】并用⚡闪电测速，优选低延迟（香港 / 日本）线路
+
+1. 返回首页右下角点击 **【选择节点】** 进入线路列表；
+2. 若界面顶部或节点右侧显示未测速/超时，可先点击右上角 **闪电 `⚡` 图标**（刷新延迟测速；其左侧圆箭头 `↻` 用于同步最新订阅节点）；
+3. **节点挑选建议**：
+   - 想省心自动切换：直接保持选中列表顶部的 **`自动选择（Url-Test）`**，客户端会自动分配当前延迟表现最好的节点；
+   - 想手动指定地区：结合本站 [精选机场推荐](/airports/) 的路线评价思路以及对隐形人 60 条 IEPL 专线的 [晚高峰测速深度解析](/airports/yinxingren/#benchmark)，日常浏览、极速网页与 4K/8K 超清观影优先挑延迟数值最低（`ms` 越小越快）的 **香港**（实测 TLS RTT 仅 23–34 ms）或 **日本** 节点；需要访问北美区 AI / 流媒体时再切换至低延迟新加坡或美国编号。
+
+<figure class="not-prose my-5 flex flex-col items-center">
+  <img
+    src="/images/tutorials/nextin/step-08-nodes.jpg"
+    alt="在 Nextin 选择节点页面测速显示日本节点 47 ms 与 48 ms 绿色低延迟数值，点击右上角闪电图标可刷新测速"
+    loading="lazy"
+    class="max-h-[540px] w-auto rounded-2xl border border-[var(--border-subtle)] shadow-sm"
+  />
+  <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+    图示：测速后右侧会显示绿色毫秒延迟（如 47 ms / 48 ms），点击右上角「⚡ 闪电」可刷新测速并择优切换香港或日本节点
+  </figcaption>
+</figure>
+
+<Callout type="tip" title="使用完记得切回原国区 App Store">
+  <p>成功安装 Nextin 并正常连接网络后，如果平时还要更新国内日常 App 或使用微信支付购买，建议再次打开 <strong>【App Store】→ 右上角头像 → 退出登录</strong>，重新登录回您自己的常用国区 Apple ID。已经下载好的 Nextin 不会受任何影响，依然可以正常更新节点与使用。</p>
+</Callout>
+
+---
+
+**关联延伸指南**：
+- 返回科学上网新手入门中心：[查看全平台客户端官方文档与原理科普](/tutorials/)
+- 了解隐形人 9 档配套方案及 8 折优惠：[查看隐形人机场详情页（8 折不限次优惠码 `tutunetwork888`）](/airports/yinxingren/)
+- 遇到特定站点解析缓慢或打不开？[前往 DNS 防泄漏排查与延迟优化教程](/blog/dns-leak-prevention-and-latency-tuning/)

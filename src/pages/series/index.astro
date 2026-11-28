@@ -1,0 +1,94 @@
+---
+import { Layers, ArrowRight } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { getAllSeries, getPostUrl, getPublishedPosts } from '@/utils/blog';
+import AirportPillarBanner from '@/components/blog/AirportPillarBanner.astro';
+
+const posts = await getPublishedPosts();
+const seriesList = getAllSeries(posts);
+---
+
+<BaseLayout
+  title="专题专栏"
+  description={`${SITE_CONFIG.name} 的系列化专栏与系统实战指南。`}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <header class="mb-10 border-b border-[var(--border-subtle)] pb-8">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+        Topic Series
+      </span>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+        专题专栏
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">
+        由文章 frontmatter 中的 <code class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-xs">series</code> 字段自动聚合生成，按章节顺序组织长线主题；实操部署时也可配合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>选择可靠的专线节点。
+      </p>
+    </header>
+
+    {seriesList.length > 0 ? (
+      <div class="grid gap-6 md:grid-cols-2">
+        {seriesList.map(({ meta, count, posts: seriesPosts }) => (
+          <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--accent)]">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+                  <Layers class="h-5 w-5" />
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    {meta.subtitle}
+                  </span>
+                  <h2 class="text-lg font-bold text-[var(--text-primary)]">
+                    <a href={`/series/${meta.slug}/`} class="hover:text-[var(--accent)]">
+                      {meta.title}
+                    </a>
+                  </h2>
+                </div>
+              </div>
+              <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                {count} 篇
+              </span>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {meta.description}
+            </p>
+
+            <ol class="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-4">
+              {seriesPosts.map((sp, idx) => (
+                <li>
+                  <a
+                    href={getPostUrl(sp)}
+                    class="flex items-center gap-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                  >
+                    <span class="font-mono text-xs text-[var(--text-muted)]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span class="truncate">{sp.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+
+            <div class="mt-5">
+              <a
+                href={`/series/${meta.slug}/`}
+                class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+              >
+                <span>浏览专栏完整目录</span>
+                <ArrowRight class="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-12 text-center text-sm text-[var(--text-muted)]">
+        暂无专栏文章。在任意文章 frontmatter 中添加 <code>series</code> 即可自动创建专题专栏。
+      </div>
+    )}
+
+    <AirportPillarBanner contextTitle="专题专栏矩阵" />
+  </div>
+</BaseLayout>

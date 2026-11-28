@@ -1,0 +1,72 @@
+---
+import { ArrowLeft, ChevronRight, FlaskConical } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CostCalculatorTool from '@/components/lab/CostCalculatorTool.astro';
+import ClashConfigGeneratorTool from '@/components/lab/ClashConfigGeneratorTool.astro';
+import SubscriptionInspectorTool from '@/components/lab/SubscriptionInspectorTool.astro';
+import NetworkProbeTool from '@/components/lab/NetworkProbeTool.astro';
+import { SITE_CONFIG } from '@/config/site';
+---
+
+<BaseLayout
+  title="科学上网实用工具实验室"
+  description={`${SITE_CONFIG.name} 的浏览器端科学上网实用工具实验室：包含机场优惠折后单 GB 性价比计算器、Clash/Mihomo 分流配置生成器、订阅本地体检工具与延迟自检面板。`}
+  keywords="机场折后价计算器,Clash规则生成器,订阅体检,Base64订阅解析,网络延迟自检,科学上网工具"
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <a href="/tools/" class="hover:text-[var(--accent)]">网络工具</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">科学上网实用工具实验室</span>
+    </nav>
+
+    <header class="mb-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300">
+            <FlaskConical class="h-3.5 w-3.5" />
+            <span>Utility Lab · {SITE_CONFIG.name}</span>
+          </div>
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            科学上网实用工具实验室
+          </h1>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            面向高频出海用户的 4 款零上传纯前端交互工具：先算清折后单 GB 成本、生成抗波动 <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">url-test</code> 分流配置并自检订阅倍率；挑选高性价比专线时，可直接结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单内的各家 60 节点实测结果一起对比。
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2 text-xs">
+            <a href="#cost-calculator" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              折后价与单 GB 计算
+            </a>
+            <a href="#clash-generator" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              Clash 分流规则生成
+            </a>
+            <a href="#sub-inspector" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              订阅节点本地体检
+            </a>
+            <a href="#network-check" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              本地延迟自检
+            </a>
+          </div>
+        </div>
+
+        <a
+          href="/tools/"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <ArrowLeft class="h-4 w-4" />
+          <span>基础命令工具</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="space-y-10">
+      <CostCalculatorTool />
+      <ClashConfigGeneratorTool />
+      <SubscriptionInspectorTool />
+      <NetworkProbeTool />
+    </div>
+  </div>
+</BaseLayout>

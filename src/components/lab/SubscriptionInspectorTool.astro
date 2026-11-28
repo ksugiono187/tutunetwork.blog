@@ -1,0 +1,312 @@
+---
+import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
+---
+
+<section
+  id="sub-inspector"
+  class="scroll-mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8"
+  aria-labelledby="sub-inspector-heading"
+>
+  <div class="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300">
+        <Search class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>工具 03 · 零上传纯前端内存解析</span>
+      </div>
+      <h2 id="sub-inspector-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        订阅文本 & 节点列表本地体检工具
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        粘贴 Base64 订阅内容、代理 URI（<code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vless://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">ss://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">trojan://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vmess://</code>）或 Clash <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">proxies</code> 片段，本地秒算地区数量、协议与高倍率节点警告。
+      </p>
+    </div>
+
+    <div class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/90 bg-emerald-50/80 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+      <ShieldCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>纯浏览器内存运行 · 绝不上传服务器</span>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <label for="sub-raw-input" class="text-xs font-semibold text-[var(--text-muted)]">
+          输入节点列表或 Base64 订阅原文
+        </label>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="sub-demo-btn"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+          >
+            <Sparkles class="h-3 w-3" />
+            <span>载入演示样本</span>
+          </button>
+          <button
+            type="button"
+            id="sub-clear-btn"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          >
+            <X class="h-3 w-3" />
+            <span>清空</span>
+          </button>
+        </div>
+      </div>
+
+      <textarea
+        id="sub-raw-input"
+        rows="11"
+        placeholder="在此粘贴订阅解码原文、Base64 字符串或 YAML `- name: HK香港01 ...` 片段..."
+        class="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5 lg:col-span-6">
+      <div class="space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">识别节点总数</div>
+            <div id="sub-stat-total" class="mt-1 font-mono text-xl font-extrabold text-[var(--text-primary)]">0</div>
+          </div>
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">主流协议种类</div>
+            <div id="sub-stat-protos" class="mt-1 font-mono text-xl font-extrabold text-[var(--accent)]">0</div>
+          </div>
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">高倍率节点</div>
+            <div id="sub-stat-mult" class="mt-1 font-mono text-xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">地区分布统计</div>
+          <div id="sub-regions-box" class="flex flex-wrap gap-1.5 text-xs text-[var(--text-muted)]">
+            <span>等待输入或点击「载入演示样本」...</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">协议类型明细</div>
+          <div id="sub-protos-box" class="flex flex-wrap gap-1.5 text-xs text-[var(--text-muted)]">
+            <span>—</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">高倍率提醒（&gt; 1.0x）</div>
+          <div id="sub-mult-box" class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs text-[var(--text-secondary)]">
+            暂未检测到非 1x 高倍率标记；若当前机场主力节点存在 2x–5x 消耗放大，也可对比<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单中全系 1.0x 不放大线路。
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-decode-hint" class="text-[11px] text-[var(--text-muted)]">
+        支持自动识别纯 URI 行、URL-Safe Base64 密文及 Clash YAML `name:` 行。
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSubscriptionInspector() {
+    const inputEl = document.getElementById('sub-raw-input') as HTMLTextAreaElement | null;
+    const demoBtn = document.getElementById('sub-demo-btn');
+    const clearBtn = document.getElementById('sub-clear-btn');
+    const statTotal = document.getElementById('sub-stat-total');
+    const statProtos = document.getElementById('sub-stat-protos');
+    const statMult = document.getElementById('sub-stat-mult');
+    const regionsBox = document.getElementById('sub-regions-box');
+    const protosBox = document.getElementById('sub-protos-box');
+    const multBox = document.getElementById('sub-mult-box');
+    const decodeHint = document.getElementById('sub-decode-hint');
+
+    if (!inputEl || !demoBtn || !clearBtn) return;
+    if (inputEl.dataset.bound === 'true') return;
+    inputEl.dataset.bound = 'true';
+
+    const escapeHtml = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+
+    const tryDecodeBase64 = (raw: string): { text: string; decoded: boolean } => {
+      const compact = raw.replace(/\s+/g, '');
+      if (compact.includes('://') || /(^|\n)\s*-?\s*name\s*:/i.test(raw)) {
+        return { text: raw, decoded: false };
+      }
+      if (/^[A-Za-z0-9+/_-]{16,}={0,2}$/.test(compact)) {
+        try {
+          const norm = compact.replace(/-/g, '+').replace(/_/g, '/');
+          const bin = atob(norm);
+          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+          const decodedText = new TextDecoder().decode(bytes);
+          if (decodedText.includes('://')) return { text: decodedText, decoded: true };
+        } catch {
+          // keep original if not valid base64
+        }
+      }
+      return { text: raw, decoded: false };
+    };
+
+    const detectRegion = (name: string): string => {
+      if (/香港|HK|Hong\s*Kong|🇭🇰/i.test(name)) return '香港 HK';
+      if (/日本|东京|大阪|JP|Japan|🇯🇵/i.test(name)) return '日本 JP';
+      if (/新加坡|狮城|SG|Singapore|🇸🇬/i.test(name)) return '新加坡 SG';
+      if (/台湾|台北|TW|Taiwan|🇹🇼/i.test(name)) return '台湾 TW';
+      if (/美国|洛杉矶|圣何塞|纽约|US|America|🇺🇸/i.test(name)) return '美国 US';
+      if (/英国|德国|法国|欧洲|UK|DE|FR|NL|🇬🇧|🇩🇪/i.test(name)) return '欧洲地区';
+      return '其他地区';
+    };
+
+    const analyze = () => {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        if (statTotal) statTotal.textContent = '0';
+        if (statProtos) statProtos.textContent = '0';
+        if (statMult) statMult.textContent = '0';
+        if (regionsBox) regionsBox.innerHTML = '<span>等待输入或点击「载入演示样本」...</span>';
+        if (protosBox) protosBox.innerHTML = '<span>—</span>';
+        if (multBox) {
+          multBox.innerHTML =
+            '暂未检测到非 1x 高倍率标记；若当前机场主力节点存在 2x–5x 消耗放大，也可对比<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单中全系 1.0x 不放大线路。';
+        }
+        if (decodeHint) decodeHint.textContent = '支持自动识别纯 URI 行、URL-Safe Base64 密文及 Clash YAML `name:` 行。';
+        return;
+      }
+
+      const { text, decoded } = tryDecodeBase64(raw);
+      if (decodeHint) {
+        decodeHint.textContent = decoded ? '已自动解码 Base64 订阅内容并提取明文节点列表。' : '已按明文节点 / YAML 格式解析完成（全程本地运行）。';
+      }
+
+      const nodes: Array<{ name: string; proto: string }> = [];
+      const lines = text.split(/\r?\n/);
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        const uriMatch = trimmed.match(/^(vless|vmess|trojan|ss|ssr|hysteria2|hy2|anytls|tuic):\/\/(.+)$/i);
+        if (uriMatch) {
+          const scheme = uriMatch[1].toLowerCase();
+          const protoMap: Record<string, string> = {
+            vless: 'VLESS',
+            vmess: 'VMess',
+            trojan: 'Trojan',
+            ss: 'Shadowsocks',
+            ssr: 'SSR',
+            hysteria2: 'Hysteria2',
+            hy2: 'Hysteria2',
+            anytls: 'AnyTLS',
+            tuic: 'TUIC',
+          };
+          let nodeName = trimmed;
+          if (scheme === 'vmess') {
+            try {
+              const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(uriMatch[2].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+              if (payload.ps) nodeName = String(payload.ps);
+            } catch {
+              const hashIdx = trimmed.indexOf('#');
+              nodeName = hashIdx >= 0 ? trimmed.slice(hashIdx + 1) : 'VMess Node';
+            }
+          } else {
+            const hashIdx = trimmed.indexOf('#');
+            nodeName = hashIdx >= 0 ? trimmed.slice(hashIdx + 1) : `${protoMap[scheme] ?? scheme} Node`;
+          }
+          try {
+            nodeName = decodeURIComponent(nodeName);
+          } catch {
+            // keep undecoded string
+          }
+          nodes.push({ name: nodeName, proto: protoMap[scheme] ?? scheme.toUpperCase() });
+          continue;
+        }
+
+        const yamlMatch = trimmed.match(/^(?:-\s*)?name:\s*['"]?([^'",}]+)['"]?/i);
+        if (yamlMatch) {
+          const typeMatch = trimmed.match(/\btype:\s*['"]?([a-z0-9_-]+)['"]?/i);
+          nodes.push({
+            name: yamlMatch[1].trim(),
+            proto: typeMatch ? typeMatch[1].toUpperCase() : 'Clash YAML',
+          });
+        }
+      }
+
+      const regionCounts = new Map<string, number>();
+      const protoCounts = new Map<string, number>();
+      const highMultipliers: Array<{ name: string; mult: string }> = [];
+
+      for (const n of nodes) {
+        const reg = detectRegion(n.name);
+        regionCounts.set(reg, (regionCounts.get(reg) ?? 0) + 1);
+        protoCounts.set(n.proto, (protoCounts.get(n.proto) ?? 0) + 1);
+
+        const m = n.name.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:x|倍)/i);
+        if (m) {
+          const val = Number.parseFloat(m[1]);
+          if (val > 1.01) highMultipliers.push({ name: n.name, mult: `${m[1]}x` });
+        }
+      }
+
+      if (statTotal) statTotal.textContent = String(nodes.length);
+      if (statProtos) statProtos.textContent = String(protoCounts.size);
+      if (statMult) statMult.textContent = String(highMultipliers.length);
+
+      if (regionsBox) {
+        regionsBox.innerHTML =
+          nodes.length === 0
+            ? '<span class="text-rose-600 dark:text-rose-400">未识别出标准代理 URI 或 Clash name 字段，请检查格式。</span>'
+            : [...regionCounts.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .map(
+                  ([k, v]) =>
+                    `<span class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-medium text-[var(--text-primary)]">${escapeHtml(k)} <strong class="font-mono text-[var(--accent)]">${v}</strong></span>`,
+                )
+                .join('');
+      }
+
+      if (protosBox) {
+        protosBox.innerHTML =
+          protoCounts.size === 0
+            ? '<span>—</span>'
+            : [...protoCounts.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .map(
+                  ([k, v]) =>
+                    `<span class="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">${escapeHtml(k)}: ${v}</span>`,
+                )
+                .join('');
+      }
+
+      if (multBox) {
+        multBox.innerHTML =
+          highMultipliers.length > 0
+            ? `<div class="font-semibold text-amber-700 dark:text-amber-300">发现 ${highMultipliers.length} 个标注非 1x 高倍率节点（流量将按倍率加速扣减）：</div><div class="mt-1.5 flex flex-wrap gap-1.5">${highMultipliers
+                .slice(0, 8)
+                .map((x) => `<span class="rounded bg-amber-50 px-2 py-0.5 font-mono text-[11px] text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">${escapeHtml(x.name)}</span>`)
+                .join('')}</div>`
+            : '未检测到显式 >1.0x 高倍率节点标签；在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>收录的 9 大品牌中也以 1.0x 真实计费为主。';
+      }
+    };
+
+    demoBtn.addEventListener('click', () => {
+      inputEl.value = [
+        'vless://00000000-0000-0000-0000-000000000001@example.com:443#HK香港01-IEPL',
+        'anytls://demo@example.com:443#HK香港02-AnyTLS',
+        'vless://00000000-0000-0000-0000-000000000002@example.com:443#JP日本01-东京专线',
+        'trojan://demo@example.com:443#SG新加坡01',
+        'vless://00000000-0000-0000-0000-000000000003@example.com:443#US美国01-AI专线',
+        'hysteria2://demo@example.com:443#TW台湾01-2x高倍备用',
+      ].join('\n');
+      analyze();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputEl.value = '';
+      analyze();
+    });
+
+    inputEl.addEventListener('input', analyze);
+  }
+
+  initSubscriptionInspector();
+  document.addEventListener('astro:page-load', initSubscriptionInspector);
+</script>

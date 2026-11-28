@@ -1,0 +1,117 @@
+---
+import { Calendar, Clock, Layers, ArrowRight } from '@lucide/astro';
+import { getCategoryMeta, getSeriesMeta } from '@/config/taxonomy';
+import { TONE_CLASSES } from '@/utils/tone';
+import { formatDate } from '@/utils/date';
+import { getPostUrl, estimateReadingStats, type BlogPost } from '@/utils/blog';
+
+export interface Props {
+  post: BlogPost;
+  variant?: 'default' | 'featured' | 'compact';
+  readingTimeText?: string;
+}
+
+const { post, variant = 'default', readingTimeText } = Astro.props;
+const category = getCategoryMeta(post.data.category);
+const tone = TONE_CLASSES[category.tone];
+const series = post.data.series ? getSeriesMeta(post.data.series) : null;
+const postUrl = getPostUrl(post);
+const estimatedMinutes = readingTimeText ?? estimateReadingStats(post.body).text;
+---
+
+<article
+  class:list={[
+    'group relative flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
+    tone.borderHover,
+    variant === 'featured' ? 'p-6 sm:p-7' : variant === 'compact' ? 'p-4 sm:p-5' : 'p-5 sm:p-6',
+  ]}
+>
+  <div>
+    <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+      <a
+        href={`/categories/${category.slug}/`}
+        class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium transition-opacity hover:opacity-85 ${tone.badge}`}
+      >
+        <span class={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
+        {category.name}
+      </a>
+
+      {series && (
+        <a
+          href={`/series/${series.slug}/`}
+          class="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Layers class="h-3 w-3" />
+          <span>{series.title}</span>
+        </a>
+      )}
+
+      {post.data.featured && variant !== 'compact' && (
+        <span class="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          精选
+        </span>
+      )}
+
+      {post.data.draft && (
+        <span class="rounded-full bg-rose-100 px-2 py-0.5 font-medium text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+          草稿
+        </span>
+      )}
+    </div>
+
+    <h3
+      class:list={[
+        'font-bold tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]',
+        variant === 'featured' ? 'text-xl sm:text-2xl leading-snug' : 'text-lg leading-snug',
+      ]}
+    >
+      <a href={postUrl} class="after:absolute after:inset-0 after:content-[''] focus:outline-none">
+        {post.data.title}
+      </a>
+    </h3>
+
+    <p
+      class:list={[
+        'mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]',
+        variant === 'compact' ? 'line-clamp-2' : 'line-clamp-3',
+      ]}
+    >
+      {post.data.description}
+    </p>
+  </div>
+
+  <div class="relative z-10 mt-5 pt-4 border-t border-[var(--border-subtle)]/70">
+    {post.data.tags.length > 0 && variant !== 'compact' && (
+      <div class="mb-3 flex flex-wrap gap-1.5">
+        {post.data.tags.slice(0, 3).map((tag) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag.trim().toLowerCase().replace(/\s+/g, '-'))}/`}
+            class="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          >
+            #{tag}
+          </a>
+        ))}
+        {post.data.tags.length > 3 && (
+          <span class="px-1 py-0.5 text-xs text-[var(--text-muted)]">+{post.data.tags.length - 3}</span>
+        )}
+      </div>
+    )}
+
+    <div class="flex items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-3.5">
+        <span class="inline-flex items-center gap-1">
+          <Calendar class="h-3.5 w-3.5" />
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <Clock class="h-3.5 w-3.5" />
+          <span>{estimatedMinutes}</span>
+        </span>
+      </div>
+      <span class="inline-flex items-center gap-1 font-medium text-[var(--accent)] opacity-80 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
+        阅读
+        <ArrowRight class="h-3.5 w-3.5" />
+      </span>
+    </div>
+  </div>
+</article>

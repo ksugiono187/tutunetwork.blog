@@ -1,0 +1,64 @@
+---
+import { ChevronRight, Layers } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import { getAllSeries, getPublishedPosts, type SeriesSummary } from '@/utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const seriesList = getAllSeries(posts);
+  return seriesList.map((series) => ({
+    params: { series: series.meta.slug },
+    props: { series },
+  }));
+}
+
+interface Props {
+  series: SeriesSummary;
+}
+
+const { series } = Astro.props;
+const { meta, posts, count } = series;
+---
+
+<BaseLayout title={`${meta.title} - 专题专栏`} description={meta.description}>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <a href="/series/" class="hover:text-[var(--accent)]">专题专栏</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">{meta.title}</span>
+    </nav>
+
+    <header class="mb-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex items-center gap-3">
+        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+          <Layers class="h-5 w-5" />
+        </div>
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            {meta.subtitle}
+          </span>
+          <h1 class="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {meta.title}
+          </h1>
+        </div>
+      </div>
+      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+        {meta.description}（共 {count} 篇，按推荐阅读顺序排列；配套高速线路选购可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>参考榜单）。
+      </p>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post, idx) => (
+        <div class="relative">
+          <span class="absolute -top-2.5 left-4 z-10 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+            Part {String(idx + 1).padStart(2, '0')}
+          </span>
+          <PostCard post={post} />
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

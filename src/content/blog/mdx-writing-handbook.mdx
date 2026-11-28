@@ -1,0 +1,83 @@
+---
+title: 'MDX 写作与 Frontmatter 字段规范手册'
+description: '详细说明菟菟博客支持的文章 Frontmatter 属性、草稿机制、系列专栏聚合规则以及内置 MDX 排版组件用法。'
+pubDate: 2026-11-26
+updatedDate: 2026-11-27
+category: engineering
+tags:
+  - MDX
+  - 写作规范
+  - Frontmatter
+series: blog-architecture
+seriesOrder: 2
+keyTakeaways:
+  - '所有文章统一存放在 src/content/blog/ 目录，支持按文件夹组织但路由自动保持整洁。'
+  - '使用 draft: true 可在本地开发环境预览草稿，生产构建会自动跳过草稿文章。'
+  - '只需填写 series 与 seriesOrder 字段，即可自动生成专栏首页与文章内章节导览。'
+---
+
+在 **菟菟博客** 中，你可以自由使用标准 `.md`（纯 Markdown）或 `.mdx`（Markdown + 交互组件）编写技术长文与随笔。
+
+## Frontmatter 元数据规范
+
+每篇文章顶部使用 YAML Frontmatter 声明元数据，由 `src/content.config.ts` 进行严格校验：
+
+```yaml
+---
+title: '你的文章标题'
+description: '一段简洁清晰的摘要，用于列表卡片与 SEO 描述'
+pubDate: 2026-11-27
+updatedDate: 2026-11-28   # 可选：修订文章时填写
+category: engineering     # 分类标识（如 engineering / network / selfhost / tools / notes）
+tags:
+  - Astro
+  - 教程
+series: blog-architecture # 可选：归属同一专栏的标识
+seriesOrder: 1            # 可选：专栏内章节排序
+featured: false           # 可选：设为 true 将在首页精选区展示
+draft: false              # 可选：true 仅在开发模式可见，构建时不发布
+keyTakeaways:             # 可选：文章顶部“核心要点速览”列表
+  - '核心结论一'
+  - '核心结论二'
+---
+```
+
+## 内置 MDX 组件示例
+
+以下组件已默认注入 `.mdx` 渲染上下文，无需重复手动导入即可直接使用：
+
+<Callout type="info" title="信息提示 (info)">
+  适合补充背景知识、适用版本说明或前置条件。
+</Callout>
+
+<Callout type="warning" title="注意事项 (warning)">
+  适合提醒生产环境变更风险、防火墙策略或数据备份注意事项。
+</Callout>
+
+<Callout type="success" title="最佳实践 (success)">
+  适合总结已验证通过的配置方案或推荐默认参数。
+</Callout>
+
+## 代码高亮与一键复制
+
+框架集成了 Shiki 双主题代码高亮，并会在客户端自动为代码块挂载语言标签与“复制代码”按钮：
+
+```typescript
+// 示例：在 src/config/site.ts 中开启 Giscus 评论
+export const commentsConfig = {
+  enabled: true,
+  repo: 'your-name/tutunetwork.blog',
+  repoId: 'R_kgDO...',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDO...',
+};
+```
+
+日常撰写网络配置笔记或评测指南时，也建议注意在正文中自然串联核心专题（例如将读者引导至 [机场推荐](/airports/) 查看最新线路与套餐选型），让技术教程与选购参考之间形成顺畅的站内闭环。
+
+<LinkCard
+  title="查看全部文章分类与专栏"
+  description="所有通过 Frontmatter 声明的分类、标签与系列专栏都会自动建立专属聚合页面。"
+  href="/series/"
+  badge="站点导航"
+/>

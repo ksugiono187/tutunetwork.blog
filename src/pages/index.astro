@@ -1,0 +1,620 @@
+---
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Compass,
+  Copy,
+  Folder,
+  Globe,
+  Layers,
+  Rss,
+  Search,
+  Sparkles,
+  Wrench,
+} from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { PROJECTS_LIST } from '@/config/projects';
+import { FEATURED_AIRPORT_BRANDS } from '@/config/airports';
+import {
+  AIRPORT_REVIEWS,
+  BEGINNER_TUTORIALS,
+  HOME_AIRPORT_TEASERS,
+  NETWORK_WIKI_ITEMS,
+} from '@/config/home';
+import { TONE_CLASSES } from '@/utils/tone';
+import {
+  getAllCategories,
+  getAllSeries,
+  getAllTags,
+  getPostUrl,
+  getPublishedPosts,
+} from '@/utils/blog';
+
+const allPosts = await getPublishedPosts();
+const latestPosts = allPosts.slice(0, SITE_CONFIG.homeLatestCount);
+const categories = getAllCategories(allPosts);
+const tags = getAllTags(allPosts);
+const seriesList = getAllSeries(allPosts);
+---
+
+<BaseLayout
+  title={SITE_CONFIG.seo.homeTitle}
+  exactTitle={true}
+  description={SITE_CONFIG.seo.homeDescription}
+  keywords={SITE_CONFIG.seo.homeKeywords}
+>
+  <!-- 1. 品牌介绍 / Hero Bento -->
+  <section id="brand-intro" class="relative overflow-x-clip border-b border-[var(--border-subtle)] bg-grid-pattern">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <!-- Left Intro -->
+        <div class="min-w-0 lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300">
+            <Sparkles class="h-3.5 w-3.5" />
+            <span>{SITE_CONFIG.heroEyebrow}</span>
+          </div>
+
+          <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl sm:leading-[1.15]">
+            <span class="bg-gradient-to-r from-slate-900 via-indigo-700 to-teal-700 bg-clip-text text-transparent dark:from-white dark:via-indigo-300 dark:to-teal-300">
+              {SITE_CONFIG.heroTitle}
+            </span>
+          </h1>
+
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            {SITE_CONFIG.heroIntro}
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="/airports/"
+              class="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-[var(--accent-hover)]"
+            >
+              <Compass class="h-4 w-4" />
+              <span>查看机场推荐排行榜</span>
+              <ArrowRight class="h-4 w-4" />
+            </a>
+            <a
+              href="/tutorials/"
+              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <BookOpen class="h-4 w-4 text-[var(--accent)]" />
+              <span>科学上网指南</span>
+            </a>
+            <button
+              type="button"
+              data-open-search
+              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+            >
+              <Search class="h-4 w-4" />
+              <span>全站检索 ⌘K</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Brand & Site Metrics Card -->
+        <aside class="min-w-0 lg:col-span-5">
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-5 shadow-sm backdrop-blur-xs sm:p-6">
+            <div class="flex items-center gap-4">
+              <img
+                src={SITE_CONFIG.author.avatar}
+                alt={SITE_CONFIG.name}
+                width="56"
+                height="56"
+                class="h-14 w-14 rounded-2xl object-cover ring-1 ring-black/5 shadow-xs dark:ring-white/10"
+              />
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-bold text-[var(--text-primary)]">
+                    {SITE_CONFIG.name} · {SITE_CONFIG.author.name}
+                  </h2>
+                  <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    持续更新中
+                  </span>
+                </div>
+                <p class="mt-0.5 text-xs text-[var(--text-muted)]">{SITE_CONFIG.author.role}</p>
+              </div>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {SITE_CONFIG.author.bio}
+            </p>
+
+            <!-- Site Stats -->
+            <div class="mt-5 grid grid-cols-4 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-center">
+              <a href="/blog/" class="group">
+                <div class="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {allPosts.length}
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)]">文章</div>
+              </a>
+              <a href="/categories/" class="group">
+                <div class="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {categories.length}
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)]">分类</div>
+              </a>
+              <a href="/series/" class="group">
+                <div class="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {seriesList.length}
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)]">专栏</div>
+              </a>
+              <a href="/tags/" class="group">
+                <div class="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {tags.length}
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)]">标签</div>
+              </a>
+            </div>
+
+            {allPosts[0] && (
+              <div class="mt-4 flex min-w-0 items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
+                <a
+                  href={getPostUrl(allPosts[0])}
+                  class="min-w-0 flex-1 truncate font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                >
+                  最近更新：{allPosts[0].data.title}
+                </a>
+                <a
+                  href="/rss.xml"
+                  class="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--accent)] hover:underline"
+                >
+                  <Rss class="h-3.5 w-3.5" />
+                  <span>RSS</span>
+                </a>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 科学上网指南 -->
+  <section id="tutorials" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          Starter Guides
+        </span>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          科学上网指南
+        </h2>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">
+          从协议原理、全平台客户端配置到 DNS 防泄漏排错，提供清晰可复现的科学上网入门路径。
+        </p>
+      </div>
+      <a
+        href="/tutorials/"
+        class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+      >
+        <span>进入科学上网指南</span>
+        <ArrowRight class="h-4 w-4" />
+      </a>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-3">
+      {BEGINNER_TUTORIALS.map((item) => {
+        const tone = TONE_CLASSES[item.tone];
+        return (
+          <a
+            href={item.href}
+            class={`group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${tone.borderHover}`}
+          >
+            <div>
+              <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${tone.badge}`}>
+                {item.badge}
+              </span>
+              <h3 class="mt-3.5 text-lg font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {item.summary}
+              </p>
+              <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
+                {item.highlights.map((h) => (
+                  <li class="flex items-center gap-2">
+                    <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="mt-5 flex items-center gap-1 border-t border-[var(--border-subtle)]/70 pt-3.5 text-xs font-semibold text-[var(--accent)]">
+              <span>{item.ctaLabel}</span>
+              <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 3. 精选机场推荐（精简入口，完整榜单承接于 /airports/） -->
+  <section id="airport-picks" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            Featured Directory
+          </span>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            精选机场推荐
+          </h2>
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">
+            这里仅展示核心选型方向摘要；完整的线路分级排行、横向对比表与购买指南已集中整理在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>核心专栏页。
+          </p>
+        </div>
+        <a
+          href="/airports/"
+          class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+        >
+          <span>查看机场推荐排行榜</span>
+          <ArrowRight class="h-3.5 w-3.5" />
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {HOME_AIRPORT_TEASERS.map((item) => {
+          const tone = TONE_CLASSES[item.tone];
+          return (
+            <a
+              href={item.href}
+              class={`group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${tone.borderHover}`}
+            >
+              <div>
+                <span class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone.badge}`}>
+                  <span class={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
+                  {item.badge}
+                </span>
+                <h3 class="mt-3.5 text-lg font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.summary}
+                </p>
+                <ul class="mt-4 flex flex-wrap gap-2 text-xs text-[var(--text-muted)]">
+                  {item.highlights.map((h) => (
+                    <li class="rounded-md bg-[var(--bg-surface)] px-2.5 py-1 border border-[var(--border-subtle)]">
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="mt-5 flex items-center gap-1 border-t border-[var(--border-subtle)]/70 pt-3.5 text-xs font-semibold text-[var(--accent)]">
+                <span>{item.ctaLabel}</span>
+                <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      {/* 主推品牌精简入口（完整详情与榜单位于 /airports/） */}
+      {FEATURED_AIRPORT_BRANDS[0] && (
+        <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-indigo-200/90 bg-indigo-50/50 p-5 dark:border-indigo-800/70 dark:bg-indigo-950/30 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex min-w-0 items-center gap-3.5">
+            {FEATURED_AIRPORT_BRANDS[0].logo && (
+              <a href={`/airports/${FEATURED_AIRPORT_BRANDS[0].slug}/`} class="shrink-0">
+                <img
+                  src={FEATURED_AIRPORT_BRANDS[0].logo}
+                  alt={`${FEATURED_AIRPORT_BRANDS[0].name} Logo`}
+                  width="48"
+                  height="48"
+                  class="h-12 w-12 rounded-xl bg-white object-contain p-0.5 ring-1 ring-black/5 shadow-xs dark:ring-white/10"
+                />
+              </a>
+            )}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-md bg-[var(--accent)] px-2 py-0.5 font-mono font-bold text-white">
+                  {FEATURED_AIRPORT_BRANDS[0].rank}
+                </span>
+                <a
+                  href={`/airports/${FEATURED_AIRPORT_BRANDS[0].slug}/`}
+                  class="font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                >
+                  主推品牌：{FEATURED_AIRPORT_BRANDS[0].name}
+                </a>
+                {FEATURED_AIRPORT_BRANDS[0].couponCode && (
+                  <span class="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--accent)] dark:border-indigo-800">
+                    8折不限次码：<strong>{FEATURED_AIRPORT_BRANDS[0].couponCode}</strong>
+                  </span>
+                )}
+              </div>
+              <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                前往 {FEATURED_AIRPORT_BRANDS[0].name} 官方专属页面了解最新套餐详情，或进入排行榜对比不同线路梯队。
+              </p>
+            </div>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+            {FEATURED_AIRPORT_BRANDS[0].couponCode && (
+              <button
+                type="button"
+                data-copy-text={FEATURED_AIRPORT_BRANDS[0].couponCode}
+                class="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Copy class="h-3.5 w-3.5" />
+                <span data-copy-label>复制优惠码</span>
+              </button>
+            )}
+            <a
+              href={`/airports/${FEATURED_AIRPORT_BRANDS[0].slug}/`}
+              class="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span>查看详情</span>
+              <ArrowRight class="h-3.5 w-3.5" />
+            </a>
+            <a
+              href={FEATURED_AIRPORT_BRANDS[0].url}
+              target="_blank"
+              rel="noopener noreferrer nofollow sponsored"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <span>直达 {FEATURED_AIRPORT_BRANDS[0].name} 官网</span>
+              <ArrowUpRight class="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 4. 最新机场测评 -->
+  <section id="airport-reviews" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          Node Benchmarks
+        </span>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          最新机场测评
+        </h2>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">
+          围绕晚高峰节点响应、吞吐稳定性、流媒体与 AI 解锁兼容性展开多维度测评跟踪。
+        </p>
+      </div>
+      <a
+        href="/reviews/"
+        class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+      >
+        <span>进入测评中心</span>
+        <ArrowRight class="h-4 w-4" />
+      </a>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-3">
+      {AIRPORT_REVIEWS.map((item) => {
+        const tone = TONE_CLASSES[item.tone];
+        return (
+          <a
+            href={item.href}
+            class={`group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${tone.borderHover}`}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone.badge}`}>
+                  {item.badge}
+                </span>
+                <Activity class="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
+              </div>
+              <h3 class="mt-3.5 text-lg font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {item.summary}
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                {item.highlights.map((h) => (
+                  <span class="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
+                    {h}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div class="mt-5 flex items-center gap-1 border-t border-[var(--border-subtle)]/70 pt-3.5 text-xs font-semibold text-[var(--accent)]">
+              <span>{item.ctaLabel}</span>
+              <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 5. 网络工具箱 -->
+  <section id="network-tools" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+            <Wrench class="h-3.5 w-3.5" />
+            <span>Network Toolbox</span>
+          </div>
+          <h2 class="mt-1 text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+            网络工具箱
+          </h2>
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">
+            提供浏览器本地运行的 DNS/TLS 排错命令生成、Base64 编解码助手及可扩展诊断模块。
+          </p>
+        </div>
+        <a
+          href="/tools/"
+          class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+        >
+          <span>进入网络工具箱</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        {PROJECTS_LIST.map((project) => (
+          <a
+            href={project.href}
+            class="group min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5 transition-colors hover:border-[var(--accent)]"
+          >
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-[var(--text-muted)]">{project.category}</span>
+              <span
+                class:list={[
+                  'rounded-full px-2 py-0.5 font-medium',
+                  project.status === '已上线'
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+                ]}
+              >
+                {project.status}
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+              {project.title}
+            </h3>
+            <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {project.summary}
+            </p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 网络知识百科 & 分类专题 -->
+  <section id="network-wiki" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          Network Wiki & Topics
+        </span>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          网络知识百科
+        </h2>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">
+          系统梳理 DNS 解析、TLS 加密、路由线路等网络核心概念，并保留全站文章分类与专栏快速入口。
+        </p>
+      </div>
+      <a
+        href="/categories/"
+        class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+      >
+        <span>全部分类</span>
+        <ArrowRight class="h-4 w-4" />
+      </a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {NETWORK_WIKI_ITEMS.map((item) => {
+        const tone = TONE_CLASSES[item.tone];
+        return (
+          <a
+            href={item.href}
+            class={`group min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:-translate-y-0.5 hover:shadow-sm ${tone.borderHover}`}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${tone.iconBg}`}>
+                <Globe class="h-4 w-4" />
+              </div>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                {item.subtitle}
+              </span>
+            </div>
+            <h3 class="mt-3.5 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+              {item.term}
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {item.summary}
+            </p>
+          </a>
+        );
+      })}
+    </div>
+
+    <!-- Existing Categories & Series preserved cleanly -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map(({ meta, count }) => {
+        const tone = TONE_CLASSES[meta.tone];
+        return (
+          <a
+            href={`/categories/${meta.slug}/`}
+            class={`group min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:-translate-y-0.5 hover:shadow-sm ${tone.borderHover}`}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${tone.iconBg}`}>
+                <Folder class="h-4 w-4" />
+              </div>
+              <span class="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+                {count} 篇文章
+              </span>
+            </div>
+            <h3 class="mt-3.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+              {meta.name}
+            </h3>
+            <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {meta.description}
+            </p>
+          </a>
+        );
+      })}
+
+      {seriesList.slice(0, 3).map(({ meta, count }) => (
+        <a
+          href={`/series/${meta.slug}/`}
+          class="group min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-sm"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+              <Layers class="h-4 w-4" />
+            </div>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              专栏 · {count} 篇
+            </span>
+          </div>
+          <h3 class="mt-3.5 text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+            {meta.title}
+          </h3>
+          <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+            {meta.description}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 最新技术文章（保留原有完整文章流入口） -->
+  <section id="latest-posts" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          Latest Articles
+        </span>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          最新技术文章
+        </h2>
+      </div>
+      <div class="flex items-center gap-4">
+        <a
+          href="/archives/"
+          class="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+        >
+          <span>时间归档</span>
+        </a>
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+        >
+          <span>全部文章</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {latestPosts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

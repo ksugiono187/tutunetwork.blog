@@ -1,0 +1,230 @@
+---
+import { ArrowRight, Archive, ChevronRight, Folder, Globe, Hash, Layers } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AirportPillarBanner from '@/components/blog/AirportPillarBanner.astro';
+import { FEATURED_AIRPORT_BRANDS } from '@/config/airports';
+import { SITE_CONFIG } from '@/config/site';
+import { getAllCategories, getAllSeries, getAllTags, getPostUrl, getPublishedPosts } from '@/utils/blog';
+import { formatDate } from '@/utils/date';
+
+const posts = await getPublishedPosts();
+const seriesList = getAllSeries(posts);
+const categories = getAllCategories(posts);
+const tags = getAllTags(posts);
+
+const coreHubPages = [
+  { label: '精选机场推荐（全站权重基石页 · Priority 1.0）', href: '/airports/', badge: 'Pillar 1.0' },
+  { label: '主站首页', href: '/', badge: '0.9' },
+  { label: '隐形人官方认证与九档详情', href: '/airports/yinxingren/', badge: '0.9' },
+  { label: '机场线路与选型对比矩阵', href: '/airports/compare/', badge: '0.9' },
+  { label: '热门机场测评', href: '/reviews/', badge: '0.8' },
+  { label: '科学上网指南与客户端下载', href: '/tutorials/', badge: '0.8' },
+  { label: '科学上网实用工具实验室（67档比价 / Clash / 订阅体检）', href: '/projects/', badge: '0.8' },
+  { label: '免费共享外区 Apple ID 账号池', href: '/apple-id/', badge: '0.8' },
+  { label: '常见问题百科 FAQ', href: '/faq/', badge: '0.8' },
+  { label: '网络排错与命令工具箱', href: '/tools/', badge: '0.8' },
+  { label: '全部文章列表', href: '/blog/', badge: '0.8' },
+  { label: '专题专栏合集', href: '/series/', badge: '0.8' },
+  { label: '分类目录与标签云索引', href: '/categories/', badge: '0.7' },
+  { label: '关于我们与友情链接', href: '/about/', badge: '0.5' },
+];
+---
+
+<BaseLayout
+  title="网站地图 Sitemap"
+  description={`${SITE_CONFIG.name} 完整 HTML 网站地图与 XML Sitemap 索引：集中导航核心「机场推荐」榜单、9 家专线评测专页、实用工具箱、5 大专栏与全部 ${posts.length} 篇实用文章。`}
+  keywords="站点地图,网站地图,Sitemap,机场推荐,tutunetwork.blog"
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">站点地图</span>
+    </nav>
+
+    <header class="mb-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Globe class="h-3.5 w-3.5" />
+            <span>HTML &amp; XML Sitemap · {SITE_CONFIG.domain}</span>
+          </div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            全站站点地图导航
+          </h1>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            集中索引 {SITE_CONFIG.name} 全站核心专栏、工具实验室、{posts.length} 篇实用教程与 {tags.length} 个主题标签；其中全站最高权重核心入口为
+            <a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">
+              机场推荐
+            </a>
+            排行榜，汇集 9 家 IEPL/IPLC 专线服务商实测对比与独家优惠码。
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap gap-2.5 text-xs">
+          <a
+            href="/sitemap-index.xml"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 font-semibold text-white transition hover:opacity-95"
+          >
+            <span>sitemap-index.xml</span>
+            <ArrowRight class="h-3.5 w-3.5" />
+          </a>
+          <a
+            href="/sitemap-0.xml"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            sitemap-0.xml
+          </a>
+          <a
+            href="/sitemap.xml"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            sitemap.xml
+          </a>
+          <a
+            href="/robots.txt"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            robots.txt
+          </a>
+          <a
+            href={`/${SITE_CONFIG.indexNowKey}.txt`}
+            class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2.5 font-mono font-medium text-emerald-700 transition hover:border-emerald-400 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+          >
+            IndexNow ✓
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- Core Hubs -->
+      <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <div class="mb-4 flex items-center gap-2">
+          <Layers class="h-4 w-4 text-[var(--accent)]" />
+          <h2 class="text-lg font-bold text-[var(--text-primary)]">全站核心栏目与实用工具入口</h2>
+        </div>
+        <ul class="divide-y divide-[var(--border-subtle)] text-sm">
+          {coreHubPages.map((item) => (
+            <li class="flex items-center justify-between gap-3 py-2.5">
+              <a href={item.href} class="font-medium text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline">
+                {item.label}
+              </a>
+              <span class="shrink-0 rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                {item.badge}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 9 Airports + Series + Categories -->
+      <div class="space-y-8">
+        <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-[var(--text-primary)]">九大实测专线品牌专页</h2>
+            <a href="/airports/" class="text-xs font-semibold text-[var(--accent)] hover:underline">
+              返回机场推荐 →
+            </a>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {FEATURED_AIRPORT_BRANDS.map((brand) => (
+              <a
+                href={`/airports/${brand.slug}/`}
+                class:list={[
+                  'flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm transition hover:border-[var(--accent)]',
+                  brand.isPrimary
+                    ? 'border-indigo-200/80 bg-indigo-50/60 font-semibold text-[var(--text-primary)] dark:border-indigo-900/60 dark:bg-indigo-950/30 sm:col-span-2'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] font-medium text-[var(--text-primary)] hover:text-[var(--accent)]',
+                ]}
+              >
+                <span>{brand.isPrimary ? `${brand.name}（TOP 1 主推）` : brand.name}</span>
+                <span class:list={['font-mono text-xs', brand.isPrimary ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]']}>
+                  {brand.couponCode}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-4 flex items-center gap-2">
+            <Folder class="h-4 w-4 text-[var(--accent)]" />
+            <h2 class="text-lg font-bold text-[var(--text-primary)]">专题专栏与主题分类</h2>
+          </div>
+          <div class="mb-4 flex flex-wrap gap-2">
+            {seriesList.map((s) => (
+              <a
+                href={`/series/${s.meta.slug}/`}
+                class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                {s.meta.title} ({s.count})
+              </a>
+            ))}
+          </div>
+          <div class="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-4">
+            {categories.map((c) => (
+              <a
+                href={`/categories/${c.meta.slug}/`}
+                class="rounded-lg bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+              >
+                {c.meta.name} · {c.count} 篇
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- All 30 Articles -->
+    <section class="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <Archive class="h-4 w-4 text-[var(--accent)]" />
+          <h2 class="text-lg font-bold text-[var(--text-primary)]">全部实用文章与技术教程索引（共 {posts.length} 篇）</h2>
+        </div>
+        <a href="/archives/" class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent)]">
+          按年月归档查看 →
+        </a>
+      </div>
+      <ol class="grid gap-2.5 sm:grid-cols-2">
+        {posts.map((post, idx) => (
+          <li class="min-w-0">
+            <a
+              href={getPostUrl(post)}
+              class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span class="min-w-0 truncate font-medium">
+                <span class="mr-2 font-mono text-xs text-[var(--text-muted)]">{String(idx + 1).padStart(2, '0')}</span>
+                {post.data.title}
+              </span>
+              <time datetime={post.data.pubDate.toISOString()} class="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+                {formatDate(post.data.pubDate)}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Tags Index -->
+    <section class="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <div class="mb-4 flex items-center gap-2">
+        <Hash class="h-4 w-4 text-[var(--accent)]" />
+        <h2 class="text-lg font-bold text-[var(--text-primary)]">全站标签索引（共 {tags.length} 个）</h2>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag.slug)}/`}
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            #{tag.name} ({tag.count})
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <AirportPillarBanner contextTitle="全站结构导航汇总" />
+  </div>
+</BaseLayout>

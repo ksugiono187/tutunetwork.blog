@@ -1,0 +1,51 @@
+name: Notify IndexNow (Bing & Partner Search Engines)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'astro.config.mjs'
+      - 'package.json'
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Optional comma-separated URLs to submit (leave empty to submit full live sitemap)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-notify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait briefly for Cloudflare Pages deployment
+        if: github.event_name == 'push'
+        run: sleep 45
+
+      - name: Verify live IndexNow key & submit sitemap URLs
+        env:
+          INPUT_URLS: ${{ github.event.inputs.urls }}
+        run: |
+          if [ -n "$INPUT_URLS" ]; then
+            node scripts/submit-indexnow.mjs --from-live --wait-seconds=180 --urls="$INPUT_URLS"
+          else
+            node scripts/submit-indexnow.mjs --from-live --wait-seconds=180
+          fi

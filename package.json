@@ -1,0 +1,32 @@
+{
+  "name": "tutunetwork-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "菟菟博客 — 基于 Astro + Tailwind CSS + MDX 构建的现代化主站博客框架",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro",
+    "indexnow": "node scripts/submit-indexnow.mjs --from-live",
+    "indexnow:dry": "node scripts/submit-indexnow.mjs --from-dist --dry-run"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@lucide/astro": "^1.82.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

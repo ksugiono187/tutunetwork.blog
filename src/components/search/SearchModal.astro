@@ -1,0 +1,344 @@
+---
+import { Search, X, CornerDownLeft } from '@lucide/astro';
+---
+
+<div
+  id="tutu-search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tutu-search-label"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/55 px-4 pt-[12vh] backdrop-blur-xs"
+>
+  <div
+    id="tutu-search-panel"
+    class="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+  >
+    <!-- Input row -->
+    <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
+      <Search class="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+      <label id="tutu-search-label" for="tutu-search-input" class="sr-only">
+        搜索菟菟博客文章、分类或标签
+      </label>
+      <input
+        id="tutu-search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="搜索文章标题、关键词、标签或分类..."
+        class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+      />
+      <button
+        type="button"
+        id="tutu-search-close"
+        aria-label="关闭搜索弹窗"
+        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+      >
+        <X class="h-4 w-4" />
+      </button>
+    </div>
+
+    <!-- Results list -->
+    <div id="tutu-search-results" class="max-h-[55vh] overflow-y-auto p-2.5">
+      <div class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">
+        输入关键词即可实时检索文章，或前往 <a href="/search/" class="text-[var(--accent)] underline">独立搜索页</a>
+      </div>
+    </div>
+
+    <!-- Footer hints -->
+    <div class="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono">↑</kbd>
+          <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono">↓</kbd>
+          选择
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="inline-flex items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono">
+            <CornerDownLeft class="h-2.5 w-2.5" />
+          </kbd>
+          打开
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono">Esc</kbd>
+          关闭
+        </span>
+      </div>
+      <a href="/search/" class="font-medium text-[var(--accent)] hover:underline">完整搜索页 →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchItem {
+    id: string;
+    url: string;
+    title: string;
+    description: string;
+    categoryName: string;
+    tags: string[];
+    seriesTitle?: string;
+    pubDate: string;
+    headings: string[];
+  }
+
+  let searchCache: SearchItem[] | null = null;
+  let activeIndex = -1;
+  let currentMatches: SearchItem[] = [];
+
+  async function loadSearchIndex(): Promise<SearchItem[]> {
+    if (searchCache) return searchCache;
+    try {
+      const res = await fetch('/search-index.json');
+      if (!res.ok) return [];
+      searchCache = (await res.json()) as SearchItem[];
+      return searchCache;
+    } catch {
+      return [];
+    }
+  }
+
+  function scoreItem(item: SearchItem, query: string): number {
+    const q = query.trim().toLowerCase();
+    if (!q) return 1;
+    const terms = q.split(/\s+/).filter(Boolean);
+    let score = 0;
+
+    for (const term of terms) {
+      let termMatched = false;
+      if (item.title.toLowerCase().includes(term)) {
+        score += 12;
+        termMatched = true;
+      }
+      if (item.tags.some((t) => t.toLowerCase().includes(term))) {
+        score += 7;
+        termMatched = true;
+      }
+      if (item.categoryName.toLowerCase().includes(term)) {
+        score += 6;
+        termMatched = true;
+      }
+      if (item.seriesTitle && item.seriesTitle.toLowerCase().includes(term)) {
+        score += 5;
+        termMatched = true;
+      }
+      if (item.headings.some((h) => h.toLowerCase().includes(term))) {
+        score += 4;
+        termMatched = true;
+      }
+      if (item.description.toLowerCase().includes(term)) {
+        score += 3;
+        termMatched = true;
+      }
+      if (!termMatched) return 0;
+    }
+
+    return score;
+  }
+
+  function renderResults(items: SearchItem[], query: string) {
+    const container = document.getElementById('tutu-search-results');
+    if (!container) return;
+
+    container.replaceChildren();
+    currentMatches = items;
+    activeIndex = items.length > 0 ? 0 : -1;
+
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'px-4 py-8 text-center text-sm text-[var(--text-muted)]';
+      empty.textContent = query.trim() ? `未找到与 “${query}” 相关的文章` : '暂无可搜索的文章';
+      container.appendChild(empty);
+      return;
+    }
+
+    if (!query.trim()) {
+      const label = document.createElement('div');
+      label.className = 'px-3 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]';
+      label.textContent = '最近更新';
+      container.appendChild(label);
+    }
+
+    const list = document.createElement('ul');
+    list.className = 'space-y-1';
+
+    items.slice(0, 10).forEach((item, idx) => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.dataset.searchIdx = String(idx);
+      link.className =
+        'block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[var(--bg-subtle)]' +
+        (idx === activeIndex ? ' bg-[var(--bg-subtle)] ring-1 ring-[var(--accent)]/40' : '');
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-center justify-between gap-2';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'truncate text-sm font-semibold text-[var(--text-primary)]';
+      titleEl.textContent = item.title;
+
+      const metaBadge = document.createElement('span');
+      metaBadge.className =
+        'shrink-0 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300';
+      metaBadge.textContent = item.categoryName;
+
+      topRow.append(titleEl, metaBadge);
+
+      const descEl = document.createElement('p');
+      descEl.className = 'mt-1 line-clamp-1 text-xs text-[var(--text-secondary)]';
+      descEl.textContent = item.description;
+
+      link.append(topRow, descEl);
+      li.appendChild(link);
+      list.appendChild(li);
+    });
+
+    container.appendChild(list);
+  }
+
+  function updateActiveHighlight() {
+    const container = document.getElementById('tutu-search-results');
+    if (!container) return;
+    const links = container.querySelectorAll<HTMLAnchorElement>('[data-search-idx]');
+    links.forEach((link) => {
+      const isSelected = Number(link.dataset.searchIdx) === activeIndex;
+      link.classList.toggle('bg-[var(--bg-subtle)]', isSelected);
+      link.classList.toggle('ring-1', isSelected);
+      link.classList.toggle('ring-[var(--accent)]/40', isSelected);
+      if (isSelected) link.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  async function openSearchModal() {
+    const modal = document.getElementById('tutu-search-modal');
+    const input = document.getElementById('tutu-search-input') as HTMLInputElement | null;
+    if (!modal || !input) return;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+
+    const items = await loadSearchIndex();
+    const query = input.value;
+    const matches = query.trim()
+      ? items
+          .map((item) => ({ item, score: scoreItem(item, query) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.item)
+      : items.slice(0, 6);
+    renderResults(matches, query);
+    setTimeout(() => input.focus(), 10);
+  }
+
+  function closeSearchModal() {
+    const modal = document.getElementById('tutu-search-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  function initSearchModal() {
+    const modal = document.getElementById('tutu-search-modal');
+    const panel = document.getElementById('tutu-search-panel');
+    const input = document.getElementById('tutu-search-input') as HTMLInputElement | null;
+    const closeBtn = document.getElementById('tutu-search-close');
+    if (!modal || !panel || !input || !closeBtn) return;
+
+    if (modal.dataset.bound !== 'true') {
+      modal.dataset.bound = 'true';
+
+      modal.addEventListener('click', (e) => {
+        if (!panel.contains(e.target as Node)) closeSearchModal();
+      });
+
+      closeBtn.addEventListener('click', closeSearchModal);
+
+      input.addEventListener('input', async () => {
+        const items = await loadSearchIndex();
+        const query = input.value;
+        const matches = query.trim()
+          ? items
+              .map((item) => ({ item, score: scoreItem(item, query) }))
+              .filter((x) => x.score > 0)
+              .sort((a, b) => b.score - a.score)
+              .map((x) => x.item)
+          : items.slice(0, 6);
+        renderResults(matches, query);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        const count = Math.min(currentMatches.length, 10);
+        if (count === 0) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % count;
+          updateActiveHighlight();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + count) % count;
+          updateActiveHighlight();
+        } else if (e.key === 'Enter' && activeIndex >= 0 && currentMatches[activeIndex]) {
+          e.preventDefault();
+          const targetUrl = currentMatches[activeIndex].url;
+          closeSearchModal();
+          window.location.href = targetUrl;
+        }
+      });
+    }
+  }
+
+  if (!(window as unknown as { __tutuSearchGlobalBound?: boolean }).__tutuSearchGlobalBound) {
+    (window as unknown as { __tutuSearchGlobalBound?: boolean }).__tutuSearchGlobalBound = true;
+
+    window.addEventListener('tutu:open-search', openSearchModal);
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (target.closest('#tutu-search-close')) {
+        closeSearchModal();
+        return;
+      }
+      const modal = document.getElementById('tutu-search-modal');
+      const panel = document.getElementById('tutu-search-panel');
+      if (modal && panel && !modal.classList.contains('hidden') && modal.contains(target) && !panel.contains(target)) {
+        closeSearchModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('tutu-search-modal');
+      const isOpen = modal && !modal.classList.contains('hidden');
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) closeSearchModal();
+        else openSearchModal();
+        return;
+      }
+
+      if (e.key === 'Escape' && isOpen) {
+        closeSearchModal();
+        return;
+      }
+
+      if (
+        e.key === '/' &&
+        !isOpen &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement?.tagName ?? '').toUpperCase()) &&
+        !(document.activeElement as HTMLElement | null)?.isContentEditable
+      ) {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
+  }
+
+  initSearchModal();
+  document.addEventListener('astro:page-load', () => {
+    closeSearchModal();
+    initSearchModal();
+  });
+</script>

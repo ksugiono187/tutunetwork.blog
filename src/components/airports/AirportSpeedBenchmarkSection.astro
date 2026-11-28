@@ -1,0 +1,204 @@
+---
+import {
+  Activity,
+  CircleCheck,
+  Compass,
+  Globe,
+  Info,
+  ShieldCheck,
+  Terminal,
+} from '@lucide/astro';
+import type { AirportBrandItem } from '@/config/airports';
+import { TONE_CLASSES } from '@/utils/tone';
+
+export interface Props {
+  brand: AirportBrandItem;
+}
+
+const { brand } = Astro.props;
+const benchmark = brand.speedBenchmark;
+---
+
+{
+  benchmark && (
+    <section
+      id="benchmark"
+      class="mb-12 scroll-mt-24 min-w-0"
+      aria-labelledby="benchmark-section-heading"
+    >
+      {/* Section Header */}
+      <div class="mb-6 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-teal-200/80 bg-teal-50 px-3 py-1 text-xs font-semibold tracking-wider text-teal-700 dark:border-teal-800/60 dark:bg-teal-950/60 dark:text-teal-300">
+            <Activity class="h-3.5 w-3.5" aria-hidden="true" />
+            {benchmark.eyebrow}
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+            <Terminal class="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            {benchmark.sampleMeta}
+          </span>
+        </div>
+
+        <h2
+          id="benchmark-section-heading"
+          class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]"
+        >
+          {benchmark.title}
+        </h2>
+
+        <p class="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[0.95rem]">
+          {benchmark.subtitle}
+        </p>
+      </div>
+
+      {/* Top Benchmark KPI Strip */}
+      <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {benchmark.summaryStats.map((stat) => (
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+            <p class="text-xs font-medium text-[var(--text-muted)]">{stat.label}</p>
+            <p class="mt-1 font-mono text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+              {stat.value}
+            </p>
+            <p class="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">
+              {stat.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* 3×2 Region & Architecture Analysis Cards */}
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {benchmark.regions.map((region) => {
+          const tone = TONE_CLASSES[region.tone];
+          return (
+            <article
+              class:list={[
+                'flex h-full min-w-0 flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs transition-all',
+                tone.borderHover,
+              ]}
+            >
+              <div>
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    class:list={[
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                      tone.badge,
+                    ]}
+                  >
+                    <Globe class="h-3 w-3" aria-hidden="true" />
+                    {region.regionName}
+                  </span>
+                  <span class="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
+                    {region.nodeCount}
+                  </span>
+                </div>
+
+                <h3 class="text-base font-bold text-[var(--text-primary)] sm:text-lg">
+                  {region.verdictTitle}
+                </h3>
+
+                {/* Region Performance Mini Matrix */}
+                <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-xs">
+                  <div>
+                    <dt class="text-[10px] text-[var(--text-muted)]">TLS / HTTPS 延迟</dt>
+                    <dd class="mt-0.5 font-mono font-semibold text-[var(--text-primary)]">
+                      {region.latencyRange}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] text-[var(--text-muted)]">主力均速 / 峰值</dt>
+                    <dd class="mt-0.5 font-mono font-semibold text-[var(--accent)]">
+                      {region.speedRange}
+                    </dd>
+                  </div>
+                  <div class="col-span-2 border-t border-[var(--border-subtle)] pt-2">
+                    <dt class="inline text-[11px] text-[var(--text-muted)]">UDP 与异常观测：</dt>
+                    <dd class="inline text-[11px] font-medium text-[var(--text-secondary)]">
+                      {region.udpAndStability}
+                    </dd>
+                  </div>
+                </dl>
+
+                <p class="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+                  {region.analysis}
+                </p>
+              </div>
+
+              <div class="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--text-muted)]">
+                建议用途：{region.recommendedFor}
+              </div>
+            </article>
+          );
+        })}
+
+        {/* 6th Card: UDP NAT & Routing Synthesis */}
+        <article class="flex h-full min-w-0 flex-col justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-[var(--bg-surface)] p-5 shadow-xs dark:border-indigo-900/60">
+          <div>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <ShieldCheck class="h-3 w-3" aria-hidden="true" />
+                全局协议与 NAT 总结
+              </span>
+              <span class="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
+                {benchmark.udpSummaryBadge}
+              </span>
+            </div>
+
+            <h3 class="text-base font-bold text-[var(--text-primary)] sm:text-lg">
+              {benchmark.udpSummaryTitle}
+            </h3>
+
+            <dl class="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-center text-xs">
+              {benchmark.udpStats.map((item) => (
+                <div>
+                  <dt class="text-[10px] text-[var(--text-muted)]">{item.label}</dt>
+                  <dd class="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)]">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p class="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+              {benchmark.udpSummaryBody}
+            </p>
+          </div>
+
+          <div class="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--accent)]">
+            选路建议：{benchmark.routingAdvice}
+          </div>
+        </article>
+      </div>
+
+      {/* Editorial Takeaways & Methodology Note */}
+      <div class="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div class="mb-3.5 flex items-center gap-2">
+          <Compass class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <h3 class="text-base font-bold text-[var(--text-primary)]">
+            {benchmark.takeawaysTitle}
+          </h3>
+        </div>
+
+        <ul class="grid gap-3 md:grid-cols-3">
+          {benchmark.takeaways.map((item) => (
+            <li class="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+              <CircleCheck
+                class="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400"
+                aria-hidden="true"
+              />
+              <div class="min-w-0 text-xs leading-relaxed">
+                <p class="font-semibold text-[var(--text-primary)]">{item.title}</p>
+                <p class="mt-1 text-[var(--text-secondary)]">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <Info class="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+          <span>{benchmark.methodologyNote}</span>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,709 @@
+---
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  CircleCheck,
+  Compass,
+  Copy,
+  Globe,
+  Info,
+  Layers,
+  ShieldCheck,
+  Terminal,
+} from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import { BEGINNER_TUTORIALS } from '@/config/home';
+import { SITE_CONFIG } from '@/config/site';
+import { TONE_CLASSES } from '@/utils/tone';
+import { getAllSeries, getPublishedPosts } from '@/utils/blog';
+
+const allPosts = await getPublishedPosts();
+const seriesList = getAllSeries(allPosts);
+const networkPosts = allPosts.filter(
+  (post) => post.data.category === 'network' || post.data.series === 'network-handbook',
+);
+
+const nextinQuickSteps = [
+  { step: 'STEP 01', title: '切换外区 App Store', desc: '仅在 App Store 右上角头像处下滑退出登录，换登外区 Apple ID。' },
+  { step: 'STEP 02', title: '搜索下载 Nextin', desc: '搜索「nextin」（NEXTIN INC 出品），点击获取并安装打开。' },
+  { step: 'STEP 03', title: '输入识别码 yxr', desc: '免手动粘贴订阅，直接在初始页面输入隐形人站点识别码 yxr。' },
+  { step: 'STEP 04', title: '注册或登入账号', desc: '点击注册新账号，或直接使用已有隐形人邮箱与密码登入。' },
+  { step: 'STEP 05', title: '点击中央【未连接】', desc: '确认首页「代理模式」保持规则，点击中间电源按钮发起连接。' },
+  { step: 'STEP 06', title: '允许系统 VPN 权限', desc: '先点隐私说明【继续】，再在系统弹窗点【允许】并验证锁屏密码。' },
+  { step: 'STEP 07', title: '选择节点与闪电测速', desc: '点首页【选择节点】，点击右上角「⚡ 闪电图标」刷新延迟数值。' },
+  { step: 'STEP 08', title: '优选低延迟 HK/JP', desc: '可启用顶部「自动选择 Url-Test」或手动挑低延迟香港/日本节点。' },
+];
+
+const clientEcosystem: Array<{
+  platform: string;
+  clients: string;
+  features: string;
+  links: Array<{ label: string; url: string; internal?: boolean }>;
+}> = [
+  {
+    platform: 'Windows / macOS / Linux',
+    clients: 'Clash Verge Rev / Mihomo Party / sing-box',
+    features:
+      '桌面端主力开源生态，支持订阅自动更新、YAML 规则覆写、url-test 延迟自动切换及按需 TUN 虚拟网卡。',
+    links: [
+      { label: 'Clash Verge Rev 官网', url: 'https://www.clashverge.dev/' },
+      { label: 'Clash Verge Rev GitHub', url: 'https://github.com/clash-verge-rev/clash-verge-rev' },
+      { label: 'Mihomo Party GitHub', url: 'https://github.com/mihomo-party-org/clash-party' },
+    ],
+  },
+  {
+    platform: 'iOS / iPadOS / macOS 苹果生态',
+    clients: 'Nextin / Shadowrocket / Surge / sing-box',
+    features:
+      '移动端后台低功耗常驻：Nextin 支持站点识别码快速登录，Shadowrocket/Surge 支持精细域名规则组与脚本分流。',
+    links: [
+      {
+        label: 'Nextin 图文接入指南 (yxr)',
+        url: '/blog/ios-nextin-yinxingren-guide/',
+        internal: true,
+      },
+      {
+        label: 'Shadowrocket App Store',
+        url: 'https://apps.apple.com/us/app/shadowrocket/id932747118',
+      },
+      { label: 'Surge 官方网站', url: 'https://nssurge.com/' },
+      { label: 'sing-box 官网', url: 'https://sing-box.sagernet.org/' },
+    ],
+  },
+  {
+    platform: 'Android 安卓移动终端',
+    clients: 'ClashMetaForAndroid / v2rayNG / sing-box',
+    features:
+      '支持 Per-App VPN 分应用代理白名单、局域网共享调试及基于 Mihomo 内核的并发测速选优。',
+    links: [
+      {
+        label: 'ClashMetaForAndroid GitHub',
+        url: 'https://github.com/MetaCubeX/ClashMetaForAndroid',
+      },
+      { label: 'v2rayNG GitHub', url: 'https://github.com/2dust/v2rayNG' },
+      { label: 'SagerNet sing-box GitHub', url: 'https://github.com/SagerNet/sing-box' },
+    ],
+  },
+];
+
+const architecturePrinciples = [
+  {
+    badge: '分流机制',
+    title: '日常务必保持 Rule（规则模式）而非全局 Global',
+    summary:
+      'Rule 模式通过 GeoSite 与 GeoIP 规则表自动识别国内站点与海外资源：国内请求直接走本地宽带（DIRECT）零绕路，海外请求经代理加密节点转发，既不拖慢淘宝、网银和微信加载速度，也不浪费每月订阅流量。',
+    linkLabel: '对照隐形人九档流量配额',
+    linkHref: '/airports/yinxingren/#plans',
+    tone: 'indigo' as const,
+  },
+  {
+    badge: '接管层级',
+    title: '系统代理（System Proxy）与 TUN 虚拟网卡的区别',
+    summary:
+      '常规浏览器使用系统代理即可稳定覆盖 HTTP/HTTPS 请求且冲突最少；当终端 CLI（如 git、npm、Docker）或不读取系统代理的桌面软件需要加速时，再开启 TUN 网卡接管三层 IP 数据包。',
+    linkLabel: '阅读客户端实战指南',
+    linkHref: '/blog/clash-verge-rev-singbox-client-guide/',
+    tone: 'teal' as const,
+  },
+  {
+    badge: '传输与 DNS',
+    title: '结合 TLS 1.3 与加密 DoH 防范域名污染及泄漏',
+    summary:
+      '采用符合 RFC 8446 的现代 TLS 握手减少往返耗时，并依据 RFC 8484 将海外域名查询封装在加密 HTTPS（DoH）或客户端 Fake-IP 策略中执行，避免明文 UDP 53 查询暴露或被污染。',
+    linkLabel: '查看 DNS 防泄漏清单',
+    linkHref: '/blog/dns-leak-prevention-and-latency-tuning/',
+    tone: 'sky' as const,
+  },
+];
+
+const authoritativeCoreLinks = [
+  {
+    name: 'Clash Verge Rev 官方文档',
+    tag: '官方主页',
+    desc: '桌面跨平台客户端安装说明、订阅管理与覆写功能手册。',
+    url: 'https://www.clashverge.dev/',
+  },
+  {
+    name: 'clash-verge-rev / clash-verge-rev',
+    tag: 'GitHub 开源',
+    desc: '查看桌面端最新版本 Release 发布与源码更新记录，核对官方下载来源。',
+    url: 'https://github.com/clash-verge-rev/clash-verge-rev',
+  },
+  {
+    name: 'MetaCubeX Mihomo 官方 Wiki',
+    tag: '内核规范',
+    desc: 'Mihomo（原 Clash.Meta）核心参数、DNS 分流字段、Sniffer 与规则组完整技术文档。',
+    url: 'https://wiki.metacubex.one/',
+  },
+  {
+    name: 'SagerNet sing-box 官网与仓库',
+    tag: '通用内核',
+    desc: '通用代理平台规范文档（sing-box.sagernet.org）及 GitHub 源码仓库入口。',
+    url: 'https://sing-box.sagernet.org/',
+  },
+  {
+    name: 'Mihomo Party / ClashMetaForAndroid / v2rayNG',
+    tag: '开源多端',
+    desc: '桌面轻量预设客户端 Mihomo Party（clash-party）GitHub 主仓库入口。',
+    url: 'https://github.com/mihomo-party-org/clash-party',
+  },
+];
+
+const authoritativeStandardLinks = [
+  {
+    name: 'IETF RFC 8484 — DNS Queries over HTTPS (DoH)',
+    tag: 'IETF 标准',
+    desc: '互联网工程任务组官方技术标准文档，定义如何通过加密 HTTPS 通道安全传输 DNS 查询与响应。',
+    url: 'https://datatracker.ietf.org/doc/html/rfc8484',
+  },
+  {
+    name: 'IETF RFC 8446 — TLS 1.3 安全传输规范',
+    tag: 'IETF 标准',
+    desc: '定义现代 HTTPS 与主流加密隧道依赖的 TLS 1.3 协议架构与低往返握手机制。',
+    url: 'https://datatracker.ietf.org/doc/html/rfc8446',
+  },
+  {
+    name: 'Cloudflare 1.1.1.1 公共加密 DNS 开发者文档',
+    tag: '基础设施',
+    desc: '包含 DoH / DoT 端点示例、常见浏览器原生启用方法与 ODoH 隐私增强架构说明。',
+    url: 'https://developers.cloudflare.com/1.1.1.1/',
+  },
+  {
+    name: 'WireGuard 官方网站',
+    tag: 'VPN 协议',
+    desc: '现代轻量级内核态 VPN 隧道协议的加密设计论文、架构概览与跨平台安装指引。',
+    url: 'https://www.wireguard.com/',
+  },
+];
+
+const faqItems = [
+  {
+    question: '为什么导入机场订阅后只打开浏览器能访问，终端（Git/Docker）或部分应用没反应？',
+    answer:
+      '因为桌面系统默认的“系统代理”主要接管浏览器和显式读取环境变量的软件。若要让终端命令行或不兼容系统代理的客户端走代理，请在客户端内开启 TUN 虚拟网卡模式，或在终端中导出对应的 HTTP/SOCKS5 代理端口环境变量。',
+  },
+  {
+    question: '如何在下载客户端时避免误下广告推广或被篡改的安装包？',
+    answer:
+      '切勿从搜索引擎竞价广告中出现的“中文绿色版下载站”下载代理客户端。请直接从本页整理的 GitHub 开源仓库、项目官方网站（如 clashverge.dev、sing-box.sagernet.org）或正版应用商店获取安装包。',
+  },
+  {
+    question: '为什么连上高速节点后，部分国内网站反而变慢或每月流量消耗很快？',
+    answer:
+      '常见原因有两个：一是路由模式被误切成了 Global（全局），导致国内站点也绕路海外；二是本地存在 DNS 泄漏或域名匹配失真。保持客户端处于 Rule（规则分流）模式，并使用 Fake-IP 与加密 DoH 分流 DNS 即可解决。',
+  },
+  {
+    question: 'IEPL 专线节点这么多，为什么在晚高峰测速时推荐用 url-test 自动切换？',
+    answer:
+      '即使整体超过 93% 的专线节点高速稳连，晚高峰个别单一编号节点仍可能因短期突发下载出现高负载（例如实测报告中偶见的极少数降速编号）。在客户端为香港、日本或新加坡分组设置 url-test（带容差 tolerance），即可自动优先连接健康低延迟节点。',
+  },
+];
+
+const tutorialsPageUrl = `${SITE_CONFIG.url}/tutorials/`;
+const tutorialsSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '科学上网新手教程、客户端官方外链与配置路线',
+    description:
+      '系统的科学上网入门指南：覆盖协议原理、Clash Verge Rev/Mihomo/sing-box 官方下载渠道、规则分流、DoH/TLS 国际标准文档参考与 DNS 防泄漏教程。',
+    url: tutorialsPageUrl,
+    inLanguage: SITE_CONFIG.language,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: SITE_CONFIG.url },
+      { '@type': 'ListItem', position: 2, name: '科学上网指南', item: tutorialsPageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="科学上网指南、多端配置实战与官方权威资源索引"
+  description="完整收录科学上网底层原理（TLS 1.3 / DoH）、Clash Verge Rev/Mihomo/sing-box 全平台官方安全外链、Rule 规则分流实战、DNS 防泄漏排错与常见问题解答。"
+  keywords="科学上网,科学上网教程,Clash Verge Rev,Mihomo,sing-box,Shadowrocket,DNS防泄漏,规则分流,DoH"
+  structuredData={tutorialsSchema}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">科学上网</span>
+    </nav>
+
+    <!-- Hero -->
+    <header class="mb-12 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <BookOpen class="h-3.5 w-3.5" />
+            <span>Proxy Architecture & Tutorials · {SITE_CONFIG.name}</span>
+          </div>
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            科学上网新手教程、配置实战与官方资源库
+          </h1>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            从传输协议标准（TLS 1.3 / DoH）、多平台开源客户端官方安全渠道，到 Clash Verge Rev 规则分流、url-test 自动测速与 DNS 防泄漏排错，帮助你建立系统且可靠的跨境访问体验；尚未确定主力线路时，可先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>选择稳定机场后再导入订阅。
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a
+            href="/blog/proxy-protocols-and-routing-basics/"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          >
+            <span>从第一步原理读起</span>
+            <ArrowRight class="h-4 w-4" />
+          </a>
+          <a
+            href="/airports/yinxingren/"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <span>主力机场推荐</span>
+          </a>
+          <a
+            href="/tools/"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <span>排错工具箱</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Step Roadmap -->
+    <section class="mb-12">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            Learning Path
+          </span>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            三步入门系统学习路径
+          </h2>
+        </div>
+        <span class="text-xs text-[var(--text-muted)]">点击每一步即可进入完整图文与配置代码示例教程</span>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {BEGINNER_TUTORIALS.map((item) => {
+          const tone = TONE_CLASSES[item.tone];
+          return (
+            <a
+              href={item.href}
+              class={`group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-all hover:-translate-y-0.5 hover:shadow-md ${tone.borderHover}`}
+            >
+              <div>
+                <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${tone.badge}`}>
+                  {item.badge}
+                </span>
+                <h3 class="mt-3.5 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
+                <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-secondary)]">
+                  {item.highlights.map((h) => (
+                    <li class="flex items-center gap-2">
+                      <CircleCheck class="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="mt-5 flex items-center gap-1 border-t border-[var(--border-subtle)]/70 pt-3.5 text-xs font-semibold text-[var(--accent)]">
+                <span>{item.ctaLabel}</span>
+                <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- iOS Client Spotlight: Nextin x Yinxingren -->
+    <section
+      id="ios-nextin"
+      class="mb-12 scroll-mt-24 rounded-3xl border border-sky-200/80 bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8 dark:border-sky-900/60"
+      aria-labelledby="nextin-spotlight-heading"
+    >
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-start gap-4">
+          <img
+            src="/images/tutorials/nextin/nextin-logo.jpg"
+            alt="Nextin iOS 客户端官方图标"
+            width="64"
+            height="64"
+            class="h-16 w-16 shrink-0 rounded-2xl border border-[var(--border-subtle)] object-cover shadow-xs"
+          />
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300">
+                iOS 客户端重点示范 · Nextin
+              </span>
+              <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                Clash Mihomo 内核 · 示范品牌：隐形人
+              </span>
+            </div>
+            <h2
+              id="nextin-spotlight-heading"
+              class="mt-2 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl"
+            >
+              iPhone / iPad 极简上手：Nextin 输入识别码接入「隐形人」指南
+            </h2>
+            <p class="mt-1.5 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              Nextin（NEXTIN INC 出品）专为苹果生态优化：免去复制冗长 YAML 订阅链接的繁琐步骤，在客户端内直接输入隐形人站点识别码即可登入与自动配置 Rule 分流规则。
+            </p>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-sky-300 bg-sky-50/70 px-3.5 py-2 dark:border-sky-800/70 dark:bg-sky-950/40">
+            <span class="text-xs text-[var(--text-secondary)]">
+              站点识别码：
+              <code class="font-mono text-sm font-bold text-[var(--accent)]">yxr</code>
+            </span>
+            <button
+              type="button"
+              data-copy-text="yxr"
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Copy class="h-3 w-3 shrink-0" />
+              <span data-copy-label>复制识别码</span>
+            </button>
+          </div>
+
+          <a
+            href="/blog/ios-nextin-yinxingren-guide/"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+          >
+            <span>查看完整 8 步图文教程</span>
+            <ArrowRight class="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+
+      {/* 8-Step Compact Overview Grid */}
+      <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {nextinQuickSteps.map((item) => (
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+            <span class="inline-flex rounded-md bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+              {item.step}
+            </span>
+            <h3 class="mt-2 text-sm font-bold text-[var(--text-primary)]">{item.title}</h3>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-muted)]">
+        <span>
+          安全提示：下载应用时仅切换 App Store 账户，切勿在系统「设置」登录陌生 iCloud。
+        </span>
+        <a href="/airports/yinxingren/" class="font-semibold text-[var(--accent)] hover:underline">
+          同步查看隐形人套餐与 8 折不限次优惠码 tutunetwork888 →
+        </a>
+      </div>
+    </section>
+
+    <!-- Deep Technical Architecture Overview -->
+    <section class="mb-12">
+      <div class="mb-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          Core Concepts
+        </span>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          必须掌握的三个科学上网核心机制
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {architecturePrinciples.map((block) => {
+          const tone = TONE_CLASSES[block.tone];
+          return (
+            <article class="flex h-full flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <div>
+                <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone.badge}`}>
+                  {block.badge}
+                </span>
+                <h3 class="mt-3 text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
+                  {block.title}
+                </h3>
+                <p class="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                  {block.summary}
+                </p>
+              </div>
+              <div class="mt-5 border-t border-[var(--border-subtle)] pt-3">
+                <a
+                  href={block.linkHref}
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+                >
+                  <span>{block.linkLabel}</span>
+                  <ArrowRight class="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Client Ecosystem with Direct Official External Links -->
+    <section class="mb-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <ShieldCheck class="h-4 w-4" />
+            Verified Official Channels
+          </span>
+          <h2 class="mt-1 text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+            全平台官方客户端选型与安全直达链接
+          </h2>
+        </div>
+        <span class="text-xs text-[var(--text-muted)]">
+          所有外链均直指项目官方主页、GitHub 仓库或正版应用商店
+        </span>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {clientEcosystem.map((row) => (
+          <div class="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+                {row.platform}
+              </div>
+              <h3 class="mt-2 text-base font-bold text-[var(--text-primary)]">{row.clients}</h3>
+              <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{row.features}</p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3.5">
+              {row.links.map((ext) => (
+                <a
+                  href={ext.url}
+                  target={ext.internal ? undefined : '_blank'}
+                  rel={ext.internal ? undefined : 'noopener noreferrer'}
+                  class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <span>{ext.label}</span>
+                  {ext.internal ? (
+                    <ArrowRight class="h-3 w-3 opacity-70" aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight class="h-3 w-3 opacity-70" aria-hidden="true" />
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Authoritative External Resources & Protocol Standards -->
+    <section class="mb-12" aria-labelledby="authoritative-refs-heading">
+      <div class="mb-6">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+          <Globe class="h-4 w-4" />
+          Authoritative References
+        </span>
+        <h2
+          id="authoritative-refs-heading"
+          class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]"
+        >
+          高质量权威外链索引：官方文档与国际互联网标准
+        </h2>
+        <p class="mt-1.5 max-w-3xl text-sm text-[var(--text-secondary)]">
+          精选开源内核项目文档及 IETF、Cloudflare 等权威技术标准页面供深度查阅与源码校验，避免轻信非官方修改包或过期二道贩子教程。
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Upstream Open-source Clients & Kernels -->
+        <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+          <div class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+            <Terminal class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <h3 class="text-base font-bold text-[var(--text-primary)]">开源内核与客户端上游文档</h3>
+          </div>
+
+          <ul class="space-y-3">
+            {authoritativeCoreLinks.map((ref) => (
+              <li>
+                <a
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 transition-colors hover:border-[var(--accent)]"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                      {ref.name}
+                    </span>
+                    <span class="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                      {ref.tag}
+                      <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{ref.desc}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- IETF & Network Infrastructure Standards -->
+        <div class="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+          <div>
+            <div class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <Compass class="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <h3 class="text-base font-bold text-[var(--text-primary)]">
+                互联网标准协议与基础设施官方参考
+              </h3>
+            </div>
+
+            <ul class="space-y-3">
+              {authoritativeStandardLinks.map((ref) => (
+                <li>
+                  <a
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 transition-colors hover:border-teal-500"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold text-[var(--text-primary)] group-hover:text-teal-600 dark:group-hover:text-teal-400">
+                        {ref.name}
+                      </span>
+                      <span class="inline-flex shrink-0 items-center gap-1 rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                        {ref.tag}
+                        <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{ref.desc}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <Info class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <span>
+              安全提示：获取桌面及移动客户端请始终以开发者官方仓库与正版应用商店为准，配合本站
+              <a href="/airports/compare/" class="font-semibold text-[var(--accent)] hover:underline">线路对比</a>
+              与
+              <a href="/tools/" class="font-semibold text-[var(--accent)] hover:underline">网络工具箱</a>
+              可完成从选型到排错的完整闭环。
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Structured FAQ -->
+    <section class="mb-12" aria-labelledby="tutorials-faq-heading">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <Activity class="h-4 w-4" />
+            Frequently Asked Questions
+          </span>
+          <h2
+            id="tutorials-faq-heading"
+            class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]"
+          >
+            新手入门与配置常见问题解答
+          </h2>
+        </div>
+        <a
+          href="/faq/"
+          class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
+        >
+          <span>查看全部 15 组全站 FAQ</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        {faqItems.map((faq) => (
+          <article class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <h3 class="text-sm font-bold leading-snug text-[var(--text-primary)] sm:text-base">
+              {faq.question}
+            </h3>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              {faq.answer}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Series & Posts -->
+    {seriesList.length > 0 && (
+      <section class="mb-12">
+        <div class="mb-5 flex items-end justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <Layers class="h-5 w-5 text-[var(--accent)]" />
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">专题专栏</h2>
+          </div>
+          <a href="/series/" class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
+            <span>全部专栏</span>
+            <ArrowRight class="h-4 w-4" />
+          </a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {seriesList.map(({ meta, count }) => (
+            <a
+              href={`/series/${meta.slug}/`}
+              class="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent)]"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">{meta.title}</h3>
+                <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {count} 篇
+                </span>
+              </div>
+              <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{meta.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section>
+      <div class="mb-5 flex items-end justify-between gap-4">
+        <h2 class="text-xl font-bold text-[var(--text-primary)]">系统深度教程文章</h2>
+        <a href="/blog/" class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
+          <span>全部文章</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {(networkPosts.length > 0 ? networkPosts : allPosts).slice(0, 6).map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import { ChevronRight, Hash } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import { getAllTags, getPublishedPosts, type TagSummary } from '@/utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: TagSummary;
+}
+
+const { tag } = Astro.props;
+---
+
+<BaseLayout title={`#${tag.name} - 标签`} description={`包含 #${tag.name} 标签的全部文章。`}>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <a href="/tags/" class="hover:text-[var(--accent)]">标签</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">#{tag.name}</span>
+    </nav>
+
+    <header class="mb-10 flex items-center gap-3 border-b border-[var(--border-subtle)] pb-8">
+      <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+        <Hash class="h-5 w-5" />
+      </div>
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          #{tag.name}
+        </h1>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">
+          共 {tag.count} 篇相关文章；阅读主题合集同时，也可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>对比主流线路套餐。
+        </p>
+      </div>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {tag.posts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

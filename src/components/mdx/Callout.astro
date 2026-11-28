@@ -1,0 +1,57 @@
+---
+import { Info, Lightbulb, CircleCheck } from '@lucide/astro';
+
+export interface Props {
+  type?: 'info' | 'tip' | 'warning' | 'success';
+  title?: string;
+}
+
+const { type = 'info', title } = Astro.props;
+
+const variants = {
+  info: {
+    defaultTitle: '说明',
+    box: 'border-indigo-200/90 bg-indigo-50/70 text-indigo-950 dark:border-indigo-800/70 dark:bg-indigo-950/40 dark:text-indigo-100',
+    iconColor: 'text-indigo-600 dark:text-indigo-400',
+  },
+  tip: {
+    defaultTitle: '小贴士',
+    box: 'border-teal-200/90 bg-teal-50/70 text-teal-950 dark:border-teal-800/70 dark:bg-teal-950/40 dark:text-teal-100',
+    iconColor: 'text-teal-600 dark:text-teal-400',
+  },
+  warning: {
+    defaultTitle: '注意事项',
+    box: 'border-amber-200/90 bg-amber-50/80 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-100',
+    iconColor: 'text-amber-600 dark:text-amber-400',
+  },
+  success: {
+    defaultTitle: '最佳实践',
+    box: 'border-emerald-200/90 bg-emerald-50/70 text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-100',
+    iconColor: 'text-emerald-600 dark:text-emerald-400',
+  },
+} as const;
+
+const current = variants[type];
+const displayTitle = title ?? current.defaultTitle;
+---
+
+<aside class={`not-prose my-6 rounded-xl border p-4 sm:p-5 ${current.box}`}>
+  <div class="mb-2 flex items-center gap-2 text-sm font-semibold">
+    <span class={`inline-flex shrink-0 items-center ${current.iconColor}`} aria-hidden="true">
+      {type === 'info' && <Info class="h-4 w-4" />}
+      {type === 'tip' && <Lightbulb class="h-4 w-4" />}
+      {type === 'success' && <CircleCheck class="h-4 w-4" />}
+      {type === 'warning' && (
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      )}
+    </span>
+    <span>{displayTitle}</span>
+  </div>
+  <div class="text-sm leading-relaxed opacity-90 [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

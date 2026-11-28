@@ -1,0 +1,496 @@
+---
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Compass,
+  Copy,
+  Info,
+  Layers,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategoryKey } from '@/config/faq';
+import { SITE_CONFIG } from '@/config/site';
+import { TONE_CLASSES } from '@/utils/tone';
+
+const categoryMap = new Map(FAQ_CATEGORIES.map((c) => [c.key, c]));
+
+const categoryCounts: Record<'all' | FaqCategoryKey, number> = {
+  all: FAQ_ITEMS.length,
+  ...(Object.fromEntries(
+    FAQ_CATEGORIES.map((c) => [c.key, FAQ_ITEMS.filter((i) => i.category === c.key).length]),
+  ) as Record<FaqCategoryKey, number>),
+};
+
+const pageUrl = `${SITE_CONFIG.url}/faq/`;
+const pageTitle = '常见问题解答 (FAQ) · 九大机场横评、优惠码、实测对比与接入指南';
+const pageDescription =
+  '菟菟博客全站高频常见问题百科：涵盖隐形人（官方认证 yinxingren.blog / 8折码 tutunetwork888）、暮光、微风、飞猫、大佬云、飞V、浪网、灵动云与梯子云 9 家机场的年付入门、大流量比价、60 节点晚高峰测速对比、全站优惠码、iOS Nextin (yxr) 与分流排错指南。';
+const pageKeywords =
+  '常见问题,FAQ,机场推荐FAQ,隐形人官网,yinxingren.blog,tutunetwork888,dly88,Nextin,识别码yxr,机场优惠码,晚高峰测速,FullCone';
+
+const faqSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: pageUrl,
+    inLanguage: SITE_CONFIG.language,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: SITE_CONFIG.url },
+      { '@type': 'ListItem', position: 2, name: '常见问题 FAQ', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  structuredData={faqSchema}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    {/* Breadcrumbs */}
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">常见问题 FAQ</span>
+    </nav>
+
+    {/* Hero Header + Quick Copy Box */}
+    <header class="mb-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0 flex-1">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Help Center & FAQ · {SITE_CONFIG.domain}</span>
+          </div>
+
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            全站常见问题解答（FAQ）
+          </h1>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            围绕隐形人（官方认证 <span class="font-mono text-xs font-semibold text-[var(--text-primary)]">yinxingren.blog</span>）、暮光、微风、飞猫、大佬云、飞V、浪网、灵动云与梯子云全部 9 大品牌，系统解答购买选型、优惠码、60 节点测速差异、Nextin（<code class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">yxr</code>）与客户端避坑；想直接挑节点，可随时前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单对比。
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5">
+              <ShieldCheck class="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              共整理 {FAQ_ITEMS.length} 组高质量问答 · 覆盖 {FAQ_CATEGORIES.length} 大主题与 9 家品牌
+            </span>
+          </div>
+        </div>
+
+        {/* Quick Codes & Shortcut Card */}
+        <div class="flex w-full shrink-0 flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:p-5 lg:w-80">
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-2.5 dark:border-indigo-700/70 dark:bg-indigo-950/35">
+            <div class="min-w-0">
+              <div class="text-[11px] font-medium text-[var(--text-muted)]">隐形人 8 折优惠码（不限次）</div>
+              <code class="font-mono text-sm font-bold text-[var(--accent)]">tutunetwork888</code>
+            </div>
+            <button
+              type="button"
+              data-copy-text="tutunetwork888"
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Copy class="h-3 w-3 shrink-0" />
+              <span data-copy-label>复制</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-sky-300 bg-sky-50/60 px-3 py-2.5 dark:border-sky-800/70 dark:bg-sky-950/35">
+            <div class="min-w-0">
+              <div class="text-[11px] font-medium text-[var(--text-muted)]">iOS Nextin 识别码</div>
+              <code class="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">yxr</code>
+            </div>
+            <button
+              type="button"
+              data-copy-text="yxr"
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Copy class="h-3 w-3 shrink-0" />
+              <span data-copy-label>复制</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <a
+              href="/airports/yinxingren/"
+              class="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              隐形人九档套餐
+            </a>
+            <a
+              href="/blog/ios-nextin-yinxingren-guide/"
+              class="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Nextin 图文指南
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {/* Interactive Filter & Accordion Container */}
+    <section id="faq-directory" class="mb-12 scroll-mt-24 min-w-0" data-faq-root>
+      {/* Category Filter Toolbar + Search */}
+      <div class="mb-6 space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按问题类别筛选">
+          <button
+            type="button"
+            data-faq-filter="all"
+            aria-pressed="true"
+            data-active="true"
+            class:list={[
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+              'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--text-primary)] dark:hover:border-indigo-700',
+              'data-[active=true]:border-[var(--accent)] data-[active=true]:bg-[var(--accent)] data-[active=true]:text-white data-[active=true]:shadow-xs',
+            ]}
+          >
+            <span>全部问题</span>
+            <span class="rounded-md bg-black/10 px-1.5 py-0.5 text-[11px] leading-none font-bold dark:bg-white/15">
+              {categoryCounts.all}
+            </span>
+          </button>
+
+          {FAQ_CATEGORIES.map((cat) => (
+            <button
+              type="button"
+              data-faq-filter={cat.key}
+              aria-pressed="false"
+              data-active="false"
+              class:list={[
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--text-primary)] dark:hover:border-indigo-700',
+                'data-[active=true]:border-[var(--accent)] data-[active=true]:bg-[var(--accent)] data-[active=true]:text-white data-[active=true]:shadow-xs',
+              ]}
+            >
+              <span>{cat.label}</span>
+              <span class="rounded-md bg-black/10 px-1.5 py-0.5 text-[11px] leading-none font-bold dark:bg-white/15">
+                {categoryCounts[cat.key]}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="relative flex-1 sm:max-w-sm">
+            <Search
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              data-faq-search
+              placeholder="搜索品牌、优惠码或问题（如：飞猫、dly88、yinxingren.blog、买断、FullCone）"
+              aria-label="搜索常见问题关键词"
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] py-2 pl-9 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+            <span
+              class="text-xs text-[var(--text-muted)]"
+              data-faq-status
+              data-total={String(FAQ_ITEMS.length)}
+            >
+              当前显示 {FAQ_ITEMS.length} / {FAQ_ITEMS.length} 条常见问题
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-faq-expand-all
+                class="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                全部展开
+              </button>
+              <button
+                type="button"
+                data-faq-collapse-all
+                class="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                全部收起
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* FAQ Accordion Cards */}
+      <div class="space-y-3.5" data-faq-list>
+        {FAQ_ITEMS.map((item) => {
+          const cat = categoryMap.get(item.category);
+          const tone = TONE_CLASSES[cat?.tone ?? 'indigo'];
+          return (
+            <details
+              id={item.id}
+              open={item.defaultOpen ?? false}
+              data-faq-item
+              data-faq-category={item.category}
+              data-faq-text={`${item.question} ${item.answer} ${cat?.label ?? ''}`.toLowerCase()}
+              class:list={[
+                'group scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors',
+                tone.borderHover,
+              ]}
+            >
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-4 p-5 select-none">
+                <div class="min-w-0 flex-1">
+                  <div class="mb-2 flex flex-wrap items-center gap-2">
+                    <span
+                      class:list={[
+                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                        tone.badge,
+                      ]}
+                    >
+                      <span class:list={['h-1.5 w-1.5 rounded-full', tone.dot]} />
+                      {cat?.label}
+                    </span>
+                  </div>
+                  <h2 class="text-base font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] sm:text-[17px]">
+                    {item.question}
+                  </h2>
+                </div>
+
+                <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-muted)] transition-transform duration-200 group-open:rotate-180 group-open:text-[var(--accent)]">
+                  <ChevronDown class="h-4 w-4" aria-hidden="true" />
+                </span>
+              </summary>
+
+              <div class="border-t border-[var(--border-subtle)]/80 px-5 pb-5 pt-4">
+                <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.answer}
+                </p>
+
+                {(item.copyChip || item.relatedLink || item.secondaryLink) && (
+                  <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                    {item.copyChip && (
+                      <button
+                        type="button"
+                        data-copy-text={item.copyChip.value}
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:border-[var(--accent)] dark:border-indigo-700/70 dark:bg-indigo-950/50 dark:text-indigo-300"
+                      >
+                        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {item.copyChip.label}：<code class="font-mono font-bold">{item.copyChip.value}</code>
+                        </span>
+                        <span data-copy-label class="ml-1 rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--text-primary)]">
+                          复制
+                        </span>
+                      </button>
+                    )}
+
+                    {item.relatedLink && (
+                      <a
+                        href={item.relatedLink.href}
+                        class="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                      >
+                        <span>{item.relatedLink.label}</span>
+                        <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+
+                    {item.secondaryLink && (
+                      <a
+                        href={item.secondaryLink.href}
+                        class="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      >
+                        <span>{item.secondaryLink.label}</span>
+                        <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </details>
+          );
+        })}
+      </div>
+
+      {/* Empty Search Fallback */}
+      <div
+        hidden
+        data-faq-empty
+        class="mt-4 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center"
+      >
+        <Info class="mx-auto h-6 w-6 text-[var(--text-muted)]" aria-hidden="true" />
+        <p class="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+          未找到符合该关键词的常见问题
+        </p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          建议尝试更短的关键词（如 yxr、tutunetwork888、买断、DNS），或点击重置显示全部问题。
+        </p>
+        <button
+          type="button"
+          data-faq-reset
+          class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+        >
+          重置筛选并查看全部
+        </button>
+      </div>
+    </section>
+
+    {/* Related Resources Navigation */}
+    <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <h2 class="mb-4 text-lg font-bold text-[var(--text-primary)]">仍未解决您的疑问？可进一步查阅：</h2>
+      <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <a
+          href="/airports/"
+          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <Layers class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <div class="mt-2 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+            机场推荐排行榜（9 家全览）
+          </div>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">查看隐形人及 8 大合作品牌套餐与实测表现。</p>
+        </a>
+
+        <a
+          href="/projects/#cost-calculator"
+          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <ShieldCheck class="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          <div class="mt-2 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+            折后价计算器与工具实验室
+          </div>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">在线核算优惠码折后月均与单 GB 成本。</p>
+        </a>
+
+        <a
+          href="/airports/yinxingren/"
+          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <Sparkles class="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+          <div class="mt-2 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+            隐形人详情与九档套餐
+          </div>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">核对官方认证、60 节点测速与 8 折不限次码。</p>
+        </a>
+
+        <a
+          href="/tutorials/"
+          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <Compass class="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <div class="mt-2 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+            科学上网客户端与图文教程
+          </div>
+          <p class="mt-1 text-xs text-[var(--text-secondary)]">含 iOS Nextin、Clash Verge Rev 等完整指南。</p>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initFaqCenter() {
+    const root = document.querySelector<HTMLElement>('[data-faq-root]');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-faq-filter]'));
+    const searchInput = root.querySelector<HTMLInputElement>('[data-faq-search]');
+    const items = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-faq-item]'));
+    const statusEl = root.querySelector<HTMLElement>('[data-faq-status]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-faq-empty]');
+    const expandAllBtn = root.querySelector<HTMLButtonElement>('[data-faq-expand-all]');
+    const collapseAllBtn = root.querySelector<HTMLButtonElement>('[data-faq-collapse-all]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-faq-reset]');
+    const totalCount = statusEl?.dataset.total ?? String(items.length);
+
+    let activeCategory = 'all';
+
+    function renderFilter() {
+      const keyword = (searchInput?.value ?? '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const matchCategory = activeCategory === 'all' || item.dataset.faqCategory === activeCategory;
+        const matchKeyword = !keyword || (item.dataset.faqText ?? '').includes(keyword);
+        const visible = matchCategory && matchKeyword;
+        item.classList.toggle('hidden', !visible);
+        if (visible) {
+          visibleCount += 1;
+          if (keyword) item.open = true;
+        }
+      });
+
+      filterBtns.forEach((btn) => {
+        const isActive = btn.dataset.faqFilter === activeCategory;
+        btn.dataset.active = isActive ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      if (statusEl) {
+        statusEl.textContent = `当前显示 ${visibleCount} / ${totalCount} 条常见问题`;
+      }
+
+      if (emptyEl) {
+        emptyEl.hidden = visibleCount > 0;
+      }
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.faqFilter ?? 'all';
+        renderFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', renderFilter);
+
+    expandAllBtn?.addEventListener('click', () => {
+      items.forEach((item) => {
+        if (!item.classList.contains('hidden')) item.open = true;
+      });
+    });
+
+    collapseAllBtn?.addEventListener('click', () => {
+      items.forEach((item) => {
+        if (!item.classList.contains('hidden')) item.open = false;
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeCategory = 'all';
+      if (searchInput) searchInput.value = '';
+      renderFilter();
+    });
+
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl instanceof HTMLDetailsElement) {
+        targetEl.open = true;
+      }
+    }
+  }
+
+  initFaqCenter();
+  document.addEventListener('astro:page-load', initFaqCenter);
+</script>

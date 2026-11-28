@@ -1,0 +1,70 @@
+---
+title: '欢迎来到菟菟博客：新一代主站博客框架架构解析'
+description: '介绍菟菟博客（tutunetwork.blog）的主站框架选型、信息架构升级点，以及从零构建高可读、零冗余 JS 技术主站的设计思路。'
+pubDate: 2026-11-27
+category: engineering
+tags:
+  - Astro
+  - 架构设计
+  - 主站框架
+series: blog-architecture
+seriesOrder: 1
+featured: true
+keyTakeaways:
+  - '采用 Astro 7 + Tailwind CSS v4 + MDX 岛屿架构，文章正文实现近零客户端 JS 开销与极速首屏。'
+  - '通过 Zod Content Collections 在构建期校验所有文章 Frontmatter，从根源杜绝字段缺失或路由断链。'
+  - '内置浅色/深色双主题、⌘K 站内全量检索、右侧吸顶跟随目录、代码一键复制与 RSS/Sitemap 开放订阅。'
+---
+
+欢迎来到 **菟菟博客（tutunetwork.blog）**。这是一套从零设计、面向长期维护与内容沉淀的个人主站博客框架，主站内容围绕系统化科学上网教程、网络诊断工具以及核心专题 [机场推荐](/airports/) 评测对比展开。
+
+## 为什么采用 Astro 岛屿架构作为主站底座
+
+在规划主站框架时，我们对比了传统动态博客（WordPress / Typecho）、重客户端渲染框架（Next.js SPA/RSC）与现代内容驱动框架（Astro）：
+
+| 对比维度 | 传统动态 CMS | 重型 React/Next.js 框架 | 菟菟博客（Astro 7 架构） |
+| :--- | :--- | :--- | :--- |
+| 文章页客户端 JS | 视主题插件而定 | 需加载完整框架运行时 | **默认 0KB 运行时，按需局部交互** |
+| 内容类型安全 | 运行时查询数据库 | 需自行封装读取校验 | **Zod Schema 构建期强校验** |
+| 托管与安全面 | 需维护数据库与 PHP/Node | 需 Node 运行时或导出适配 | **纯静态产物即可全球 CDN 边缘分发** |
+| 阅读与扩展性 | 模板耦合度高 | 组件开发体验好 | **Markdown/MDX 原生写作 + Islands 扩展** |
+
+<Callout type="tip" title="兼顾极速阅读与工具扩展">
+  主站绝大多数访问都发生在文章阅读页。将内容页保持为纯静态语义 HTML，再把站内检索、主题切换或未来的网络诊断工具封装为独立交互单元，既能拥有满分级别的性能体验，又不失现代 Web 应用的交互能力。
+</Callout>
+
+## 核心模块与目录设计
+
+为了让你在后续长期写作与站点扩展中保持清晰结构，框架将**配置、样式、内容与路由**彻底解耦：
+
+```text
+tutunetwork.blog/
+├── src/
+│   ├── config/          # 站点配置、导航、分类/专栏元数据、友链、项目扩展
+│   ├── content/blog/    # Markdown 与 MDX 文章正文（支持子目录归类）
+│   ├── components/      # 布局壳、文章卡片、目录、搜索弹窗、MDX 写作组件
+│   ├── layouts/         # BaseLayout（全局壳）与 ArticleLayout（双栏阅读体验）
+│   ├── pages/           # 首页、文章库、分类、标签、专栏、归档、工具、友链、RSS
+│   └── plugins/         # 中英文混合字数与阅读时长估算插件
+└── astro.config.mjs     # Astro、MDX、Sitemap 与 Shiki 双主题高亮配置
+```
+
+<Steps title="三步开始你的主站运营">
+  <h3>1. 调整站点身份与导航配置</h3>
+  <p>打开 <code>src/config/site.ts</code> 与 <code>src/config/navigation.ts</code>，替换个人简介、社交链接、域名或开启 Giscus 评论。</p>
+
+  <h3>2. 在 content/blog 中创建文章</h3>
+  <p>新建 <code>.md</code> 或 <code>.mdx</code> 文件并填写 Frontmatter，框架会自动生成详情页、分类、标签、专栏导航、RSS 与搜索索引。</p>
+
+  <h3>3. 构建并部署到边缘网络</h3>
+  <p>运行 <code>pnpm build</code> 即可完成类型检查与静态产物打包，直接发布至 Cloudflare Pages、Vercel 或任意静态服务器。</p>
+</Steps>
+
+## 延伸阅读
+
+<LinkCard
+  title="MDX 写作与 Frontmatter 规范指南"
+  description="查看完整文章元数据字段说明，以及如何在文中优雅使用 Callout、Steps 与代码高亮。"
+  href="/blog/mdx-writing-handbook/"
+  badge="专栏第 02 篇"
+/>

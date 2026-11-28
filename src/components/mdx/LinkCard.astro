@@ -1,0 +1,41 @@
+---
+import { ArrowUpRight, ArrowRight } from '@lucide/astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  href: string;
+  badge?: string;
+  external?: boolean;
+}
+
+const { title, description, href, badge, external = href.startsWith('http') } = Astro.props;
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class="not-prose group my-5 flex items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-all hover:border-indigo-400/70 hover:shadow-sm dark:hover:border-indigo-500/60"
+>
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      {badge && (
+        <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+          {badge}
+        </span>
+      )}
+      <span class="truncate text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+        {title}
+      </span>
+    </div>
+    {description && (
+      <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+        {description}
+      </p>
+    )}
+  </div>
+  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-subtle)] text-[var(--text-muted)] transition-colors group-hover:bg-indigo-50 group-hover:text-[var(--accent)] dark:group-hover:bg-indigo-950/70">
+    {external ? <ArrowUpRight class="h-4 w-4" /> : <ArrowRight class="h-4 w-4" />}
+  </span>
+</a>

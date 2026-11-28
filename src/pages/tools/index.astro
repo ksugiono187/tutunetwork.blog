@@ -1,0 +1,306 @@
+---
+import { ChevronRight, Wrench, Terminal, ArrowRight, ArrowUpRight, Copy } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PROJECTS_LIST } from '@/config/projects';
+import { SITE_CONFIG } from '@/config/site';
+---
+
+<BaseLayout
+  title="网络工具箱"
+  description="提供本地浏览器网络排错命令生成器、Base64 订阅编码解码助手及项目扩展实验室入口。"
+  keywords="网络工具,DNS排查,Base64解码,科学上网工具,节点排查"
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">网络工具</span>
+    </nav>
+
+    <header class="mb-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300">
+            <Wrench class="h-3.5 w-3.5" />
+            <span>Network Toolbox · {SITE_CONFIG.name}</span>
+          </div>
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            网络工具箱与实用小助手
+          </h1>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            纯本地浏览器端运行的轻量网络辅助工具：一键生成 DNS/TLS/路由排错命令，以及零上传 Base64 编码解码助手；若排查确认当前链路拥塞丢包，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>筛选低延迟 IEPL 专线节点作为主力替代。
+          </p>
+        </div>
+
+        <a
+          href="/projects/"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span>实用工具实验室</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+    </header>
+
+    <!-- Interactive Utilities (100% Client-side, Zero Data Upload) -->
+    <div class="mb-12 grid gap-6 lg:grid-cols-2">
+      <!-- Tool 1: Diagnostic Command Builder -->
+      <section class="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <div class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+          <Terminal class="h-4 w-4 text-[var(--accent)]" />
+          <h2>网络排错命令速查生成器</h2>
+        </div>
+        <p class="mt-1.5 text-xs text-[var(--text-secondary)]">
+          输入需要诊断的目标域名，自动生成常用 DNS、TLS 证书与路由排查命令。
+        </p>
+
+        <div class="mt-4">
+          <label for="diag-domain-input" class="sr-only">目标域名</label>
+          <input
+            id="diag-domain-input"
+            type="text"
+            value="tutunetwork.blog"
+            placeholder="输入域名，例如 example.com"
+            class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 font-mono text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+
+        <div class="mt-4 space-y-3">
+          {[
+            { id: 'cmd-dig', label: 'DNS 解析与延迟', template: 'dig +stats {domain} A' },
+            { id: 'cmd-tls', label: 'TLS 证书链检查', template: 'openssl s_client -connect {domain}:443 -servername {domain} </dev/null' },
+            { id: 'cmd-http', label: 'HTTP 响应头核查', template: 'curl -I https://{domain}' },
+            { id: 'cmd-mtr', label: '路由跃点跟踪', template: 'mtr -rwzbc 10 {domain}' },
+          ].map((cmd) => (
+            <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+              <div class="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-[var(--text-muted)]">{cmd.label}</span>
+                <button
+                  type="button"
+                  data-copy-target={cmd.id}
+                  class="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Copy class="h-3 w-3" />
+                  <span>复制</span>
+                </button>
+              </div>
+              <code
+                id={cmd.id}
+                data-template={cmd.template}
+                class="block overflow-x-auto whitespace-nowrap font-mono text-xs text-[var(--text-primary)]"
+              >
+                {cmd.template.replaceAll('{domain}', 'tutunetwork.blog')}
+              </code>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Tool 2: Local Base64 Codec -->
+      <section class="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <div class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+          <Wrench class="h-4 w-4 text-teal-600 dark:text-teal-400" />
+          <h2>Base64 本地编解码助手（零上传）</h2>
+        </div>
+        <p class="mt-1.5 text-xs text-[var(--text-secondary)]">
+          纯浏览器内存转换，适合核对常见文本编码或 Base64 格式配置内容，数据不会离开本机。
+        </p>
+
+        <div class="mt-4 space-y-3">
+          <div>
+            <label for="b64-input" class="mb-1 block text-xs font-medium text-[var(--text-muted)]">输入内容</label>
+            <textarea
+              id="b64-input"
+              rows="4"
+              placeholder="在此粘贴需要编码或解码的文本..."
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              id="b64-decode-btn"
+              class="rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+            >
+              Base64 解码
+            </button>
+            <button
+              type="button"
+              id="b64-encode-btn"
+              class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Base64 编码
+            </button>
+            <button
+              type="button"
+              id="b64-clear-btn"
+              class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              清空
+            </button>
+          </div>
+
+          <div>
+            <div class="mb-1 flex items-center justify-between text-xs">
+              <label for="b64-output" class="font-medium text-[var(--text-muted)]">输出结果</label>
+              <span id="b64-status" class="text-[11px] text-[var(--text-muted)]"></span>
+            </div>
+            <textarea
+              id="b64-output"
+              rows="4"
+              readonly
+              placeholder="转换结果将显示在这里..."
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 font-mono text-xs text-[var(--text-primary)] focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Registered Tools & Modules -->
+    <section>
+      <div class="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--text-primary)]">科学上网实用工具实验室入口</h2>
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">全功能交互实验工具（折后比价、分流配置、订阅体检与延迟诊断）均已上线，点击直达对应模块。</p>
+        </div>
+        <a href="/projects/" class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
+          <span>进入全部实验室</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {PROJECTS_LIST.map((project) => (
+          <a
+            href={project.href}
+            target={project.external ? '_blank' : undefined}
+            rel={project.external ? 'noopener noreferrer' : undefined}
+            class="group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 font-medium text-[var(--text-secondary)]">
+                  {project.category}
+                </span>
+                <span
+                  class:list={[
+                    'rounded-full px-2.5 py-0.5 font-semibold',
+                    project.status === '已上线'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+                  ]}
+                >
+                  {project.status}
+                </span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                {project.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{project.summary}</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-xs">
+              <div class="flex flex-wrap gap-1.5">
+                {project.tags.map((t) => (
+                  <span class="rounded bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <span class="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
+                查看
+                {project.external ? <ArrowUpRight class="h-3.5 w-3.5" /> : <ArrowRight class="h-3.5 w-3.5" />}
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function initToolsPage() {
+      const domainInput = document.getElementById('diag-domain-input') as HTMLInputElement | null;
+      const cmdEls = Array.from(document.querySelectorAll<HTMLElement>('[data-template]'));
+
+      if (domainInput && domainInput.dataset.bound !== 'true') {
+        domainInput.dataset.bound = 'true';
+        domainInput.addEventListener('input', () => {
+          const clean = domainInput.value.trim().replace(/[^a-zA-Z0-9.-]/g, '') || 'tutunetwork.blog';
+          cmdEls.forEach((el) => {
+            const tpl = el.dataset.template ?? '';
+            el.textContent = tpl.replaceAll('{domain}', clean);
+          });
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.copyTarget;
+          const codeEl = targetId ? document.getElementById(targetId) : null;
+          if (!codeEl) return;
+          const label = btn.querySelector('span');
+          try {
+            await navigator.clipboard.writeText(codeEl.textContent ?? '');
+            if (label) label.textContent = '已复制 ✓';
+            setTimeout(() => {
+              if (label) label.textContent = '复制';
+            }, 1500);
+          } catch {
+            if (label) label.textContent = '失败';
+          }
+        });
+      });
+
+      const b64Input = document.getElementById('b64-input') as HTMLTextAreaElement | null;
+      const b64Output = document.getElementById('b64-output') as HTMLTextAreaElement | null;
+      const b64Status = document.getElementById('b64-status');
+      const decodeBtn = document.getElementById('b64-decode-btn');
+      const encodeBtn = document.getElementById('b64-encode-btn');
+      const clearBtn = document.getElementById('b64-clear-btn');
+
+      if (b64Input && b64Output && decodeBtn && encodeBtn && clearBtn && decodeBtn.dataset.bound !== 'true') {
+        decodeBtn.dataset.bound = 'true';
+
+        decodeBtn.addEventListener('click', () => {
+          const raw = b64Input.value.trim();
+          if (!raw) return;
+          try {
+            const normalized = raw.replace(/-/g, '+').replace(/_/g, '/');
+            const bin = atob(normalized);
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            b64Output.value = new TextDecoder().decode(bytes);
+            if (b64Status) b64Status.textContent = '解码成功';
+          } catch {
+            b64Output.value = '';
+            if (b64Status) b64Status.textContent = '输入不是有效的 Base64 字符串';
+          }
+        });
+
+        encodeBtn.addEventListener('click', () => {
+          const raw = b64Input.value;
+          if (!raw) return;
+          const bytes = new TextEncoder().encode(raw);
+          let binary = '';
+          bytes.forEach((b) => {
+            binary += String.fromCharCode(b);
+          });
+          b64Output.value = btoa(binary);
+          if (b64Status) b64Status.textContent = '编码成功';
+        });
+
+        clearBtn.addEventListener('click', () => {
+          b64Input.value = '';
+          b64Output.value = '';
+          if (b64Status) b64Status.textContent = '';
+        });
+      }
+    }
+
+    initToolsPage();
+    document.addEventListener('astro:page-load', initToolsPage);
+  </script>
+</BaseLayout>

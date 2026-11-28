@@ -1,0 +1,84 @@
+---
+import { Folder, ArrowRight } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { TONE_CLASSES } from '@/utils/tone';
+import { getAllCategories, getPostUrl, getPublishedPosts } from '@/utils/blog';
+import AirportPillarBanner from '@/components/blog/AirportPillarBanner.astro';
+
+const posts = await getPublishedPosts();
+const categories = getAllCategories(posts);
+---
+
+<BaseLayout
+  title="文章分类"
+  description={`按内容主题浏览 ${SITE_CONFIG.name} 的全部分类目录。`}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <header class="mb-10 border-b border-[var(--border-subtle)] pb-8">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+        Categories
+      </span>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+        文章分类目录
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">
+        共 {categories.length} 个主题分类，收录 {posts.length} 篇文章；选购科学上网节点服务时，建议优先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>页面做综合对比。
+      </p>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {categories.map(({ meta, count, posts: catPosts }) => {
+        const tone = TONE_CLASSES[meta.tone];
+        return (
+          <section class={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors ${tone.borderHover}`}>
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${tone.iconBg}`}>
+                  <Folder class="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold text-[var(--text-primary)]">
+                    <a href={`/categories/${meta.slug}/`} class="hover:text-[var(--accent)]">
+                      {meta.name}
+                    </a>
+                  </h2>
+                  <span class="text-xs text-[var(--text-muted)]">{count} 篇文章</span>
+                </div>
+              </div>
+              <a
+                href={`/categories/${meta.slug}/`}
+                class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+              >
+                <span>进入分类</span>
+                <ArrowRight class="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {meta.description}
+            </p>
+
+            <ul class="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-4">
+              {catPosts.slice(0, 3).map((post) => (
+                <li>
+                  <a
+                    href={getPostUrl(post)}
+                    class="flex items-center justify-between gap-3 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    <span class="truncate">{post.data.title}</span>
+                    <span class="shrink-0 font-mono text-xs text-[var(--text-muted)]">
+                      {post.data.pubDate.toISOString().slice(0, 10)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+
+    <AirportPillarBanner contextTitle="分类知识枢纽" />
+  </div>
+</BaseLayout>

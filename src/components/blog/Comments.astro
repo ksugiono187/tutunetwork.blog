@@ -1,0 +1,63 @@
+---
+import { SITE_CONFIG } from '@/config/site';
+
+const { comments } = SITE_CONFIG;
+const isReady = comments.enabled && comments.repo && comments.repoId && comments.categoryId;
+---
+
+{isReady ? (
+  <section id="comments" class="mt-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+    <h2 class="mb-4 text-lg font-bold text-[var(--text-primary)]">交流与评论</h2>
+    <div id="giscus-container" />
+    <script
+      is:inline
+      define:vars={{
+        repo: comments.repo,
+        repoId: comments.repoId,
+        category: comments.category,
+        categoryId: comments.categoryId,
+        mapping: comments.mapping ?? 'pathname',
+        lang: comments.lang ?? 'zh-CN',
+      }}
+    >
+      function loadGiscus() {
+        const container = document.getElementById('giscus-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const isDark = document.documentElement.classList.contains('dark');
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', repo);
+        script.setAttribute('data-repo-id', repoId);
+        script.setAttribute('data-category', category);
+        script.setAttribute('data-category-id', categoryId);
+        script.setAttribute('data-mapping', mapping);
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'top');
+        script.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+        script.setAttribute('data-lang', lang);
+        container.appendChild(script);
+      }
+
+      document.addEventListener('astro:page-load', loadGiscus);
+      window.addEventListener('tutu:theme-change', (e) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe || !iframe.contentWindow) return;
+        const theme = e.detail?.dark ? 'dark_dimmed' : 'light';
+        iframe.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+      });
+    </script>
+  </section>
+) : import.meta.env.DEV ? (
+  <section class="mt-12 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/60 p-5 text-xs text-[var(--text-secondary)]">
+    <p class="font-semibold text-[var(--text-primary)]">评论插槽已就绪（当前仅在开发环境提示）</p>
+    <p class="mt-1 leading-relaxed">
+      在 <code class="rounded bg-[var(--bg-surface)] px-1.5 py-0.5">src/config/site.ts</code> 中配置 Giscus 的
+      <code>repo</code>、<code>repoId</code>、<code>categoryId</code> 并将 <code>enabled</code> 设为 <code>true</code>，即可自动加载随浅色/深色主题同步切换的评论区。
+    </p>
+  </section>
+) : null}

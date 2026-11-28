@@ -1,0 +1,311 @@
+import type { AccentTone } from '@/config/taxonomy';
+
+export type FaqCategoryKey = 'brands' | 'selection' | 'coupon' | 'nextin' | 'clients' | 'policy';
+
+export interface FaqCategoryMeta {
+  key: FaqCategoryKey;
+  label: string;
+  description: string;
+  tone: AccentTone;
+}
+
+export interface FaqItem {
+  id: string;
+  category: FaqCategoryKey;
+  question: string;
+  answer: string;
+  copyChip?: {
+    label: string;
+    value: string;
+  };
+  relatedLink?: {
+    label: string;
+    href: string;
+  };
+  secondaryLink?: {
+    label: string;
+    href: string;
+  };
+  defaultOpen?: boolean;
+}
+
+export const FAQ_CATEGORIES: FaqCategoryMeta[] = [
+  {
+    key: 'brands',
+    label: '九大品牌横评与实测',
+    description: '隐形人等 9 家实测品牌定位、60 节点晚高峰延迟/峰值对比、官网认证与原生 IP 差异。',
+    tone: 'indigo',
+  },
+  {
+    key: 'selection',
+    label: '购买与套餐选型',
+    description: '周期订阅与买断流量包差异、年付入门成本、单 GB 性价比与防失联跳板指引。',
+    tone: 'teal',
+  },
+  {
+    key: 'coupon',
+    label: '优惠码与折扣规则',
+    description: '全站 9 家优惠码目录（7 折至 9 折）、刷新周期与 1.0x 计费倍率解析。',
+    tone: 'sky',
+  },
+  {
+    key: 'nextin',
+    label: 'iOS Nextin (yxr)',
+    description: '苹果端 Nextin 下载安全、站点识别码 yxr 登录及节点测速问题。',
+    tone: 'amber',
+  },
+  {
+    key: 'clients',
+    label: '多端客户端与排错',
+    description: 'Windows / macOS / Android 官方渠道、url-test 自动避坑、TUN 与 DNS 防泄漏。',
+    tone: 'indigo',
+  },
+  {
+    key: 'policy',
+    label: '使用规范与售后说明',
+    description: '设备并发风控、1 台守号专享与不限设备区别、晚高峰波动处理与售后参考。',
+    tone: 'rose',
+  },
+];
+
+export const FAQ_ITEMS: FaqItem[] = [
+  // 1. 九大品牌横评与实测（SEO 核心长尾词矩阵）
+  {
+    id: 'faq-9-brands-overview',
+    category: 'brands',
+    question: '本站收录的隐形人、暮光、微风、飞猫、大佬云、飞V、浪网、灵动云与梯子云 9 家机场各自适合什么人群？',
+    answer:
+      '全站 9 家品牌均经过 60 节点晚高峰实测与完整套餐收录：TOP 1「隐形人」主推主力全场景（9 档全规格 + Nextin 识别码 yxr + 8 折不限次码 tutunetwork888）；「暮光加速」（6 档）与「灵动云」（6 档，券后 ¥16/月起）兼顾轻月付与永久包性价比；「飞猫云」门槛最低（¥84/年起，峰值 173.90 MB/s）且配双 ISP；「微风网络 Breezenet」主打全 IPLC + 双 ISP 纯净出口（162.11 MB/s 峰值）；「大佬云」综合健康率 96.7% 搭配独家 7 折码 dly88 折后月付低至 ¥13.99；「飞V」以 76.7% FullCone 占比领先并配原生独享方案；「浪网 WaveNet」2.0TB 折后低至 ¥0.080/GB 且设 ¥239 单台独立 IP 守号包；「梯子云 LadderCloud」实测平均 TLS 延迟最低（67.4 ms）且日台零慢点。',
+    relatedLink: { label: '前往机场推荐榜单查看全部 9 家详情', href: '/airports/' },
+    secondaryLink: { label: '打开折后单 GB 性价比计算器', href: '/projects/#cost-calculator' },
+    defaultOpen: true,
+  },
+  {
+    id: 'faq-yinxingren-official-site',
+    category: 'brands',
+    question: '「隐形人」的唯一官方认证官网是哪个网址？如何防止误入山寨仿冒站点并使用 tutunetwork888？',
+    answer:
+      '隐形人的唯一官方认证官网为 yinxingren.blog（官方发布与防假冒核验主站），切勿轻信搜索引擎广告中的高仿域名。开户购买时，推荐直接从本站隐形人卡片或专页的「立即前往 隐形人 官网」专属通道进入（该通道指向官方多线入口 varnexa.invisibleaff.com/#/?code=0OBCs4tt 并自动带入邀请码），结账填入 tutunetwork888 即可享受无次数限制的 8 折优惠。',
+    copyChip: { label: '复制隐形人 8 折码', value: 'tutunetwork888' },
+    relatedLink: { label: '进入隐形人认证与九档详情专页', href: '/airports/yinxingren/' },
+    defaultOpen: true,
+  },
+  {
+    id: 'faq-peak-benchmark-ranking',
+    category: 'brands',
+    question: '根据 9 家机场各自 60 节点晚高峰（20:00–22:00）实测图，哪几家平均延迟最低、峰值最高、全表最稳？',
+    answer:
+      '横向对比 9 家 60 节点 12 秒连续测速样本（各含港 20 · 日/新/美/台各 10）：1）平均 TLS 延迟最低前三名依次为「梯子云 LadderCloud」（67.4 ms）、「浪网 WaveNet」（68.4 ms）、「大佬云」（70.0 ms）；2）单点下载最高峰值冠军为「飞猫云」（173.90 MB/s，约 1.39 Gbps），其次是「梯子云」（167.66 MB/s）与「微风网络」（162.11 MB/s）；3）全表无低速告警健康率前三名为「大佬云」（96.7%，58/60 稳健且日新美台零慢点）、「梯子云」（95.0%，57/60）以及并列 93.3% 的「隐形人」（73.8 ms）与「飞V」（72.9 ms）。',
+    relatedLink: { label: '查看机场推荐各品牌测速解析汇总', href: '/airports/' },
+    secondaryLink: { label: '对比路线技术与梯队矩阵', href: '/airports/compare/' },
+  },
+  {
+    id: 'faq-budget-annual-picks',
+    category: 'brands',
+    question: '平时用量不大或只想低成本保活备用，这 9 家机场的「年付入门方案」最低多少钱？对比怎么样？',
+    answer:
+      '9 家品牌目前全部提供高性价比年付保活档（均为每 30 天刷新流量）：价格门槛最低的是「飞猫云」学生版（¥84/年 · 50GB/月，还可用 9 折码 flycat888），其次是「梯子云 LadderCloud」（¥89/年 · 60GB/月，可用 85 折码 2hy85）、「大佬云」（¥96/年 · 60GB/月，用 7 折码 dly88 更省）、「灵动云」与「飞V」（均 ¥99/年，分别 70GB / 65GB 且均可用 8 折码）；若看中 70–100GB/月主力容量，可看「隐形人」星耀风暴（¥109/年 · 80GB，8 折码 tutunetwork888）、「暮光加速」（¥109/年 · 70GB）、「浪网 WaveNet」（¥119/年 · 80GB）以及「微风网络」（¥137/年 · 100GB，9 折实付 ¥123.30）。',
+    relatedLink: { label: '在计算器对比全部年付折后均价', href: '/projects/#cost-calculator' },
+    secondaryLink: { label: '前往机场推荐榜单挑选', href: '/airports/' },
+  },
+  {
+    id: 'faq-high-traffic-value',
+    category: 'brands',
+    question: '如果每月需要 300GB～2TB 超大流量看 4K 视频或团队开发下载，哪几家大流量月付单 GB 最划算？',
+    answer:
+      '按官方月付定价结合本站专属优惠码实测换算：极限大流量性价比冠军是「浪网 WaveNet」商业级 2.0TB 档（原价 ¥200/月，配合 8 折码 lw888 折后 ¥160，折合仅 ¥0.080/GB）；中等主力 300GB–600GB 区间极具竞争力的有「大佬云」凌云 300GB（原价 ¥43 用 7 折码 dly88 实付 ¥30.10/月）与御云 600GB（原价 ¥73 折后 ¥51.10/月）、以及「微风网络」500GB（¥55/月，9 折实付 ¥49.50）；1.5TB–1.8TB 旗舰档还可对比「飞V」（1.8TB ¥190，8 折 ¥152）、「隐形人」钻石穹顶（1.6TB ¥185，8 折 ¥148）与「暮光/灵动云」（1.5TB ¥180，8 折 ¥144）。',
+    relatedLink: { label: '按流量与单 GB 成本实时排序', href: '/projects/#cost-calculator' },
+    secondaryLink: { label: '查看浪网 2.0TB 与测速专页', href: '/airports/wavenet/#plans' },
+  },
+  {
+    id: 'faq-native-isp-ai-streaming',
+    category: 'brands',
+    question: '需要长期调用 ChatGPT / Claude、运营 TikTok 或对原生双 ISP / 独享 IP 有刚需，应该重点选哪几家？',
+    answer:
+      '对 IP 纯净度与风控敏感场景可按需求对应挑选：1）日常低风控原生双 ISP 路线可优先对比「微风网络 Breezenet」（全 IPLC + 原生双 ISP 纯净出口）与「飞猫云」（15+ 地区原生双 ISP，且 60 节点测速中美国 10 条与新加坡 10 条 100% 无慢点），以及「隐形人」（全系标注支持 Netflix / Disney+ / ChatGPT / GitHub Copilot 原生解锁）；2）若需要独享商业/原生 IP 用于直播、跨境店铺或团队隔离，可重点核对「隐形人」王者定制版（¥680/月 · 500GB 商业独立带宽）、「飞V」原生 IP 独享黄金专线（¥680/月 · 500GB）以及「浪网 / 梯子云」¥680/月定制方案。',
+    relatedLink: { label: '查看微风网络双 ISP 详情与测速', href: '/airports/breezenet/' },
+    secondaryLink: { label: '查看飞V 原生 IP 独享黄金专线', href: '/airports/flyv/#plans' },
+  },
+  {
+    id: 'faq-fullcone-gaming-nat',
+    category: 'brands',
+    question: '外服联机游戏、语音连麦或 P2P 传输看重 FullCone NAT（NAT1），9 家实测哪几家支持度更高？',
+    answer:
+      '根据 9 家品牌 60 节点实测报告中的 UDP 类型统计，全数未见严格受限的对称型拥堵阻塞，其中 FullCone（NAT1）占比最高的三家为：第一名「飞V」（46/60 达 76.7%，且港/新/台各高达 80%）、第二名「梯子云 LadderCloud」（43/60 达 71.7%，台湾 80% · 香港 75%）、第三名「隐形人」（42/60 达 70%，香港 15/20 稳健）；此外「浪网 WaveNet」与「灵动云」均达到 41/60（68.3%），且浪网台湾区实现 10/10 全 FullCone、灵动云美国区实现 10/10 全 FullCone。',
+    relatedLink: { label: '查看飞V 76.7% FullCone 测速报告', href: '/airports/flyv/#benchmark' },
+    secondaryLink: { label: '查看梯子云 71.7% FullCone 解析', href: '/airports/laddercloud/#benchmark' },
+  },
+
+  // 2. 购买与套餐选型
+  {
+    id: 'faq-plan-choice',
+    category: 'selection',
+    question: '隐形人共有 9 档配套方案，新手和日常主力应该如何挑选不浪费？',
+    answer:
+      '如果主要用于轻度检索、查阅资料或长期备用，首选入门年付「星耀风暴 365天不熄」（¥109/年，每月 80GB，全节点 1x 不限速）；若每天观看高清视频、使用网课与 AI 工具，可按月消耗选择「白银纪元」（¥24/月·144GB）或均衡主力「黄金序列」（¥48/月·360GB）；高并发下载、团队共享或跨境电商建议直选「铂金至臻」（750GB）、「钻石穹顶」（1.6TB）或商业独享「王者定制版」（¥680/月·500GB）。',
+    relatedLink: { label: '对照隐形人九档 3×3 对比框架', href: '/airports/yinxingren/#plans' },
+  },
+  {
+    id: 'faq-cycle-vs-onetime',
+    category: 'selection',
+    question: '月付/年付「周期订阅」和「一次性不限时流量包」有什么核心区别？',
+    answer:
+      '周期订阅按月或按每 30 天刷新流量，单 GB 成本更低，适合每天都稳定上网、追剧或开发的长期使用者（9 家主流周期订阅全数不限制同时在线设备数）；一次性不限时/永久流量包则一次性买断总流量、无过期时间限制、用完为止，非常适合出差应急、冷备替补或几个月才用一次的低频用户（但需留意如隐形人买断包限 1/2/3 台、浪网 180GB 独立 IP 包限 1 台）。',
+    relatedLink: { label: '查看隐形人三款一次性买断包详情', href: '/airports/yinxingren/#plan-onetime-mini' },
+  },
+  {
+    id: 'faq-onetime-all-brands',
+    category: 'selection',
+    question: '想买永不过期的「不限时 / 永久买断流量包」，这 9 家机场分别有哪些规格和价格可选？',
+    answer:
+      '全站 9 家机场均上架了永不过期的买断/终身包：入门轻备选「灵动云」200GB（¥168，8 折券后仅 ¥134.40）、「飞猫云」200GB（¥188）、「梯子云」120GB（¥169）或「飞V」130GB（¥189）；中大容量均衡看「微风网络」270GB（¥200）/ 570GB（¥370）、「暮光加速」400GB（¥318）、「隐形人」160GB（¥229，限 1 台）/ 420GB（¥549，限 2 台）、「大佬云」200GB（¥268）/ 500GB（¥498）；若出海养号需要独立 IP 防关联，可看「浪网 WaveNet」180GB 小流量包 (独立IP)（¥239，严格限 1 台）；重度长储还有 600GB–1.0TB 旗舰永久包（飞V 600G ¥799、梯子云 700G ¥849、浪网 900G ¥1099、隐形人 1.0TB ¥1199）。',
+    relatedLink: { label: '在计算器切换「永久 / 一次性不限时」比价', href: '/projects/#cost-calculator' },
+  },
+  {
+    id: 'faq-portal-domain-detection',
+    category: 'selection',
+    question: '点击飞猫云、暮光、微风、大佬云等直达链接后先跳出「多线测速」或「进入前确认」，是否正常？',
+    answer:
+      '完全正常，这是多线防失联引导机制，目的是绕过运营商域名阻断并保留您的邀请追踪与折扣资格：1）「暮光」「微风」「大佬云」「飞V」「浪网」「灵动云」「梯子云」采用 2 秒左右的 6 线自动测速跳转页，稍候片刻就会切到当前最快的可用官网面板（自动带入对应邀请码）；2）「飞猫云」的检测列表页会列出 5 条可选域名，需要您手动点击延迟较低一条右侧的「访问」，随后在「进入前确认」提示点击「进入」即可抵达注册页。建议收藏本站提供的原始引导页以防日后域名轮换失联。',
+    relatedLink: { label: '查看各品牌注册步骤指引', href: '/airports/' },
+  },
+  {
+    id: 'faq-iepl-vs-transit',
+    category: 'selection',
+    question: '为什么全站优先整理 IEPL / IPLC 专线机场？晚高峰跟普通直连或公网中转差距在哪里？',
+    answer:
+      '普通直连或公网中转线路在晚高峰（20:00–23:00）国际出口拥堵时极易发生高丢包与延迟飙升；而 IEPL / IPLC 通过端到端内网物理/以太网专线传输，几乎不受普通民用出口拥堵波及。以本站收录的 9 家晚高峰实测为例，全场均值集中在 67.4–73.8 ms、港线普遍压在 18–38 ms 且多数维持 50–120 MB/s 以上连续下载速率，明显优于普通公网线路。',
+    relatedLink: { label: '阅读四种线路技术原理深度对比', href: '/airports/compare/' },
+  },
+
+  // 3. 优惠码与折扣规则
+  {
+    id: 'faq-all-brand-coupons',
+    category: 'coupon',
+    question: '本站目前整理好的 9 家机场专属优惠码分别是多少？哪家折扣最低？',
+    answer:
+      '9 大合作品牌专属优惠码如下（结账时复制粘贴核验即可生效）：大佬云「dly88」（全站最低 7 折）；隐形人「tutunetwork888」（8 折且无使用次数限制）；暮光加速「mm88」（8 折）；飞V「fly1111」（8 折）；浪网 WaveNet「lw888」（8 折）；灵动云「ld888」（8 折）；梯子云 LadderCloud「2hy85」（85 折）；微风网络 Breezenet「weifeng90」（9 折）；飞猫云「flycat888」（9 折）。部分品牌的一次性不限时买断包按官方规则可能不叠加额外折上折，具体以官网结账页面实付金额为准。',
+    relatedLink: { label: '打开全部品牌折后价格计算器', href: '/projects/#cost-calculator' },
+    secondaryLink: { label: '返回排行榜一键复制优惠码', href: '/airports/' },
+    defaultOpen: true,
+  },
+  {
+    id: 'faq-coupon-usage',
+    category: 'coupon',
+    question: '隐形人专属 8 折优惠码 tutunetwork888 怎么使用？有使用次数限制吗？',
+    answer:
+      '隐形人专属优惠码 tutunetwork888 可享受 8 折优惠，并且无使用次数限制（首单购买、加购或后续再次续费下单均可无限次复用）。点击本站卡片「复制优惠码」保存后，通过专属链接（varnexa.invisibleaff.com/#/?code=0OBCs4tt）进入官方控制台结算页输入粘贴并核验，确认 8 折折扣生效后再付款即可；唯一官方认证官网为 yinxingren.blog。',
+    copyChip: { label: '复制 8 折不限次码', value: 'tutunetwork888' },
+    relatedLink: { label: '查看隐形人三步注册开通步骤', href: '/airports/yinxingren/' },
+  },
+  {
+    id: 'faq-traffic-refresh',
+    category: 'coupon',
+    question: '年付、月付套餐的流量是每月 1 号固定清零，还是从购买日算每 30 天刷新？',
+    answer:
+      '全站收录的 9 家品牌主流周期套餐（例如隐形人「星耀风暴」、梯子云「天梯随行」等）均以自购买日或账单日起算每 30 天自动刷新重置（不会出现月底买入只用两三天就清零的问题）。具体账单重置日期在各自官网用户中心仪表盘均有实时倒计时；若单月提前耗尽额度，部分面板支持重置当前月度流量或升级更大包。',
+    relatedLink: { label: '核对星耀风暴流量规则', href: '/airports/yinxingren/#plan-starlight-365' },
+  },
+  {
+    id: 'faq-multiplier-rule',
+    category: 'coupon',
+    question: '节点名称里常说的「1x 计费倍率」是什么意思？可以用什么工具排查自己节点有没有被 2x–5x 扣流？',
+    answer:
+      '所谓倍率是指流量实际消耗与额度扣除的换算比例（部分商家对高成本冷门节点标 2x–5x）。本站收录的 9 家机场主力专线节点均明确标注 1.0x 真实计费不放大；如果您在第三方订阅里怀疑被多扣流，可以将订阅节点列表粘贴到本站「实用工具实验室」的订阅本地体检工具中，一键扫描是否存在 2x、3x 等高倍率标记。',
+    relatedLink: { label: '使用订阅节点本地体检工具排查倍率', href: '/projects/#sub-inspector' },
+    secondaryLink: { label: '了解 Rule 规则分流节流技巧', href: '/blog/proxy-protocols-and-routing-basics/' },
+  },
+
+  // 4. iOS Nextin (yxr)
+  {
+    id: 'faq-nextin-site-code',
+    category: 'nextin',
+    question: '苹果手机用 Nextin 客户端里的站点识别码 yxr 是什么？怎么用最省事？',
+    answer:
+      'Nextin 是基于 Clash Meta (Mihomo) 内核开发的 iOS 客户端（NEXTIN INC 出品）。它支持「站点识别码」免配置接入：无需在浏览器和客户端之间来回复制粘贴长长的订阅链接，首次打开 App 输入隐形人专属站点识别码 yxr 并点击下一步，即可直接在 App 内注册或输入邮箱密码登入，自动同步节点与 Rule 分流规则。',
+    copyChip: { label: '复制识别码', value: 'yxr' },
+    relatedLink: { label: '查看 Nextin 8 步完整图文教程', href: '/blog/ios-nextin-yinxingren-guide/' },
+    defaultOpen: true,
+  },
+  {
+    id: 'faq-apple-id-safety',
+    category: 'nextin',
+    question: '国内 App Store 搜不到 Nextin / Shadowrocket，切换外区 Apple ID 安全吗？',
+    answer:
+      '下载这类工具需要登录美区、港区、日区等非中国大陆区 Apple ID。切记严格遵循一条原则：只打开桌面【App Store】右上角头像下滑【退出登录】并切换外区 ID；绝对不要在手机系统【设置】最顶部的 iCloud 账户处登录陌生共享账号，否则存在同步相册或锁机风险。下载好 App 后可随时切回原国区 ID，软件照常更新与使用。',
+    relatedLink: { label: '查看 App Store 正确切换图示步骤', href: '/blog/ios-nextin-yinxingren-guide/#第-1-步切换至非中国大陆区-app-store-账号' },
+  },
+  {
+    id: 'faq-nextin-vpn-and-failed',
+    category: 'nextin',
+    question: 'Nextin 首次连接提示「想添加 VPN 配置」及节点列表显示 Failed 怎么办？',
+    answer:
+      '1）VPN 权限提示为苹果系统正常安全机制，先在应用内「VPN 设置与隐私」点击【继续】，再在系统弹窗点【允许】并验证面容 ID 或锁屏密码即可，后续不会重复询问；2）进入【选择节点】后若看到节点右侧显示 Failed 或为空，点击右上角「⚡ 闪电图标」执行延迟测速即可刷新真实绿标毫秒值（如 47 ms / 48 ms），再选用「自动选择 Url-Test」或低延迟香港/日本节点。',
+    relatedLink: { label: '查看权限弹窗与节点测速截图示范', href: '/blog/ios-nextin-yinxingren-guide/#第-6-步依次点击继续与系统允许完成-vpn-权限授权' },
+  },
+
+  // 5. 多端客户端与排错
+  {
+    id: 'faq-client-downloads',
+    category: 'clients',
+    question: 'Windows、macOS 和 Android 推荐用什么客户端？能支持全部 9 家机场的 Vless / AnyTLS 节点吗？',
+    answer:
+      '从 9 家实测图表中可见，目前主流节点普遍运行在 Vless 与 AnyTLS 协议生态上。桌面端推荐使用 Clash Verge Rev（v1.5+）、Mihomo Party 或 sing-box，安卓端推荐 ClashMetaForAndroid 或 v2rayNG，苹果端推荐 Nextin / Shadowrocket，均能完整兼容 Vless / AnyTLS / Trojan 等协议。请务必通过本站「科学上网」专栏提供的 GitHub 官方仓库与官方网站直达链接下载，切勿轻信百度/Bing 广告中的第三方包装站。',
+    relatedLink: { label: '获取全平台官方安全下载直达链接', href: '/tutorials/' },
+    defaultOpen: true,
+  },
+  {
+    id: 'faq-browser-vs-terminal',
+    category: 'clients',
+    question: '为什么开启代理后浏览器访问正常，但终端 Git / Docker 或部分桌面程序连不上？',
+    answer:
+      '桌面客户端开启「系统代理（System Proxy）」后默认只对浏览器及显式读取系统代理的软件生效；命令行工具（git、npm、curl、Docker）及部分应用会绕过系统代理。解决办法有两种：一是临时在客户端开启 TUN 虚拟网卡模式接管底层三层流量；二是关闭 TUN 并在终端导出对应的 HTTP/SOCKS5 代理端口环境变量。',
+    relatedLink: { label: '查看系统代理与 TUN 模式对比详情', href: '/blog/clash-verge-rev-singbox-client-guide/' },
+  },
+  {
+    id: 'faq-urltest-avoid-slow-nodes',
+    category: 'clients',
+    question: '实测数据里看到某家机场在晚高峰偶有 2–6 条降速节点，如何在客户端自动避开这些慢节点？',
+    answer:
+      '绝大多数 60 节点专线都有 86%–97% 的健康高稳池，偶发 2–8 条慢点属于正常并发负载波动。您无需手动逐条排查，只需在 Clash Verge Rev / Mihomo / Nextin 中为香港、日本、美国、台湾分组配置 `type: url-test`（建议间隔 300s、容差 50ms），客户端就会定时筛选最低延迟可达节点。也可直接使用本站生成的标准 YAML 分流片段一键覆盖。',
+    relatedLink: { label: '一键生成 Clash url-test 防慢点配置', href: '/projects/#clash-generator' },
+    secondaryLink: { label: '前往网络环境延迟自检工具', href: '/projects/#network-check' },
+  },
+  {
+    id: 'faq-slow-and-dns-leak',
+    category: 'clients',
+    question: '连上高速节点后反而打开某些网页很慢、甚至国内网站变卡，应该怎么排查？',
+    answer:
+      '常见原因是路由模式被误设成 Global（全局代理）或存在本地 DNS 泄漏。请确保客户端分流模式始终保持 Rule（规则模式），并启用符合 RFC 8484 的 DoH 加密分流 DNS 或 Fake-IP 机制，避免国内域名被误送往海外节点绕行。需精准定位慢在哪一跳，可使用本站网络工具箱生成的 dig / openssl / mtr 命令或实验室的延迟自检面板核查。',
+    relatedLink: { label: '前往网络排错工具箱与 DNS 清单', href: '/tools/' },
+    secondaryLink: { label: '用工具生成 Fake-IP 防泄漏配置', href: '/projects/#clash-generator' },
+  },
+
+  // 6. 使用规范与售后说明
+  {
+    id: 'faq-device-limit-safety',
+    category: 'policy',
+    question: '多台手机、电脑共用同一个账号会封号吗？9 家品牌的设备数限制规则有什么不同？',
+    answer:
+      '在个人合理自用前提下（手机 + 电脑 + 平板同时在线），全站 9 家品牌的「年付/月付周期订阅」全部明确支持不限制同时在线设备数，正常多端协同无需担心；但请勿公开分享订阅地址引发异常 IP 风控。唯一需要留意设备上限的是部分「买断/永久包」：例如「隐形人」一次性包按规格严格限 1 台 / 2 台 / 3 台设备，「浪网」180GB 独立 IP 小流量包明确限 1 台守号设备，购买前对照详情页规则即可。',
+    relatedLink: { label: '核对 9 家品牌完整规格与设备限制', href: '/airports/' },
+  },
+  {
+    id: 'faq-peak-node-fluctuation',
+    category: 'policy',
+    question: '晚高峰遇到某条节点突然无法解锁 ChatGPT 或速度变慢，第一时间应该怎么做？',
+    answer:
+      '可按以下三步快速定位：1）先点击客户端测速刷新（⚡ 闪电图标），切换同一地区内延迟较低、实测吞吐稳定的备用编号（例如隐形人/飞猫/浪网均有 20 条香港及美日新各 10 条备用）；2）通过本站「实用工具实验室」运行多站点 HTTP 握手自检并核查是否错用了全局/非原生地区节点；3）若经常依赖低降速全稳环境，建议在机场推荐榜单中重点留意 95%–96.7% 稳健率的梯子云、大佬云或主力隐形人。',
+    relatedLink: { label: '打开多站点浏览器延迟自检', href: '/projects/#network-check' },
+    secondaryLink: { label: '查看如何配置 Url-Test 自动容灾', href: '/blog/clash-verge-rev-singbox-client-guide/' },
+  },
+  {
+    id: 'faq-refund-and-support',
+    category: 'policy',
+    question: '购买套餐前担心本地电信/联通/移动宽带不匹配，如何降低试错成本与了解售后规则？',
+    answer:
+      '不同省市的三网运营商入口与家庭光猫/路由器兼容度存在一定差异。最稳妥的方法是：初次尝试任意一家品牌时，先用对应专属优惠码（如大佬云 dly88、隐形人 tutunetwork888、灵动云 ld888 等，部分支持 ¥13.99–¥25 起月付，且大佬云官网着陆页提及新人体验规则）选择 1 个月短周期实测当地晚高峰表现，确认满血稳连后再续费季度或年付；具体退款与工单 SLA 请以下单前官网服务条款与在线客服为准。',
+    relatedLink: { label: '进入机场推荐榜单选择短期尝鲜档', href: '/airports/' },
+    defaultOpen: true,
+  },
+];

@@ -1,0 +1,59 @@
+---
+import { ChevronRight, Folder } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import { TONE_CLASSES } from '@/utils/tone';
+import { getAllCategories, getPublishedPosts, type CategorySummary } from '@/utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const categories = getAllCategories(posts);
+  return categories.map((category) => ({
+    params: { category: category.meta.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategorySummary;
+}
+
+const { category } = Astro.props;
+const { meta, posts, count } = category;
+const tone = TONE_CLASSES[meta.tone];
+---
+
+<BaseLayout title={`${meta.name} - 分类`} description={meta.description}>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--accent)]">首页</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <a href="/categories/" class="hover:text-[var(--accent)]">分类</a>
+      <ChevronRight class="h-3.5 w-3.5" />
+      <span class="text-[var(--text-secondary)]">{meta.name}</span>
+    </nav>
+
+    <header class="mb-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${tone.iconBg}`}>
+          <Folder class="h-5 w-5" />
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {meta.name}
+          </h1>
+          <p class="mt-0.5 text-xs text-[var(--text-muted)]">共 {count} 篇文章</p>
+        </div>
+      </div>
+      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+        {meta.description}；如需匹配稳定专线配合使用，可在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看精选评测与方案对照。
+      </p>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,149 @@
+---
+import { Search } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@/config/site';
+---
+
+<BaseLayout title="站内搜索" description={`在 ${SITE_CONFIG.name} 中搜索全部文章、标签与专栏内容。`} noindex={true}>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <header class="mb-8">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">Search</span>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+        站内全文检索
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">
+        支持对文章标题、摘要、分类、标签及正文章节标题进行多关键词组合匹配；若想直接对比稳定线路与节点方案，也可先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看精选榜单。
+      </p>
+    </header>
+
+    <div class="relative mb-6">
+      <Search class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
+      <input
+        id="page-search-input"
+        type="search"
+        placeholder="输入关键词，例如：Astro、网络、架构、MDX..."
+        class="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3.5 pl-12 pr-4 text-base text-[var(--text-primary)] shadow-2xs placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+      />
+    </div>
+
+    <div id="page-search-meta" class="mb-4 text-xs text-[var(--text-muted)]">正在加载搜索索引...</div>
+    <div id="page-search-results" class="space-y-3"></div>
+  </div>
+
+  <script>
+    interface SearchItem {
+      id: string;
+      url: string;
+      title: string;
+      description: string;
+      categoryName: string;
+      tags: string[];
+      seriesTitle?: string;
+      pubDate: string;
+      readingTimeText: string;
+      headings: string[];
+    }
+
+    async function initDedicatedSearch() {
+      const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+      const meta = document.getElementById('page-search-meta');
+      const resultsEl = document.getElementById('page-search-results');
+      if (!input || !meta || !resultsEl) return;
+
+      let items: SearchItem[] = [];
+      try {
+        const res = await fetch('/search-index.json');
+        items = (await res.json()) as SearchItem[];
+      } catch {
+        meta.textContent = '搜索索引加载失败，请刷新重试。';
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const initialQ = params.get('q') ?? '';
+      if (initialQ) input.value = initialQ;
+
+      const render = (query: string) => {
+        const q = query.trim().toLowerCase();
+        const terms = q.split(/\s+/).filter(Boolean);
+
+        const matched = !terms.length
+          ? items
+          : items
+              .map((item) => {
+                let score = 0;
+                for (const t of terms) {
+                  let hit = false;
+                  if (item.title.toLowerCase().includes(t)) { score += 10; hit = true; }
+                  if (item.tags.some((tag) => tag.toLowerCase().includes(t))) { score += 6; hit = true; }
+                  if (item.categoryName.toLowerCase().includes(t)) { score += 5; hit = true; }
+                  if (item.headings.some((h) => h.toLowerCase().includes(t))) { score += 4; hit = true; }
+                  if (item.description.toLowerCase().includes(t)) { score += 3; hit = true; }
+                  if (!hit) return { item, score: 0 };
+                }
+                return { item, score };
+              })
+              .filter((r) => r.score > 0)
+              .sort((a, b) => b.score - a.score)
+              .map((r) => r.item);
+
+        meta.textContent = q
+          ? `共找到 ${matched.length} 篇与 “${query.trim()}” 相关的文章`
+          : `全部可检索文章（${items.length} 篇）`;
+
+        resultsEl.replaceChildren();
+
+        if (matched.length === 0) {
+          const empty = document.createElement('div');
+          empty.className =
+            'rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]';
+          empty.textContent = '没有找到匹配的结果，可以换个关键词试试。';
+          resultsEl.appendChild(empty);
+          return;
+        }
+
+        matched.forEach((item) => {
+          const card = document.createElement('a');
+          card.href = item.url;
+          card.className =
+            'block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent)]';
+
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+
+          const badge = document.createElement('span');
+          badge.className =
+            'rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300';
+          badge.textContent = item.categoryName;
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'font-mono text-[var(--text-muted)]';
+          dateSpan.textContent = `${item.pubDate} · ${item.readingTimeText}`;
+
+          top.append(badge, dateSpan);
+
+          const h2 = document.createElement('h2');
+          h2.className = 'mt-2.5 text-base font-bold text-[var(--text-primary)]';
+          h2.textContent = item.title;
+
+          const p = document.createElement('p');
+          p.className = 'mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]';
+          p.textContent = item.description;
+
+          card.append(top, h2, p);
+          resultsEl.appendChild(card);
+        });
+      };
+
+      if (input.dataset.bound !== 'true') {
+        input.dataset.bound = 'true';
+        input.addEventListener('input', () => render(input.value));
+      }
+
+      render(input.value);
+    }
+
+    initDedicatedSearch();
+    document.addEventListener('astro:page-load', initDedicatedSearch);
+  </script>
+</BaseLayout>

@@ -1,0 +1,451 @@
+---
+import {
+  Activity,
+  ArrowUpRight,
+  ChevronDown,
+  CircleCheck,
+  Copy,
+  Globe,
+  Info,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+} from '@lucide/astro';
+import type { AirportBrandItem, AirportPlanCategory } from '@/config/airports';
+import { TONE_CLASSES } from '@/utils/tone';
+
+export interface Props {
+  brand: AirportBrandItem;
+}
+
+const { brand } = Astro.props;
+const plans = brand.plans ?? [];
+
+const CATEGORY_TABS: Array<{ key: 'all' | AirportPlanCategory; label: string }> = [
+  { key: 'all', label: '全部套餐' },
+  { key: 'daily', label: '入门与个人主力' },
+  { key: 'pro', label: '重度与企业定制' },
+  { key: 'onetime', label: '一次性买断不限时' },
+];
+
+const tabCounts: Record<'all' | AirportPlanCategory, number> = {
+  all: plans.length,
+  daily: plans.filter((p) => p.categoryKey === 'daily').length,
+  pro: plans.filter((p) => p.categoryKey === 'pro').length,
+  onetime: plans.filter((p) => p.categoryKey === 'onetime').length,
+};
+
+const visibleTabs = CATEGORY_TABS.filter((tab) => tab.key === 'all' || tabCounts[tab.key] > 0);
+---
+
+{
+  plans.length > 0 && (
+    <section
+      id="plans"
+      class="mb-12 scroll-mt-24 min-w-0"
+      aria-labelledby="plans-section-heading"
+    >
+      {/* Section Header */}
+      <div class="mb-6 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold tracking-wider text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Layers class="h-3.5 w-3.5" aria-hidden="true" />
+            {brand.plansIntro?.eyebrow ?? 'PACKAGE MATRIX'}
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+            <ShieldCheck class="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            共收录 {plans.length} 档官方方案 · 全系全程不限速
+          </span>
+        </div>
+
+        <h2
+          id="plans-section-heading"
+          class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]"
+        >
+          {brand.plansIntro?.title ?? `${brand.name} 套餐档位与规格对比`}
+        </h2>
+
+        <p class="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[0.95rem]">
+          {brand.plansIntro?.subtitle ??
+            '按月均流量需求、线路架构与适用人群整理的套餐规格对比，帮助快速匹配最适合的使用档位。'}
+        </p>
+
+        {brand.plansIntro?.note && (
+          <div class="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <Info class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <span>{brand.plansIntro.note}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Category Filter Toolbar */}
+      <div
+        class="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:flex-row sm:items-center sm:justify-between"
+        data-plans-root
+      >
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按使用场景筛选套餐">
+          {visibleTabs.map((tab) => {
+            const isDefault = tab.key === 'all';
+            return (
+              <button
+                type="button"
+                data-plan-filter={tab.key}
+                aria-pressed={isDefault ? 'true' : 'false'}
+                data-active={isDefault ? 'true' : 'false'}
+                class:list={[
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                  'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--text-primary)] dark:hover:border-indigo-700',
+                  'data-[active=true]:border-[var(--accent)] data-[active=true]:bg-[var(--accent)] data-[active=true]:text-white data-[active=true]:shadow-xs',
+                ]}
+              >
+                <span>{tab.label}</span>
+                <span class="rounded-md bg-black/10 px-1.5 py-0.5 text-[11px] leading-none font-bold dark:bg-white/15">
+                  {tabCounts[tab.key]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p
+          class="text-xs text-[var(--text-muted)]"
+          data-plan-count-status
+          data-total-count={String(plans.length)}
+        >
+          当前显示 {plans.length} / {plans.length} 档配套方案
+        </p>
+      </div>
+
+      {/* 3-Column × 3-Row Plan Framework Grid (No per-card subscribe buttons) */}
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" data-plan-cards>
+        {plans.map((plan) => {
+          const tone = TONE_CLASSES[plan.tone];
+          return (
+            <article
+              id={`plan-${plan.id}`}
+              data-plan-card
+              data-plan-category={plan.categoryKey}
+              class:list={[
+                'scroll-mt-24 flex h-full min-w-0 flex-col justify-between gap-4 rounded-2xl border bg-[var(--bg-surface)] p-5 shadow-xs transition-all',
+                plan.featured
+                  ? 'border-indigo-300/80 ring-1 ring-indigo-500/10 dark:border-indigo-800/70'
+                  : 'border-[var(--border-subtle)]',
+                tone.borderHover,
+              ]}
+            >
+              {/* Card Upper Content */}
+              <div class="flex min-w-0 flex-1 flex-col gap-3.5">
+                {/* Badges & Identity */}
+                <div>
+                  <div class="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                    <span
+                      class:list={[
+                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                        tone.badge,
+                      ]}
+                    >
+                      <span class:list={['h-1.5 w-1.5 rounded-full', tone.dot]} />
+                      {plan.tierTag}
+                    </span>
+
+                    {plan.badgeLabel && (
+                      <span class="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                        {plan.featured && (
+                          <Sparkles class="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+                        )}
+                        {plan.badgeLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 class="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                    {plan.name}
+                  </h3>
+                  <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+                    {plan.tagline}
+                  </p>
+                </div>
+
+                {/* Offer & Cycle Card */}
+                <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p class="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                        官方标示参考价
+                      </p>
+                      <div class="mt-0.5 flex items-baseline gap-1">
+                        <span class="font-mono text-2xl font-extrabold tracking-tight text-[var(--accent)]">
+                          {plan.price}
+                        </span>
+                        <span class="text-xs font-medium text-[var(--text-secondary)]">
+                          / {plan.period}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-right">
+                      <p class="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                        可选周期
+                      </p>
+                      <p class="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                        {plan.billingCycles.join(' / ')}
+                      </p>
+                    </div>
+                  </div>
+                  {plan.priceNote && (
+                    <p class="mt-2 border-t border-[var(--border-subtle)] pt-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                      {plan.priceNote}
+                    </p>
+                  )}
+                </div>
+
+                {/* 3 Core Stat Tiles */}
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-2">
+                    <p class="text-[10px] font-medium text-[var(--text-muted)]">
+                      {plan.trafficLabel ?? '月流量'}
+                    </p>
+                    <p class="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)]">
+                      {plan.monthlyTraffic}
+                    </p>
+                  </div>
+                  <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-2">
+                    <p class="text-[10px] font-medium text-[var(--text-muted)]">速率限制</p>
+                    <p class="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                      {plan.speedLimit}
+                    </p>
+                  </div>
+                  <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-2">
+                    <p class="text-[10px] font-medium text-[var(--text-muted)]">在线设备</p>
+                    <p class="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                      {plan.deviceLimit}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Structured Feature List */}
+                <div class="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+                  <div class="mb-2.5 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
+                    <span class:list={['h-2 w-2 rounded-full', tone.dot]} />
+                    <span class="text-xs font-bold text-[var(--text-primary)]">
+                      套餐规格与核心权益
+                    </span>
+                  </div>
+
+                  <dl class="space-y-2.5">
+                    {plan.features.map((item) => (
+                      <div class="flex items-start gap-2">
+                        <CircleCheck
+                          class="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+                          aria-hidden="true"
+                        />
+                        <div class="min-w-0 text-xs leading-relaxed">
+                          <dt class="inline font-semibold text-[var(--text-primary)]">
+                            {item.label}：
+                          </dt>
+                          <dd class="inline text-[var(--text-secondary)]">
+                            {item.value}
+                          </dd>
+                        </div>
+                      </div>
+                    ))}
+                  </dl>
+
+                  {plan.nodeCoverage && (
+                    <details class="group mt-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs">
+                      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">
+                        <span class="inline-flex items-center gap-1.5">
+                          <Globe class="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                          <span>多国节点覆盖范围（点击展开）</span>
+                        </span>
+                        <ChevronDown
+                          class="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180"
+                          aria-hidden="true"
+                        />
+                      </summary>
+                      <p class="mt-2 border-t border-[var(--border-subtle)] pt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {plan.nodeCoverage}
+                      </p>
+                    </details>
+                  )}
+                </div>
+              </div>
+
+              {/* Card Bottom Tags (Strictly no subscribe CTA button here) */}
+              <div class="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1 rounded-md bg-[var(--bg-subtle)] px-2 py-1 font-medium text-[var(--text-secondary)]">
+                    <Activity class="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+                    {plan.lineArchitecture}
+                  </span>
+                  <span class="inline-flex items-center rounded-md bg-[var(--bg-subtle)] px-2 py-1 font-medium text-[var(--text-secondary)]">
+                    {plan.multiplierNote}
+                  </span>
+                </div>
+                <p class="text-[11px] font-medium text-[var(--text-muted)]">
+                  适用：{plan.suitableFor}
+                </p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Horizontal Summary Comparison Table */}
+      <div class="mt-8 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <h3 class="text-base font-bold text-[var(--text-primary)]">
+            {brand.name} {plans.length} 档套餐核心参数横向速览
+          </h3>
+          <span class="text-xs text-[var(--text-muted)]">
+            点击套餐名称可快速定位至上方卡片 · 移动端支持左右滑动
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-[820px] w-full text-left text-sm">
+            <thead class="bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+              <tr>
+                <th scope="col" class="px-4 py-3">套餐名称</th>
+                <th scope="col" class="px-4 py-3">参考定价</th>
+                <th scope="col" class="px-4 py-3">流量配额</th>
+                <th scope="col" class="px-4 py-3">在线设备</th>
+                <th scope="col" class="px-4 py-3">可用周期</th>
+                <th scope="col" class="px-4 py-3">线路架构与策略</th>
+                <th scope="col" class="px-4 py-3">核心适用人群</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border-subtle)]">
+              {plans.map((plan) => {
+                const tone = TONE_CLASSES[plan.tone];
+                return (
+                  <tr class="transition-colors hover:bg-[var(--bg-subtle)]/50">
+                    <td class="px-4 py-3 font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <a
+                        href={`#plan-${plan.id}`}
+                        class="inline-flex items-center gap-1.5 hover:text-[var(--accent)]"
+                      >
+                        <span class:list={['h-2 w-2 shrink-0 rounded-full', tone.dot]} />
+                        <span>{plan.name}</span>
+                      </a>
+                    </td>
+                    <td class="px-4 py-3 font-mono font-bold text-[var(--accent)] whitespace-nowrap">
+                      {plan.price} / {plan.period}
+                    </td>
+                    <td class="px-4 py-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <span class="font-mono">{plan.monthlyTraffic}</span>
+                      <span class="ml-1 font-normal text-[var(--text-muted)]">
+                        ({plan.trafficLabel ?? '月流量'})
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-xs font-medium text-[var(--text-primary)] whitespace-nowrap">
+                      {plan.deviceLimit}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-[var(--text-secondary)] whitespace-nowrap">
+                      {plan.billingCycles.join(' / ')}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                      {plan.lineArchitecture} · {plan.multiplierNote}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                      {plan.suitableFor}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Unified Coupon & Official Site Bar */}
+      {(brand.couponCode || brand.url) && (
+        <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-indigo-200/80 bg-[var(--bg-surface)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-indigo-900/60">
+          <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <span>
+              {brand.slug === 'yinxingren'
+                ? '对照好目标档位后，可在官网结账时使用本站专属 8 折优惠码（无次数限制）：'
+                : '对照好目标档位后，可在官网结账时使用本站专属优惠码：'}
+            </span>
+            {brand.couponCode && (
+              <span class="inline-flex items-center gap-2 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/70 px-2.5 py-1 dark:border-indigo-700/70 dark:bg-indigo-950/50">
+                <code class="font-mono text-sm font-bold text-[var(--accent)]">
+                  {brand.couponCode}
+                </code>
+                <button
+                  type="button"
+                  data-copy-text={brand.couponCode}
+                  class="inline-flex cursor-pointer items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Copy class="h-3 w-3" aria-hidden="true" />
+                  <span data-copy-label>复制</span>
+                </button>
+              </span>
+            )}
+          </div>
+
+          <a
+            href={brand.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow sponsored"
+            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+          >
+            <span>前往 {brand.name} 官网</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      )}
+    </section>
+  )
+}
+
+<script>
+  function initAirportPlanFilters() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-plans-root]');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const section = root.closest('section');
+      if (!section) return;
+
+      const filterButtons = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-plan-filter]'),
+      );
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-plan-card]'));
+      const statusEl = root.querySelector<HTMLElement>('[data-plan-count-status]');
+      const totalCount = statusEl?.dataset.totalCount ?? String(cards.length);
+
+      function applyFilter(category: string) {
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const cardCategory = card.dataset.planCategory ?? '';
+          const match = category === 'all' || cardCategory === category;
+          card.classList.toggle('hidden', !match);
+          if (match) visibleCount += 1;
+        });
+
+        filterButtons.forEach((btn) => {
+          const active = btn.dataset.planFilter === category;
+          btn.dataset.active = active ? 'true' : 'false';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (statusEl) {
+          statusEl.textContent = `当前显示 ${visibleCount} / ${totalCount} 档配套方案`;
+        }
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetCategory = btn.dataset.planFilter ?? 'all';
+          applyFilter(targetCategory);
+        });
+      });
+    });
+  }
+
+  initAirportPlanFilters();
+  document.addEventListener('astro:page-load', initAirportPlanFilters);
+</script>

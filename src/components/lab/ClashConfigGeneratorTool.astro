@@ -1,0 +1,257 @@
+---
+import { Copy, Download, SlidersHorizontal } from '@lucide/astro';
+---
+
+<section
+  id="clash-generator"
+  class="scroll-mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8"
+  aria-labelledby="clash-gen-heading"
+>
+  <div class="mb-6">
+    <div class="inline-flex items-center gap-1.5 rounded-full border border-teal-200/80 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300">
+      <SlidersHorizontal class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>工具 02 · Clash Verge Rev / Mihomo 实用配置</span>
+    </div>
+    <h2 id="clash-gen-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+      Clash / Mihomo 分流规则与 url-test 自动测速组生成器
+    </h2>
+    <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+      根据<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>各品牌晚高峰实测结论（自动避开偶发慢节点），勾选所需场景即可实时生成标准 YAML 代理组与防泄漏分流片断。
+    </p>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Controls -->
+    <div class="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5 lg:col-span-5">
+      <div>
+        <div class="mb-2 text-xs font-bold text-[var(--text-primary)]">选择包含的功能模块</div>
+        <div class="space-y-2.5 text-xs text-[var(--text-secondary)]">
+          <label class="flex cursor-pointer items-start gap-2">
+            <input id="cg-opt-urltest" type="checkbox" checked class="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]" />
+            <span>
+              <strong class="text-[var(--text-primary)]">港日新地区 url-test 自动测速组</strong>
+              <span class="block text-[11px] text-[var(--text-muted)]">定时自动淘汰高负载慢节点，保留低延迟可用线</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-2">
+            <input id="cg-opt-ai" type="checkbox" checked class="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]" />
+            <span>
+              <strong class="text-[var(--text-primary)]">AI 大模型专用分流（OpenAI / Claude / Gemini）</strong>
+              <span class="block text-[11px] text-[var(--text-muted)]">将 API 与 Web 交互域名精准导向美/日/新独立组</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-2">
+            <input id="cg-opt-media" type="checkbox" checked class="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]" />
+            <span>
+              <strong class="text-[var(--text-primary)]">国际流媒体（Netflix / YouTube / Disney+）</strong>
+              <span class="block text-[11px] text-[var(--text-muted)]">默认优先低延迟香港 / 台湾 / 新加坡节点组</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-2">
+            <input id="cg-opt-dns" type="checkbox" checked class="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]" />
+            <span>
+              <strong class="text-[var(--text-primary)]">Fake-IP + DoH DNS 防泄漏强化段</strong>
+              <span class="block text-[11px] text-[var(--text-muted)]">防止本地 ISP 抢答污染与海外解析慢问题</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-4">
+        <div>
+          <label for="cg-interval" class="mb-1 block text-[11px] font-semibold text-[var(--text-muted)]">
+            自动测速间隔（秒）
+          </label>
+          <select
+            id="cg-interval"
+            class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-xs text-[var(--text-primary)]"
+          >
+            <option value="180">180s（激进切线）</option>
+            <option value="300" selected>300s（推荐均衡）</option>
+            <option value="600">600s（低耗模式）</option>
+          </select>
+        </div>
+        <div>
+          <label for="cg-tolerance" class="mb-1 block text-[11px] font-semibold text-[var(--text-muted)]">
+            延迟切换容差（ms）
+          </label>
+          <select
+            id="cg-tolerance"
+            class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-xs text-[var(--text-primary)]"
+          >
+            <option value="30">30 ms</option>
+            <option value="50" selected>50 ms（推荐防抖）</option>
+            <option value="100">100 ms</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="cg-filter" class="mb-1 block text-[11px] font-semibold text-[var(--text-muted)]">
+          自动测速组保留节点正则（filter）
+        </label>
+        <input
+          id="cg-filter"
+          type="text"
+          value="香港|HK|日本|JP|新加坡|SG"
+          class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+        />
+      </div>
+    </div>
+
+    <!-- Output Preview -->
+    <div class="flex min-w-0 flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 lg:col-span-7">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-semibold text-[var(--text-secondary)]">tutu-mihomo-fragment.yaml</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="cg-copy-btn"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <Copy class="h-3.5 w-3.5" />
+            <span>复制 YAML</span>
+          </button>
+          <button
+            type="button"
+            id="cg-download-btn"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+          >
+            <Download class="h-3.5 w-3.5" />
+            <span>下载配置</span>
+          </button>
+        </div>
+      </div>
+
+      <pre
+        id="cg-output"
+        class="max-h-96 flex-1 overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]"
+      ></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initClashGenerator() {
+    const optUrlTest = document.getElementById('cg-opt-urltest') as HTMLInputElement | null;
+    const optAi = document.getElementById('cg-opt-ai') as HTMLInputElement | null;
+    const optMedia = document.getElementById('cg-opt-media') as HTMLInputElement | null;
+    const optDns = document.getElementById('cg-opt-dns') as HTMLInputElement | null;
+    const intervalEl = document.getElementById('cg-interval') as HTMLSelectElement | null;
+    const toleranceEl = document.getElementById('cg-tolerance') as HTMLSelectElement | null;
+    const filterEl = document.getElementById('cg-filter') as HTMLInputElement | null;
+    const outputEl = document.getElementById('cg-output');
+    const copyBtn = document.getElementById('cg-copy-btn');
+    const downloadBtn = document.getElementById('cg-download-btn');
+
+    if (!optUrlTest || !optAi || !optMedia || !optDns || !intervalEl || !toleranceEl || !filterEl || !outputEl) return;
+    if (outputEl.dataset.bound === 'true') return;
+    outputEl.dataset.bound = 'true';
+
+    const buildYaml = () => {
+      const interval = intervalEl.value || '300';
+      const tolerance = toleranceEl.value || '50';
+      const filterPattern = (filterEl.value || '香港|HK|日本|JP|新加坡|SG').replace(/['"]/g, '');
+      const chunks: string[] = [];
+
+      chunks.push(`# Generated by Tutu Blog Lab (tutunetwork.blog/projects/)`);
+
+      if (optDns.checked) {
+        chunks.push(
+          `dns:\n  enable: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.18.0.1/16\n  default-nameserver:\n    - 223.5.5.5\n    - 119.29.29.29\n  nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  fallback:\n    - https://cloudflare-dns.com/dns-query\n    - https://dns.google/dns-query\n  fallback-filter:\n    geoip: true\n    geoip-code: CN`
+        );
+      }
+
+      const groups: string[] = [];
+      const mainProxies = ['⚡ 亚太自动测速', '🎯 手动节点池'].filter(
+        (_, i) => i === 1 || optUrlTest.checked,
+      );
+
+      groups.push(
+        `  - name: 🚀 默认主力\n    type: select\n    proxies:\n${mainProxies.map((p) => `      - ${p}`).join('\n')}`,
+      );
+
+      if (optUrlTest.checked) {
+        groups.push(
+          `  - name: ⚡ 亚太自动测速\n    type: url-test\n    url: https://www.gstatic.com/generate_204\n    interval: ${interval}\n    tolerance: ${tolerance}\n    include-all: true\n    filter: "(?i)${filterPattern}"`,
+        );
+      }
+
+      if (optAi.checked) {
+        groups.push(
+          `  - name: 🤖 AI 大模型专区\n    type: url-test\n    url: https://www.gstatic.com/generate_204\n    interval: ${interval}\n    tolerance: ${tolerance}\n    include-all: true\n    filter: "(?i)美国|US|日本|JP|新加坡|SG"`,
+        );
+      }
+
+      if (optMedia.checked) {
+        groups.push(
+          `  - name: 🎬 流媒体专线\n    type: select\n    proxies:\n${optUrlTest.checked ? '      - ⚡ 亚太自动测速\n' : ''}      - 🚀 默认主力`,
+        );
+      }
+
+      groups.push(`  - name: 🎯 手动节点池\n    type: select\n    include-all: true`);
+      chunks.push(`proxy-groups:\n${groups.join('\n')}`);
+
+      const rules: string[] = [];
+      if (optAi.checked) {
+        rules.push(
+          `  - DOMAIN-SUFFIX,openai.com,🤖 AI 大模型专区`,
+          `  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI 大模型专区`,
+          `  - DOMAIN-SUFFIX,anthropic.com,🤖 AI 大模型专区`,
+          `  - DOMAIN-SUFFIX,claude.ai,🤖 AI 大模型专区`,
+          `  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI 大模型专区`,
+        );
+      }
+      if (optMedia.checked) {
+        rules.push(
+          `  - DOMAIN-SUFFIX,netflix.com,🎬 流媒体专线`,
+          `  - DOMAIN-SUFFIX,disneyplus.com,🎬 流媒体专线`,
+          `  - DOMAIN-SUFFIX,youtube.com,🎬 流媒体专线`,
+        );
+      }
+      rules.push(
+        `  - GEOIP,LAN,DIRECT,no-resolve`,
+        `  - GEOIP,CN,DIRECT`,
+        `  - MATCH,🚀 默认主力`,
+      );
+      chunks.push(`rules:\n${rules.join('\n')}`);
+
+      outputEl.textContent = chunks.join('\n\n');
+    };
+
+    [optUrlTest, optAi, optMedia, optDns, intervalEl, toleranceEl].forEach((el) =>
+      el.addEventListener('change', buildYaml),
+    );
+    filterEl.addEventListener('input', buildYaml);
+
+    copyBtn?.addEventListener('click', async () => {
+      const span = copyBtn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(outputEl.textContent ?? '');
+        if (span) span.textContent = '已复制 ✓';
+        setTimeout(() => {
+          if (span) span.textContent = '复制 YAML';
+        }, 1600);
+      } catch {
+        if (span) span.textContent = '复制失败';
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      const blob = new Blob([outputEl.textContent ?? ''], { type: 'text/yaml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tutu-mihomo-fragment.yaml';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    buildYaml();
+  }
+
+  initClashGenerator();
+  document.addEventListener('astro:page-load', initClashGenerator);
+</script>
