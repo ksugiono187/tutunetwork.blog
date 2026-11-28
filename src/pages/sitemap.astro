@@ -64,6 +64,9 @@ const coreHubPages = [
         <div class="flex shrink-0 flex-wrap gap-2.5 text-xs">
           <a
             href="/sitemap-index.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-astro-reload
             class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 font-semibold text-white transition hover:opacity-95"
           >
             <span>sitemap-index.xml</span>
@@ -71,24 +74,36 @@ const coreHubPages = [
           </a>
           <a
             href="/sitemap-0.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-astro-reload
             class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             sitemap-0.xml
           </a>
           <a
             href="/sitemap.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-astro-reload
             class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             sitemap.xml
           </a>
           <a
             href="/robots.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-astro-reload
             class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             robots.txt
           </a>
           <a
             href={`/${SITE_CONFIG.indexNowKey}.txt`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-astro-reload
             class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2.5 font-mono font-medium text-emerald-700 transition hover:border-emerald-400 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             IndexNow ✓

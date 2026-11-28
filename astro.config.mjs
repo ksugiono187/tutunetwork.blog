@@ -33,6 +33,31 @@ const blogSitemapMeta = loadBlogSitemapMeta();
 const buildTimeDate = new Date();
 const buildTimeIso = buildTimeDate.toISOString();
 
+/**
+ * `@astrojs/sitemap` 仅在 `astro build` 时输出 `dist/sitemap-index.xml` 与 `dist/sitemap-0.xml`；
+ * 添加此轻量级 Vite dev 中间件，确保本地 `astro dev` 预览点击按钮也能直接正常预览 XML。
+ */
+function serveBuiltSitemapsInDev() {
+  return {
+    name: 'serve-built-sitemaps-in-dev',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const cleanUrl = (req.url || '').split('?')[0];
+        if (cleanUrl === '/sitemap-index.xml' || cleanUrl === '/sitemap-0.xml') {
+          const filePath = path.resolve('./dist', cleanUrl.slice(1));
+          if (fs.existsSync(filePath)) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+            res.end(fs.readFileSync(filePath, 'utf8'));
+            return;
+          }
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://tutunetwork.blog',
   trailingSlash: 'always',
@@ -110,7 +135,7 @@ export default defineConfig({
     }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), serveBuiltSitemapsInDev()],
   },
   markdown: {
     shikiConfig: {
