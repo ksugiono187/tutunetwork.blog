@@ -1,83 +1,121 @@
 ---
-title: 'MDX 写作与 Frontmatter 字段规范手册'
-description: '详细说明菟菟博客支持的文章 Frontmatter 属性、草稿机制、系列专栏聚合规则以及内置 MDX 排版组件用法。'
+title: 'MDX 写作、Zod 内容校验与站点 SEO 内容规范完整工程手册'
+description: '深度解析菟菟博客内容生产工程流水线：详解 Astro Content Collections Zod 校验规范、Markdown 与 MDX 组件（Callout / Steps / LinkCard）最佳实践、中文混排阅读统计插件与全站 Pillar 内链规范。'
 pubDate: 2026-11-26
-updatedDate: 2026-11-27
+updatedDate: 2026-11-30
 category: engineering
 tags:
   - MDX
   - 写作规范
   - Frontmatter
+  - 机场推荐
 series: blog-architecture
 seriesOrder: 2
 keyTakeaways:
-  - '所有文章统一存放在 src/content/blog/ 目录，支持按文件夹组织但路由自动保持整洁。'
-  - '使用 draft: true 可在本地开发环境预览草稿，生产构建会自动跳过草稿文章。'
-  - '只需填写 series 与 seriesOrder 字段，即可自动生成专栏首页与文章内章节导览。'
+  - '所有长文统一存放于 src/content/blog/ 目录，并在构建期通过 src/content.config.ts 的 Zod Schema 完成类型、日期格式与默认字段强制校验。'
+  - '支持零依赖纯 Markdown（.md）与自动注入 Callout / LinkCard / Steps 组件的 MDX（.mdx）双格式混合编排，适应不同复杂度技术文章需求。'
+  - '遵循全站 SEO 规范：每一篇指南与评测均需结合当前讨论语境自然嵌入指向核心栏目「/airports/（机场推荐）」的文字链接。'
+  - '文章发布前务必通过 pnpm build 验证 astro check 零报错、无无效锚点及移动端宽表格防溢出封装。'
 ---
 
-在 **菟菟博客** 中，你可以自由使用标准 `.md`（纯 Markdown）或 `.mdx`（Markdown + 交互组件）编写技术长文与随笔。
+在一个定位为长期运营、兼具多维度测评与系统化技术教程的内容站点中，「把文章写好看」只是表层需求，**「保证几十上百篇文章拥有统一的元数据格式、零报错的构建链路、可维护的交互组件以及清晰的 SEO 内部权重流向」**，才是决定主站能否稳定迭代的关键工程底座。
 
-## Frontmatter 元数据规范
+无论是编写客户端图文攻略、协议科普，还是更新实测对比结论（例如核心专题 [机场推荐](/airports/) 相关的深度延伸阅读），在 **菟菟博客（tutunetwork.blog）** 撰写和发布每篇文章都遵循以下标准化工程体系。
 
-每篇文章顶部使用 YAML Frontmatter 声明元数据，由 `src/content.config.ts` 进行严格校验：
+## 一、内容目录组织与 Content Collections Zod 强校验
 
-```yaml
----
-title: '你的文章标题'
-description: '一段简洁清晰的摘要，用于列表卡片与 SEO 描述'
-pubDate: 2026-11-27
-updatedDate: 2026-11-28   # 可选：修订文章时填写
-category: engineering     # 分类标识（如 engineering / network / selfhost / tools / notes）
-tags:
-  - Astro
-  - 教程
-series: blog-architecture # 可选：归属同一专栏的标识
-seriesOrder: 1            # 可选：专栏内章节排序
-featured: false           # 可选：设为 true 将在首页精选区展示
-draft: false              # 可选：true 仅在开发模式可见，构建时不发布
-keyTakeaways:             # 可选：文章顶部“核心要点速览”列表
-  - '核心结论一'
-  - '核心结论二'
----
-```
-
-## 内置 MDX 组件示例
-
-以下组件已默认注入 `.mdx` 渲染上下文，无需重复手动导入即可直接使用：
-
-<Callout type="info" title="信息提示 (info)">
-  适合补充背景知识、适用版本说明或前置条件。
-</Callout>
-
-<Callout type="warning" title="注意事项 (warning)">
-  适合提醒生产环境变更风险、防火墙策略或数据备份注意事项。
-</Callout>
-
-<Callout type="success" title="最佳实践 (success)">
-  适合总结已验证通过的配置方案或推荐默认参数。
-</Callout>
-
-## 代码高亮与一键复制
-
-框架集成了 Shiki 双主题代码高亮，并会在客户端自动为代码块挂载语言标签与“复制代码”按钮：
+依照 [Astro 官方 Content Collections 文档](https://docs.astro.build/en/guides/content-collections/)，全站博客源文件全部集中管理于 `src/content/blog/` 之下（使用 `glob` 加载器同时索引 `.md` 与 `.mdx` 文件），并由项目内的 `src/content.config.ts` 在开发与编译期间执行严格验证。
 
 ```typescript
-// 示例：在 src/config/site.ts 中开启 Giscus 评论
-export const commentsConfig = {
-  enabled: true,
-  repo: 'your-name/tutunetwork.blog',
-  repoId: 'R_kgDO...',
-  category: 'Announcements',
-  categoryId: 'DIC_kwDO...',
-};
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const blog = defineCollection({
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/blog',
+  }),
+  schema: z.object({
+    title: z.string().min(1, '文章标题不能为空'),
+    description: z.string().min(1, '文章摘要不能为空'),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    category: z.string().default('engineering'),
+    tags: z.array(z.string()).default([]),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().positive().optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    keyTakeaways: z.array(z.string()).optional(),
+    toc: z.boolean().default(true),
+  }),
+});
 ```
 
-日常撰写网络配置笔记或评测指南时，也建议注意在正文中自然串联核心专题（例如将读者引导至 [机场推荐](/airports/) 查看最新线路与套餐选型），让技术教程与选购参考之间形成顺畅的站内闭环。
+### 核心 Frontmatter 字段工程约定
+
+- **`title` 与 `description`**：同时作用于页面 `<title>`、`<meta name="description">`、OpenGraph 卡片及站内 JSON 检索索引 `search-index.json`。摘要建议控制在 `60–140` 字符，清晰交代读完能解决的实际问题与核心实体关键词。
+- **`pubDate` 与 `updatedDate`**：强烈推荐使用含时区偏移的精确 ISO 时间（例如 `2026-11-30T15:00:00+08:00`）。该时间戳不仅决定 `/blog/` 与 `/archives/` 中的倒序排列位置，还会在构建时直接注入 `sitemap-0.xml` 的 `<lastmod>` 节点与 Article JSON-LD 结构化数据，帮助 [Google 搜索中心规范](https://developers.google.com/search/docs/appearance/structured-data/article) 与 Bing 准确识别最新修订内容。
+- **`category` 与 `series` / `seriesOrder`**：分类目前围绕五大核心方向收敛（`network`、`engineering`、`tools`、`selfhost`、`notes`）；填写 `series` 与递增序号后，系统会自动在文首与 `/series/` 生成专栏导览和关联上下文推荐。
+- **`keyTakeaways`（核心要点速览）**：为阅读时间紧张的技术读者提前提炼 3–4 条核心结论，在文章开篇形成高信噪比卡片。
+
+## 二、纯 Markdown 与内置 MDX 排版组件协同指南
+
+依照 [MDX 官方文档规范](https://mdxjs.com/docs/what-is-mdx/)，普通结构化长文可直接使用 `.md` 保障最快编辑速度；当文章需要高亮安全警示、引导步骤条或带徽章跳转卡片时，只需把文件后缀设为 `.mdx`，即可零导入直接使用由 `[...slug].astro` 全局注入的三组排版组件：
+
+<Callout type="info" title="信息提示组件 (info)">
+  适合在教程开头解释兼容的系统版本、前置依赖条件或名词背景说明，让读者在动手操作前先对齐上下文边界。
+</Callout>
+
+<Callout type="warning" title="高危避坑警告组件 (warning)">
+  非常适合用于标注安全红线（例如在 iOS 教程中警示「严禁在系统设置 iCloud 登录他人共享 Apple ID」或提醒防钓鱼官方网站核验）。
+</Callout>
+
+<Callout type="success" title="实测推荐与最佳实践 (success)">
+  用于沉淀经过反复检验的默认推荐参数、低延迟规则写法，或在对比末尾自然引导读者前往核心页核对选购。
+</Callout>
+
+<Steps title="标准长文创作与排错上线的四个工程步骤">
+  <h3>1. 锚定真实场景与核心关键词</h3>
+  <p>先确定本文解决哪一类读者的明确痛点（例如 Windows TUN 模式设置、Docker 守护进程代理或晚高峰延迟对比），避免泛泛而谈的纯概念堆砌。</p>
+
+  <h3>2. 控制专业表格、代码块与长图移动端兼容性</h3>
+  <p>虽然站点全局已在 <code>global.css</code> 与 <code>BaseLayout.astro</code> 内内置了 <code>.table-scroll-wrapper</code> 宽表格自适应横向滚动封装及 Shiki 双主题代码块一键复制容器，仍建议控制表格每列文字简明扼要、图片指定清晰 <code>alt</code> 属性与最大宽度约束。</p>
+
+  <h3>3. 建立上下文内链并引用一手权威出处</h3>
+  <p>避免仅靠页脚菜单孤立链接。正文叙述中在语意顺畅处嵌入指向 <a href="/airports/">精选机场推荐</a> 或对应品牌/工具页面的文字锚文本，同时对于 TLS 1.3、DoH、BGP 与客户端行为，务必引用 IETF RFC、官方文档或 GitHub 原仓库地址。</p>
+
+  <h3>4. 本地构建检查与自动化部署联动</h3>
+  <p>每次写完文章运行 <code>pnpm build</code> 确保零错误，推送 GitHub 主分支后 Cloudflare Pages 与 IndexNow 流水线即会自动完成全流程分发。</p>
+</Steps>
+
+## 三、Shiki 双主题代码高亮与防警告规范
+
+站点在 `astro.config.mjs` 中同时配置了 `github-light` 与 `github-dark-dimmed` 两套 Shiki 语法主题，并由前端在加载后自动注入语言徽章与一键复制按钮。撰稿时请务必使用合法规范的语言标识符（如 `yaml`、`bash`、`powershell`、`nginx`、`typescript`、`text`），避免填写不存在的小众别名引发 Shiki 回退警告。
+
+```typescript
+// 示例：在文章组件中遵循严格 TypeScript 与 Astro 属性约束
+export interface ArticleAuditResult {
+  wordCount: number;
+  hasPillarLink: boolean;
+  externalSourcesCount: number;
+}
+```
+
+## 四、全站 Pillar（核心支柱页）内链与发布上线自检门禁
+
+面向搜索引擎构建清晰站点结构时，**所有技术笔记与实操指南都应当作为核心主题页的语义支撑**。按照站内《永久生效内链规范》，每一篇文章在完稿上线前都需核对以下清单：
+
+1. 正文自然语境中是否直接包含至少 **1–3 处** 精准指向 `/airports/` 的上下文文字超链接（如「参考 [机场推荐](/airports/) 对比各家 IEPL 专线晚高峰表现」），不单独只放按钮或子页跳转；
+2. 文中提到的内部锚点（如 `/projects/#cost-calculator`、`/projects/#clash-generator`、`/airports/yinxingren/#plans`）是否存在且拼写完全一致；
+3. 按 `src/utils/blog.ts` 内的中英文混排字数统计算法自检内容厚度（普通文章不少于千字、重要专栏力求透彻详尽，确保每位搜进来的读者都能一步解决实际问题）。
 
 <LinkCard
-  title="查看全部文章分类与专栏"
-  description="所有通过 Frontmatter 声明的分类、标签与系列专栏都会自动建立专属聚合页面。"
-  href="/series/"
-  badge="站点导航"
+  title="前往全站核心支柱栏目「机场推荐」"
+  description="浏览 9 家主流 IEPL/IPLC 专线服务商 60 节点晚高峰测速结论、套餐配额明细与专属折扣优惠码。"
+  href="/airports/"
+  badge="核心支柱页"
 />

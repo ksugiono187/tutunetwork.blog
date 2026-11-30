@@ -74,3 +74,22 @@ function proxy_off() {
 ```
 
 配置完成后，推荐前往本站 [本地延迟与环境自检面板](/projects/#network-check) 核对当前出口浏览器时区与海外网站握手响应速度；若预算尚未锁定主力服务商，可随时回到 [机场推荐榜单](/airports/) 用独家 7 折至 9 折优惠码体验月付尝鲜档。
+
+
+## 五、macOS 开发工作流深度适配：OrbStack / Docker、Raycast 与双网卡办公切换
+
+对每天在 macOS 上跑全栈开发和 AI 工具的工程师来说，装好客户端只是起点，下面三个生产力场景往往决定日常幸福感：
+
+1. **Docker Desktop / OrbStack（Mac 最轻量容器运行时）网络直通**：
+   - 使用 [OrbStack](https://orbstack.dev/) 替代笨重的 Docker Desktop 时，它会自动实时读取当前 macOS 的系统 HTTP 代理（`scutil --proxy`）并在启动的 Linux 容器与容器构建期间透明挂载出口。若仍使用 Docker Desktop，在启用 `Clash Verge Rev` **TUN 模式** 后容器会自动走虚拟路由出网，或进入 Docker Desktop → Settings → Resources → Proxies 填入 `http://127.0.0.1:7897`；切记设置 `Bypass proxy settings` 涵盖 `192.168.0.0/16, 10.0.0.0/8, *.local` 避免内网测试报错。
+2. **MacBook 休眠唤醒后偶发断网与 Wi-Fi 切换公司内网策略**：
+   - macOS 合盖休眠再唤醒时，虚拟网卡 `utun` 端口有时需要 1–2 秒重新绑定底层物理网卡句柄；若刚切换到了包含严格内网审计网关的公司办公 Wi-Fi，建议将公司局域网内网域名或网段加入 TUN 配置的 `route-exclude-address` 及 `skip-proxy` 列表（例如 `*.corp.internal`, `10.0.0.0/8`），并把日常拉取 GitHub / AI IDE（Cursor、Windsurf、GitHub Copilot）走低延迟 IEPL 港线或美线双 ISP 出口。
+3. **验证 Mac 端代理链路真正接管所有终端子进程**：
+   - 终端执行 `curl -sI --connect-timeout 3 https://www.google.com | head -n 1` 与 `curl -s https://myip.ipip.net` 双重比对：理想状态下，访问 Google 秒回 `HTTP/2 200`，而访问国内镜像测算站点仍直接返回本土宽带物理所在地 IP，实现真正的无痛分流。
+
+## 六、Apple Silicon M 系列 Mac 续航、内存控制与专线搭配参考
+
+在配备 16GB/24GB 统一内存的 MacBook Air/Pro 上，不建议给代理客户端塞入包含几十万行远古正则的旧式纯文本 `YAML` 规则配置——正则轮询不仅会让 `mihomo` 进程内存飙高至数百 MB，更会持续唤醒核心影响无风扇机器的续航和发热。
+
+- 强烈建议使用前文所述的 **`.mrs` 二进制规则集**（或直接利用本站 [Clash 配置生成器](/projects/#clash-generator) 导出带现代 Rule-Provider 架构的精简模板），客户端待机内存即可稳稳控制在 **`35–65 MB`** 之间，CPU 占用近乎零存在感。
+- **Mac 端高生产力机场选型**：考虑到 Mac 端用户高度依赖 GitHub 开源拉取、Xcode/Homebrew 组件更新、Claude/ChatGPT API 以及高清会议传输，挑选专线时应当同时留意“**香港高下行（100+ MB/s、TLS 20–30 ms）**”与“**美国/新加坡稳态双 ISP（防 AI 封号与验证弹窗）**”。尚未敲定主力线路的开发者，建议对照 [机场推荐主页](/airports/) 评测数据（如港美 30 节点全稳且有官方核验的隐形人、晚高峰平均延迟最低的梯子云、以及主打双 ISP 纯净的微风网络与飞猫云），先用 7 折至 9 折优惠码月付试跑一周再定年付主力。

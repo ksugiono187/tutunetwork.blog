@@ -75,3 +75,40 @@ rule-providers:
 配合 [Cloudflare 性能与 DNS 最佳实践文档](https://developers.cloudflare.com/1.1.1.1/) 提到的低延迟加密 DNS 解析架构，一套精简后的 `mrs` 规则集往往能让千人设备在毫秒级完成千万次域名判定。
 
 如果你不希望手写繁琐规则文件，也可以随时打开本站内置的 [Clash 分流配置一键生成器](/projects/#clash-generator)，勾选所需模块立即生成成品 YAML；同时别忘了前往 [精选机场推荐](/airports/) 为规则分组匹配真正低延迟的 IEPL/IPLC 优质线路池。
+
+
+## 四、进阶避坑：DNS 分流 (`nameserver-policy`) 与路由规则的协作暗坑
+
+很多玩家把 `rules:` 写得天衣无缝，可打开百度、微信读书或海外网站照样觉得慢，往往是 **DNS 策略和分流规则相互打架** 造成的！
+
+1. **常见惨剧：“规则想直连，DNS 却偷跑去国外解析拿回境外 CDN”**：
+   - 假设规则库把 `bilibili.com` 放行到 `DIRECT`，但你的 Mihomo DNS 里把全部 `nameserver` 配成了 `8.8.8.8` 且没有设置 `nameserver-policy`；结果远在美西的 `8.8.8.8` 给你的 Bilibili 域名分配了一组位于美西或新加坡边缘节点上的 CDN IP。于是你的宽带拿着国内直连通道去疯狂访问美国 B 站边缘，速度直接跌成几百 KB/s！
+   - **正确协作规范**：在 `dns` 段配置 `nameserver-policy`，明令 `"geosite:cn,private"` 永远强制交给国内高防加密解析器（阿里 DoH `https://dns.alidns.com/dns-query` / 腾讯 DoH `https://doh.pub/dns-query`），而 `"geosite:geolocation-!cn"` 才交给 Cloudflare / Google DoH（或开启 `enhanced-mode: fake-ip`，让非命中直连域名的海外请求压根不在本地耗时做真实解析，直接交给远端落地服务器就地最近解析）。
+2. **`proxy-server-nameserver` 防死锁必需声明**：
+   - 所有机场订阅里的节点本身往往是一个中转域名（而非纯数字 IP），例如 `hk01-iepl.example.com`。如果未指定 `proxy-server-nameserver`，且主 DNS 在断网瞬间陷入代理自环等待，整个内核就会在刚开机或切换网络后全线失联。把 `proxy-server-nameserver` 固定指向阿里/腾讯 DoH 是写稳配置的关键细节。
+
+## 五、生产级分组进阶技巧：正则过滤拥堵点、自动 `fallback` 与图标规范化
+
+利用 Mihomo 的 **`include-all: true` + 正则筛选 (`filter` / `exclude-filter`)**，你不需要订阅自带简陋的单一分组，可以用二十行模板动态重组出任何机场的最强规则阵型：
+
+```yaml
+proxy-groups:
+  - name: "🇭🇰 香港极速自动"
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 40
+    include-all: true
+    filter: "(?i)香港|HK|Hong"
+    # 例：如果在实测中已知某两个编号节点晚高峰略波动，可以直接用 exclude-filter 自动剔除！
+    exclude-filter: "(?i)0.2x|倍率|维护|过期|剩余"
+
+  - name: "🤖 AI 原生固定线"
+    type: select
+    include-all: true
+    filter: "(?i)美国|US|新加坡|SG|日本|JP"
+    exclude-filter: "(?i)香港|HK"
+```
+
+- **为什么推荐加上 `exclude-filter` 跳过 HK 给 AI 分组？** 因为包含 OpenAI、Anthropic Claude 在内的主流大模型严格限制香港地区 IP 接入；把香港从 `🤖 AI 原生固定线` 彻底排除，可杜绝任何一次失手切换造成的账面 `403 Unsupported Country` 弹窗。
+- **配合高健康度专线使用最省心**：如果一条机场自带高达 **`90%–96.7%`** 的晚高峰节点健康率（例如通过本站 [机场推荐](/airports/) 筛出的头部 IEPL/IPLC 服务商），再叠加 `.mrs` 二进制极速分流与精确正则屏蔽非直达信息节点，整套桌面和路由器的运行响应速度几乎会完全抹除“代理存在感”。

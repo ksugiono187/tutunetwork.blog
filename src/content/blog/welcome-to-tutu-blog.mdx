@@ -1,70 +1,91 @@
 ---
-title: '欢迎来到菟菟博客：新一代主站博客框架架构解析'
-description: '介绍菟菟博客（tutunetwork.blog）的主站框架选型、信息架构升级点，以及从零构建高可读、零冗余 JS 技术主站的设计思路。'
+title: '欢迎来到菟菟博客：技术主站架构设计、实测评测原则与全站内容导览'
+description: '全面解析菟菟博客（tutunetwork.blog）的构建初心、Astro 7 + Tailwind CSS v4 零冗余 JS 架构选型、九大专线品牌晚高峰客观评测体系以及全站专栏、工具与安全号池生态介绍。'
 pubDate: 2026-11-27
+updatedDate: 2026-11-30
 category: engineering
 tags:
   - Astro
   - 架构设计
   - 主站框架
+  - 机场推荐
 series: blog-architecture
 seriesOrder: 1
 featured: true
 keyTakeaways:
-  - '采用 Astro 7 + Tailwind CSS v4 + MDX 岛屿架构，文章正文实现近零客户端 JS 开销与极速首屏。'
-  - '通过 Zod Content Collections 在构建期校验所有文章 Frontmatter，从根源杜绝字段缺失或路由断链。'
-  - '内置浅色/深色双主题、⌘K 站内全量检索、右侧吸顶跟随目录、代码一键复制与 RSS/Sitemap 开放订阅。'
+  - '基于 Astro 7 + Tailwind CSS v4 + MDX 构建全静态内容引擎，兼顾文章页面近零 JS 运行时与前端实用工具实验室的零上传交互能力。'
+  - '全站内容矩阵明确以「机场推荐（/airports/）」作为最高权重核心支柱页，整合 9 大品牌 540 条晚高峰实测节点数据与 67 档套餐精算体系。'
+  - '严格坚持可验证工程方法论：明确区分 TLS RTT 与 HTTPS Ping、统计 12 秒连续下载序列、标注唯一官方防钓鱼域名 yinxingren.blog 与安全苹果共享号池。'
+  - '通过 GitHub + Cloudflare Pages + 分级 Sitemap + IndexNow 自动工作流，实现文章发布后零人工干预直连搜索引擎快速收录。'
 ---
 
-欢迎来到 **菟菟博客（tutunetwork.blog）**。这是一套从零设计、面向长期维护与内容沉淀的个人主站博客框架，主站内容围绕系统化科学上网教程、网络诊断工具以及核心专题 [机场推荐](/airports/) 评测对比展开。
+欢迎来到 **菟菟博客（tutunetwork.blog）**。这是一个集 **系统化科学上网教程、跨境网络传输工程科普、高效率终端工具、外区苹果共享号池** 以及核心支柱栏目 [机场推荐](/airports/) 客观评测体系于一体的现代技术主站。
 
-## 为什么采用 Astro 岛屿架构作为主站底座
+市面上充斥着大量拼凑广告、抄袭过时参数甚至诱导点击钓鱼假站的所谓“导航博客”。我们建立并持续迭代这套主站架构的初衷非常纯粹：**用可验证的实测数据替代空洞的营销口号，用可复现的工程教程替代零碎的口耳相传，让无论是刚接触代理工具的新手还是折腾 OpenWrt 与 Docker 的全栈开发者，都能在一个清爽、无广告、秒级打开的网站上解决所有问题。**
 
-在规划主站框架时，我们对比了传统动态博客（WordPress / Typecho）、重客户端渲染框架（Next.js SPA/RSC）与现代内容驱动框架（Astro）：
+## 一、为什么选择 Astro 7 岛屿架构承载全站内容与工具？
 
-| 对比维度 | 传统动态 CMS | 重型 React/Next.js 框架 | 菟菟博客（Astro 7 架构） |
+在立项重构主站技术栈时，我们对比了国内外博主最常选用的三类底层框架，最终确定以 [Astro 官方架构文档](https://docs.astro.build/en/concepts/islands/) 提倡的静态优先加局部水合（Islands）方案作为主站基座：
+
+| 技术选型维度 | 传统动态 CMS（WordPress / Typecho） | 重型同构 SPA 框架（Next.js / Nuxt） | 菟菟博客（Astro 7 + Tailwind v4 方案） |
 | :--- | :--- | :--- | :--- |
-| 文章页客户端 JS | 视主题插件而定 | 需加载完整框架运行时 | **默认 0KB 运行时，按需局部交互** |
-| 内容类型安全 | 运行时查询数据库 | 需自行封装读取校验 | **Zod Schema 构建期强校验** |
-| 托管与安全面 | 需维护数据库与 PHP/Node | 需 Node 运行时或导出适配 | **纯静态产物即可全球 CDN 边缘分发** |
-| 阅读与扩展性 | 模板耦合度高 | 组件开发体验好 | **Markdown/MDX 原生写作 + Islands 扩展** |
+| **文章阅读页客户端 JS 开销** | 随主题与插件剧增，常加载数套 jQuery | 需加载完整 React/Vue 运行时与水合脚本 | **近乎 0KB 运行时 JS**，仅局部交互按需挂载 |
+| **构建期内容类型与链接校验** | 数据库运行时读取，断链难提前发现 | 需自行编排 Markdown 管线与 TypeScript 检验 | **Zod Schema + `astro check` 编译期强校验** |
+| **线上托管与安全攻击面** | 需维护数据库、PHP/Node 进程与补丁升级 | 需考虑 Serverless 冷启动或进程守卫 | **100% 纯静态产物，直接全球 CDN 边缘缓存分发** |
+| **复杂交互与工具扩展弹性** | 页面与插件强耦合，自定义体验工具麻烦 | 开发友好但会拉高纯文字页面的整体打包体积 | **文档页静若纯纸，`/projects/` 工具页动静自如** |
 
-<Callout type="tip" title="兼顾极速阅读与工具扩展">
-  主站绝大多数访问都发生在文章阅读页。将内容页保持为纯静态语义 HTML，再把站内检索、主题切换或未来的网络诊断工具封装为独立交互单元，既能拥有满分级别的性能体验，又不失现代 Web 应用的交互能力。
+<Callout type="tip" title="性能工程与阅读体验并重">
+  技术站点绝大多数访问都落在长文教程与配置对比页面。通过将正文完全交由静态 HTML 与原生 CSS 变量双主题渲染，再把搜索弹窗（`⌘K`）、67 档套餐折后价计算器、YAML 分流生成器与订阅离线体检封装为纯前端局部脚本，站点做到了在手机 4G 或弱代理环境下依然保持毫秒级首屏渲染。
 </Callout>
 
-## 核心模块与目录设计
+## 二、全站五大内容与功能矩阵一览
 
-为了让你在后续长期写作与站点扩展中保持清晰结构，框架将**配置、样式、内容与路由**彻底解耦：
+为了避免把网站做成一锅大杂烩，主站在信息架构设计上做了非常克制、清晰的模块分工：
 
 ```text
 tutunetwork.blog/
-├── src/
-│   ├── config/          # 站点配置、导航、分类/专栏元数据、友链、项目扩展
-│   ├── content/blog/    # Markdown 与 MDX 文章正文（支持子目录归类）
-│   ├── components/      # 布局壳、文章卡片、目录、搜索弹窗、MDX 写作组件
-│   ├── layouts/         # BaseLayout（全局壳）与 ArticleLayout（双栏阅读体验）
-│   ├── pages/           # 首页、文章库、分类、标签、专栏、归档、工具、友链、RSS
-│   └── plugins/         # 中英文混合字数与阅读时长估算插件
-└── astro.config.mjs     # Astro、MDX、Sitemap 与 Shiki 双主题高亮配置
+├── /airports/                  # 【全站第一核心支柱】9 家品牌总榜、官方认证与 60 节点实测聚合
+│   ├── /airports/yinxingren/   # 主推 TOP 1 隐形人专页（yinxingren.blog + 9档方案 + tutunetwork888）
+│   ├── /airports/compare/      # 直连 / 优化直连 / BGP 中转 / IEPL & IPLC 专线技术架构纵比
+│   └── /airports/<brand>/      # 暮光、微风、飞猫、大佬云、飞V、浪网、灵动云、梯子云 8 家专属评测页
+├── /blog/ & /series/           # 5 大专题专栏 · 5 大主题分类 · 30+ 篇千字到万字级硬核实战文章
+├── /projects/ & /tools/        # 实用工具实验室：成本计算器、Clash生成器、订阅本地体检、终端诊断生成
+├── /apple-id/                  # 台湾/香港/美国/日本 4 大区免费苹果共享账号池（含 2 分钟防锁号机制）
+└── /faq/ & /sitemap/           # 高频 QA 知识百科、HTML 可视化导航页及全自动 IndexNow / Sitemap 索引
 ```
 
-<Steps title="三步开始你的主站运营">
-  <h3>1. 调整站点身份与导航配置</h3>
-  <p>打开 <code>src/config/site.ts</code> 与 <code>src/config/navigation.ts</code>，替换个人简介、社交链接、域名或开启 Giscus 评论。</p>
+### 我们坚持的四项评测与内容底线
 
-  <h3>2. 在 content/blog 中创建文章</h3>
-  <p>新建 <code>.md</code> 或 <code>.mdx</code> 文件并填写 Frontmatter，框架会自动生成详情页、分类、标签、专栏导航、RSS 与搜索索引。</p>
+1. **只收录真实采样与统一口径的晚高峰测速**：针对重点对比品牌，全部统一记录工作日晚高峰（19:40–22:00 区间）共计 60 条线路（香港 20、日/新/美/台各 10）的 `TLS RTT`、`HTTPS 延迟`、12 秒连续柱状下载速度及 `FullCone NAT` 占比，从不隐瞒任何区域出现的局部慢速编号。
+2. **明确区分官方直达渠道与防钓鱼域名**：针对热门品牌极易遭遇竞价克隆站仿冒的问题，明确标出官方核验渠道（如 **隐形人** 唯一官方认证官网 [yinxingren.blog](https://yinxingren.blog) 及专属无限次 8 折码 `tutunetwork888`）。
+3. **坚持本地隐私零上传工具原则**：任何涉及用户私有代理订阅解析与折后价格测算的场景，坚持 100% 在本地浏览器内存执行，绝不经过不知名的中间后端服务器收集敏感凭证。
+4. **全站语义内链聚焦「机场推荐」**：所有教程、工具与排错文章均服务于清晰选型，通过在正文语义处平滑连向 [精选机场推荐](/airports/)，帮访客完成从「学会配置」到「挑对好线」的无缝过渡。
 
-  <h3>3. 构建并部署到边缘网络</h3>
-  <p>运行 <code>pnpm build</code> 即可完成类型检查与静态产物打包，直接发布至 Cloudflare Pages、Vercel 或任意静态服务器。</p>
+## 三、全自动化 SEO、Sitemap 与 IndexNow 收录闭环
+
+按照 [Google Search Essentials](https://developers.google.com/search/docs/fundamentals/seo-essentials) 与 [Bing Webmaster 官方站长指引](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) 工程最佳实践，本站底层还打通了全自动发现流水线：
+
+- **分级权重 XML Sitemap**：自动提取全部文章真实 `pubDate / updatedDate` 注入 `<lastmod>`，将 `/airports/` 设为核心最高优先级 `priority: 1.0`，剔除站内搜索参数路径并与 `robots.txt` 协同发布；
+- **GitHub Actions + IndexNow 自动推送**：每次将新教程或评测更新推送至主仓库并部署至 Cloudflare Pages 后，后台自动化工作流会主动核验根目录密钥文件并发起 [IndexNow](https://www.indexnow.org/documentation) 批量通知，大幅缩短新文章在 Bing 搜索的冷启动周期。
+
+<Steps title="三步高效玩转菟菟博客全站资源">
+  <h3>1. 找线路与算优惠：直达「机场推荐」与计算器</h3>
+  <p>尚未选定跨境高速专线时，可先浏览 <a href="/airports/">机场推荐排行榜</a> 对比各家 60 节点稳态曲线与 7–9 折独家优惠码，并打开 <a href="/projects/#cost-calculator">折后单 GB 计算器</a> 精确比价。</p>
+
+  <h3>2. 装端与写规则：按系统查阅「全端客户端实战专栏」</h3>
+  <p>根据手中设备（Windows / macOS / Android / iOS / OpenWrt 软路由）进入 <a href="/series/client-tutorials/">全端客户端实战教程</a> 或 <a href="/tutorials/">官方正版软件清单</a> 完成零风险配置；苹果端可直接参考 <a href="/apple-id/">共享 Apple ID 专区</a>。</p>
+
+  <h3>3. 遇到疑难慢速：打开工具实验室与排查手册</h3>
+  <p>若遇 DNS 泄漏、Git/Docker 终端断连、WebRTC 暴露或游戏联机 NAT 受限，利用 <a href="/projects/#network-check">本地检测工具</a> 与 <a href="/faq/">FAQ 常见问题库</a> 快速闭环解决。</p>
 </Steps>
 
-## 延伸阅读
+## 四、长期规划与后续文章导览
+
+随着协议生态（VLESS、AnyTLS、Hysteria2）持续演进与各大机场骨干节点迭代，**菟菟博客** 也将保持每月实测核验与教程补充：一方面把实用软件上手笔记与研发终端加速写深写透，另一方面持续对已收录品牌的套餐调整与防失联域名保持实时更新。
 
 <LinkCard
-  title="MDX 写作与 Frontmatter 规范指南"
-  description="查看完整文章元数据字段说明，以及如何在文中优雅使用 Callout、Steps 与代码高亮。"
+  title="深入阅读：MDX 写作、Zod 校验与站点内容规范"
+  description="了解主站是如何借助 TypeScript + Zod Schema 与自定义组件保证全站数十篇长文零错误协同维护的。"
   href="/blog/mdx-writing-handbook/"
-  badge="专栏第 02 篇"
+  badge="架构专栏第 02 篇"
 />

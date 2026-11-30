@@ -233,7 +233,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: '国内 App Store 搜不到 Nextin / Shadowrocket，切换外区 Apple ID 安全吗？',
     answer:
       '下载这类工具需要登录美区、港区、日区等非中国大陆区 Apple ID。切记严格遵循一条原则：只打开桌面【App Store】右上角头像下滑【退出登录】并切换外区 ID；绝对不要在手机系统【设置】最顶部的 iCloud 账户处登录陌生共享账号，否则存在同步相册或锁机风险。下载好 App 后可随时切回原国区 ID，软件照常更新与使用。',
-    relatedLink: { label: '查看 App Store 正确切换图示步骤', href: '/blog/ios-nextin-yinxingren-guide/#第-1-步切换至非中国大陆区-app-store-账号' },
+    relatedLink: { label: '查看 App Store 正确切换图示步骤', href: '/blog/ios-nextin-yinxingren-guide/#第-1-步仅在蓝色app-store内退出当前国区账号并登录外区-id' },
   },
   {
     id: 'faq-nextin-vpn-and-failed',
@@ -241,7 +241,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'Nextin 首次连接提示「想添加 VPN 配置」及节点列表显示 Failed 怎么办？',
     answer:
       '1）VPN 权限提示为苹果系统正常安全机制，先在应用内「VPN 设置与隐私」点击【继续】，再在系统弹窗点【允许】并验证面容 ID 或锁屏密码即可，后续不会重复询问；2）进入【选择节点】后若看到节点右侧显示 Failed 或为空，点击右上角「⚡ 闪电图标」执行延迟测速即可刷新真实绿标毫秒值（如 47 ms / 48 ms），再选用「自动选择 Url-Test」或低延迟香港/日本节点。',
-    relatedLink: { label: '查看权限弹窗与节点测速截图示范', href: '/blog/ios-nextin-yinxingren-guide/#第-6-步依次点击继续与系统允许完成-vpn-权限授权' },
+    relatedLink: { label: '查看权限弹窗与节点测速截图示范', href: '/blog/ios-nextin-yinxingren-guide/#第-6-步依次通过应用内继续与-ios-系统级允许授权' },
   },
 
   // 5. 多端客户端与排错

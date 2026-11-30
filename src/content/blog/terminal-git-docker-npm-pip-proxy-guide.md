@@ -104,3 +104,57 @@ sudo systemctl restart docker
 
 - **Node.js 生态 (`npm` / `pnpm`)**：若仅依赖终端变量，`proxy_on` 已可接管多数安装；若想仅让海外官方源直出，确保 `.npmrc` 未写死劣质失效第三方镜像源，参考 [pip 配置机制](https://pip.pypa.io/en/stable/topics/configuration/) 与包管理工具环境变量直接走代理即可高速完成构建。
 - **大模型与大流量镜像选线建议**：经常拉取数 GB PyTorch / Ollama / Docker 镜像的研发人员，每月流量消耗通常在 `300GB–1.5TB` 区间。建议前往 [精选机场推荐](/airports/) 筛选高并发不限速专线（配合 [折后单价精算指南](/blog/airport-annual-and-high-traffic-value-guide/) 与 [优惠码](/faq/#faq-all-brand-coupons) 最高可省 20%–30%），在晚高峰依然保持百兆字节级持续下行效率。
+
+
+## 五、Rust Cargo、Go Modules 与 Hugging Face AI 大模型命令行分流
+
+对于现代全栈与 AI 算法工程师，除了日常 `git` 与 `npm/pip`，以下三类命令行场景最容易因为走错通道而在下载百兆或数十 GB 依赖时功亏一篑：
+
+### 5.1 Go (`go get` / `go mod`) 与 Rust (`cargo`)
+
+- **Go 语言工具链**：默认已识别系统变量中的 `HTTPS_PROXY`（参考 [Go Module 环境变量规范](https://pkg.go.dev/cmd/go#hdr-Environment_variables)）；若团队内部自建了企业私有 Go 模块库，需配置 `GOPRIVATE=git.company.internal/*` 防止私有库名经由外部 `proxy.golang.org` 泄漏或超时。
+- **Rust Cargo (`crates.io`)**：如果未启用全局 TUN 且仅想让 `cargo build` 在临时拉依赖时走代理，除了依赖终端 `proxy_on` 激活标准 `https_proxy`，也可在 `~/.cargo/config.toml`（参看 [Cargo Configuration Reference](https://doc.rust-lang.org/cargo/reference/config.html)）写入临时控制片段，避免在多机协作代码库里污染项目配置文件。
+
+### 5.2 Hugging Face (`huggingface-cli`) 与 Git LFS 大权重断点续传
+
+下载动辄 `10GB–80GB` 的开源大语言模型权重文件（`.safetensors`）时，仅依靠单线程 HTTP 极其脆弱——一旦某个公网机场在晚高峰中途断连 1 秒，前功尽弃的概率极高：
+
+1. 安装官方高速传输扩展组件：`pip install -U "huggingface_hub[hf_transfer]"` 并启用 `HF_HUB_ENABLE_HF_TRANSFER=1`（或利用 `huggingface-cli download --resume-download`）；
+2. **带宽决定时间成本**：拉取 30GB 权重，如果在 `10 MB/s` 的普通中转上需耗时近 1 小时且极易中断，而在本站 [机场推荐](/airports/) 实测连续 12 秒稳态跑在 **`90–120 MB/s`** 级别的专线港线或美线（并提前核对套餐有 `300GB–1.5TB` 充沛月配额与 `1.0x` 真实计费）上，几分钟便可稳定完结。
+
+## 六、Windows WSL2（Ubuntu）连接宿主机代理的两种终极拓扑
+
+几乎所有 Windows 程序员在 WSL2 里运行 `apt update` 或 `docker pull` 时，都遇过经典难题：`127.0.0.1:7897` 在 WSL2 虚拟机里指向的是 Linux 自己，而不是跑着 Clash Verge Rev 的 Windows 宿主机！2026 年推荐按 Windows 11 版本采用两种无痛标准方案（依据 [Microsoft Learn WSL 网络模式指南](https://learn.microsoft.com/en-us/windows/wsl/networking)）：
+
+### 6.1 方案 A（Windows 11 22H2+ 首选）：开启 `mirrored` 镜像网络模式
+
+在 Windows 用户主目录（`C:\Users\<你的用户名>\.wslconfig`）写入以下四行配置后，在 PowerShell 执行 `wsl --shutdown` 重启：
+
+```ini
+[wsl2]
+networkingMode=mirrored
+dnsTunneling=true
+autoProxy=true
+```
+
+开启 `mirrored` 与 `autoProxy=true` 后，WSL2 与 Windows 共享完全一致的回环端口与虚拟网卡路由——你在 Windows 开了 Clash Verge Rev 的 **TUN 模式** 或监听了 `127.0.0.1:7897`，WSL2 内部原封不动访问 `127.0.0.1:7897` 即刻畅通，彻底告别过去每次开机都要动态抓取虚拟网桥 IP 的历史折腾！
+
+### 6.2 方案 B（经典 NAT 模式通用回退）
+
+如果受限仍使用老式 NAT 模式：
+1. 在 Windows 代理客户端开启 **`Allow LAN（允许局域网连接）`**，并在 Windows 防火墙放行 `mihomo` / `clash` 入站规则；
+2. 在 WSL2 Ubuntu 的 `~/.zshrc` 或 `~/.bashrc` 中动态解析宿主机网关 IP 并导出环境函数：
+
+```bash
+export HOST_IP=$(ip route | awk '/default/ { print $3 }')
+alias wsl_proxy_on="export http_proxy=http://${HOST_IP}:7897 https_proxy=http://${HOST_IP}:7897 all_proxy=socks5://${HOST_IP}:7897"
+alias wsl_proxy_off="unset http_proxy https_proxy all_proxy"
+```
+
+## 七、终端排错快检单：`curl` / Git 报错一眼定位原因
+
+- 报错 **`Failed to connect to 127.0.0.1 port 7897`**：先看客户端是否正在运行，以及混合端口是否被改成了 `7890` 等其他数字，运行 `netstat -ano | findstr 7897` 核验监听状态；
+- 报错 **`Proxy CONNECT aborted` 或 `Recv failure: Connection was reset`**：端口本身通了，但客户端选中的当前代理节点超时或已被阻断；立即去客户端面板测速切到另一条低延迟绿灯专线；
+- 报错 **`SSL certificate problem: unable to get local issuer certificate`**：多半是公司内网安全代理或杀毒软件劫持了 HTTPS 根证书，并非机场节点自身问题，切忌用 `git config --global http.sslVerify false` 裸奔关闭安全校验，应排查本地中间人安全工具或同步最新操作系统 CA 根证书包。
+
+最后别忘了核验自己的常用终端设备与套餐流量基线，访问本站 [机场推荐主页](/airports/) 与 [九大品牌综合横评](/airports/compare/) 选择带宽余量最宽裕的专线套餐作为研发基础设施底座。

@@ -59,3 +59,36 @@ w32tm /resync /force
 - **彻底解决方法 2（强隐私向）**：在 Chromium 系 / Firefox 隐私设置中关闭或限制 WebRTC 为 `disable_non_proxied_udp`。
 
 排除了本机时间错位、IPv6 旁漏和 WebRTC 暴露三大隐患后，欢迎借助本站 [浏览器延迟与本地环境自检面板](/projects/#network-check) 确认无误，然后前往 [精选机场推荐](/airports/) 或 [常见问题 FAQ 排错库](/faq/) 选择最适合你当前宽带环境的专线服务。
+
+
+## 四、进阶隐藏故障排查：杀毒软件 HTTPS 扫描、虚网路由跃点冲突与双系统 UTC 偏差
+
+即使你已经核对过 `w32tm` 网络同步，也没有开启家用 IPv6，但在极少数 Windows 或双系统电脑上依然会出现莫名其妙的 **证书报红（`x509: certificate signed by unknown authority`）** 或 **开关 TUN 模式前后全盘断网**，多半是以下三大“冷门元凶”：
+
+### 4.1 杀毒软件 HTTPS/SSL 解密注入（安全卫士 / 卡巴斯基 / ESET）
+
+部分第三方安全软件默认开启了“加密网页流量扫描（HTTPS Scanning / Encrypted Connection Scanning）”功能：原理是在本地建立一条自签中间人证书拦截所有出站 TLS 连接。然而现代代理客户端与协议（如 `VLESS`、`AnyTLS`、高版本 `Chrome uTLS`）对远端握手证书校验极严，杀软的中间人拆包会直接击碎客户端到机场节点之间的加密指纹，导致 `EOF` 或 `TLS handshake timeout`！
+- **解法**：在安全软件设置里关闭“扫描加密连接（HTTPS 扫描）”，或者把 `clash-verge.exe`、`mihomo.exe`、`sing-box.exe` 加入网络过滤白名单信任区。
+
+### 4.2 Windows / Linux 双系统下 BIOS RTC 时钟倒退 8 小时
+
+如果你在同一个机器上装了 Windows 与 Ubuntu/Debian 双系统：Linux 默认将主板硬件时钟视为 **UTC**，而 Windows 默认将其视为 **当地时间（UTC+8）**。每当你在两个系统之间切换重启，开机时系统时钟往往瞬间快慢整整 8 个小时！在联网自动 NTP 对时还没跑通前，任何依赖 TLS 时间戳的机场全部都会握不了手（陷入“没网对不了时 -> 对不了时连不上代理”的死锁）。
+- **永久根治指令**（在 Linux 终端运行一条命令让 Linux 与 Windows 统一使用硬件本地时钟，或在 Windows 注册表添加 `RealTimeIsUniversal` 改为 UTC 基准，参照 [Microsoft Learn 时区注册表方案](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clock-and-time-zones)）：
+
+```bash
+# Linux 侧最简单对齐方案：让 Ubuntu/Debian 配合 Windows 按本地时钟读取主板 RTC
+sudo timedatectl set-local-rtc 1 --adjust-system-clock
+```
+
+### 4.3 残余第三方加速器虚拟网卡 Metric 路由抢占
+
+之前装过旧版游戏加速器、公司企业 VPN（WireGuard / OpenVPN / Cisco AnyConnect）但卸载未干净时，系统网络适配器列表里常遗留高优先级虚拟网卡，抢占默认路由 `0.0.0.0/0` 导致 Clash TUN 创建后依然导不进流量。可在 Windows 下输入 `ncpa.cpl` 检查禁用闲置未知 TUN/TAP 适配器，并在 PowerShell 运行 `route print -4` 核对默认跃点指向。
+
+## 五、四步终极“防泄漏”自检验真流程（IPv4 + IPv6 + DNS + WebRTC）
+
+完成全部本机优化与客户端配置调整后，**切忌凭感觉以为已经安全**——按照下述顺序做一次完整 60 秒自检才算真正合格：
+
+1. **步骤 1：验证基础延迟与浏览器出站分流路径** —— 打开本站 [网络状态在线检测工具](/projects/#network-check)，确认可同时快速打开国内站（直连）与境外资源（代理）。
+2. **步骤 2：IPv4 + IPv6 双栈地址排查** —— 分别向仅返回 IPv4 与仅返回 IPv6 的探测源验证外网 IP（或者检查客户端配置确保 `ipv6: false` 与正确 `nameserver-policy` 已就位），绝不能出现 `IPv4 显示新加坡、IPv6 暴露本省电信宽带地址` 的分裂状况。
+3. **步骤 3：DNS 解析来源（DNS Leak Test）验证** —— 检查网页工具反馈出的递归 DNS 运营商列表，正常情况下海外流量解析出的出口 DNS 应归属 **Cloudflare / Google DNS** 或落地机场同机房本地权威解析池，绝不应当出现你本地宽带的省级电信/移动/联通 DNS IP。
+4. **步骤 4：WebRTC & 系统时区核对** —— 如果正在使用海外电商独立站环境、ChatGPT 高风控注册或特定海外 SaaS 平台，必须确认浏览器 WebRTC 检测区中既无本地公网真实 IPv4，也无 `mDNS` 泄露的局域网硬件信息；全部指标呈全绿状态后，再去 [机场推荐](/airports/) 挑选符合对应业务等级（例如带有双 ISP 原生出口、全系 `1.0x` 且高晚高峰健康度）的正规专线品牌，稳定性将直接迈上一个台阶。

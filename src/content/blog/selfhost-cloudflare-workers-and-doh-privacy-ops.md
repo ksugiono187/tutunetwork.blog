@@ -46,3 +46,20 @@ keyTakeaways:
 1. **明确单一全站基石页（Pillar Page）**：将全站最具深度对比数据与工具矩阵的主页定位于清晰核心（如本站以 [精选机场推荐](/airports/) 为主枢纽）。
 2. **主题集群文章自然上下文回流（Topic Cluster Linking）**：每一篇协议拆解、教程攻略、工具日志与时间归档页，都在正文的语义句子中通过自然锚文本链回核心支柱页，避免只依赖模板化的页脚链接。
 3. **语义化结构数据与干净 URL**：配合 Sitemap 自动生成（`@astrojs/sitemap`）、精准的 OpenGraph / JSON-LD 元数据与清晰的移动端无溢出响应式排版，让爬虫与真实用户都能用最低成本拿到高价值答案。如果你正在计划搭建同款轻量化个人主页或查阅更多建站经验，可顺带查看本站的 [主站构建与部署综述](/blog/selfhost-static-deploy-guide/)，并在实用选线需要时回到 [机场推荐榜单](/airports/) 获取一手数据。
+
+
+## 四、Cloudflare Cache Rules 与 HTTP/3 (QUIC) 性能实战调优
+
+把静态站点（例如 Astro 打包输出的纯 HTML 与散列指纹资源 `/_astro/*`）托管到 Cloudflare 后，很多站长以为默认配置已经拉满，其实通过精细调配 **Cache Rules 与响应头规范**（参见 [MDN `Cache-Control` 规范](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control) 与 [Cloudflare Cache Rules 文档](https://developers.cloudflare.com/cache/how-to/cache-rules/)），还可以再压榨出一倍以上的首屏稳定性：
+
+1. **强哈希静态资源长缓存 (`immutable`)**：由于构建产物中 JS/CSS/字体均带内容哈希，可放心下发 `Cache-Control: public, max-age=31536000, immutable`；让回访用户在 Cloudflare POP 与本地浏览器双重零请求复用；
+2. **HTML 文档与 Sitemap 保持温和校验窗口**：页面 `.html` 建议配合较低 Edge/Browser TTL（如 `max-age=0, must-revalidate` 搭配 CDN `s-maxage=3600` 或部署触发 Purge），确保每次新增文章、更新优惠码或修正内链后几分钟内就能同步给爬虫与读者；
+3. **开启 HTTP/3 (QUIC) 与 TLS 1.3 Early Data 权衡**：对于纯粹 GET 幂等读取的静态文章与 JSON 搜索索引，开启 HTTP/3 能在弱网跨区条件下减少建连轮次；同时避免盲目打开早期 HTML 自动合并/Rocket Loader 脚本注入以免干扰现代前端岛屿水合（Hydration）。
+
+## 五、博客自动化 IndexNow 推送、站点地图与本地自检闭环
+
+光靠等待搜索引擎周期性慢爬新文章往往要滞后数天甚至数周，在现代静态工程中更推荐部署 **Sitemap + IndexNow 构建后自动化验证闭环**：
+
+- **规范化 XML Sitemap 分片**：使用 `@astrojs/sitemap` 生成标准 `sitemap-index.xml` 与 `sitemap-0.xml`（同时保留友好可读的 HTML 站点地图页供访客浏览），在 `robots.txt` 显式声明真实 `Sitemap:` 地址并配合 `<link rel="sitemap">`；
+- **Bing / Yandex IndexNow 主动秒级通报**（依据 [IndexNow 官方协议规范](https://www.indexnow.org/documentation)）：在站点根目录托管与验证密钥同名的 `.txt` 验证文件，并在 CI/CD 部署完毕后仅针对发生新增或实质更新的 URL 列表发送 POST 报文，让 Bing Webmaster Tools 在发布几分钟内即可触发抓取队列；
+- **全站上线前内链与结构自动化门禁**：每次提交代码前，通过脚本自动扫描全站构建 HTML 产物，核查是否存在断链 `href`、缺失页内 `#id` 锚点、错漏的 TDK/Canonical 标签，以及主站支柱页 `[机场推荐](/airports/)` 的上下文权重回流是否覆盖到位。当你自己也需要高速跨区管理 GitHub Actions、调试海外 Cloudflare Workers 日志或核查全球节点边缘回源速度时，别忘了回到 [机场推荐榜单](/airports/) 选择三条以上具备稳定 TLS 握手的 IEPL/IPLC 专线护航开发效率。
