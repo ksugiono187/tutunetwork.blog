@@ -71,9 +71,17 @@ const yearText =
                     href={link.href}
                     target={link.external ? '_blank' : undefined}
                     rel={link.external ? 'noopener noreferrer' : undefined}
-                    class="inline-flex items-center gap-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                    class="group inline-flex items-center gap-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
                   >
                     <span>{link.label}</span>
+                    {link.emoji && (
+                      <span
+                        aria-hidden="true"
+                        class="text-[13px] leading-none transition-transform duration-150 group-hover:scale-110"
+                      >
+                        {link.emoji}
+                      </span>
+                    )}
                     {link.external && <ArrowUpRight class="h-3 w-3 opacity-60" />}
                   </a>
                 </li>
