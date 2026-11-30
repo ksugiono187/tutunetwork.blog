@@ -8,6 +8,12 @@ export interface FriendItem {
 
 export const FRIENDS_LIST: FriendItem[] = [
   {
+    name: '隐形人官网认证主站',
+    url: 'https://yinxingren.blog',
+    description: '本站 TOP 1 主推主力机场「隐形人」唯一官方认证发布与防假冒主站，全 IEPL 专线覆盖与 iOS Nextin (yxr) 生态支持。',
+    tag: '官方认证',
+  },
+  {
     name: 'Astro 官方文档',
     url: 'https://docs.astro.build',
     description: '现代内容驱动型 Web 框架，以零冗余 JS 和岛屿架构著称。',
