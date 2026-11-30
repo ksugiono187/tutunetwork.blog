@@ -17,6 +17,7 @@ import {
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/blog/PostCard.astro';
 import { BEGINNER_TUTORIALS } from '@/config/home';
+import { FAQ_ITEMS } from '@/config/faq';
 import { SITE_CONFIG } from '@/config/site';
 import { TONE_CLASSES } from '@/utils/tone';
 import { getAllSeries, getPublishedPosts } from '@/utils/blog';
@@ -24,7 +25,10 @@ import { getAllSeries, getPublishedPosts } from '@/utils/blog';
 const allPosts = await getPublishedPosts();
 const seriesList = getAllSeries(allPosts);
 const networkPosts = allPosts.filter(
-  (post) => post.data.category === 'network' || post.data.series === 'network-handbook',
+  (post) =>
+    post.data.category === 'network' ||
+    post.data.series === 'network-handbook' ||
+    post.data.series === 'airport-selection-guide',
 );
 
 const nextinQuickSteps = [
@@ -640,7 +644,7 @@ const tutorialsSchema = [
           href="/faq/"
           class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
         >
-          <span>查看全部 15 组全站 FAQ</span>
+          <span>查看全部 {FAQ_ITEMS.length} 组全站 FAQ</span>
           <ArrowRight class="h-4 w-4" />
         </a>
       </div>
