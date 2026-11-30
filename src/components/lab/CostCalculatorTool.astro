@@ -59,8 +59,8 @@ const computedPlans = buildAllComputedPlans();
         class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
       >
         <option value="all">全部周期</option>
-        <option value="annual">年付保活（¥84~¥137/年）</option>
-        <option value="monthly" selected>月付主力（最适合对比月费）</option>
+        <option value="annual">年付保活（¥79~¥295/年）</option>
+        <option value="monthly" selected>月付 / 季付主力（按月均对比）</option>
         <option value="onetime">永久 / 一次性不限时</option>
       </select>
     </div>
@@ -73,7 +73,7 @@ const computedPlans = buildAllComputedPlans();
         id="calc-traffic-min"
         class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
       >
-        <option value="0">不限（50GB 起）</option>
+        <option value="0">不限（40GB 起）</option>
         <option value="100">100 GB 以上</option>
         <option value="200">200 GB 以上</option>
         <option value="350">350 GB 以上</option>
@@ -213,7 +213,8 @@ const computedPlans = buildAllComputedPlans();
         .map((p) => {
           const useDiscount = p.cycleKey !== 'onetime' || applyOnetimeDiscount;
           const actualPrice = useDiscount ? p.discountedPrice : p.originalPrice;
-          const monthlyAvg = p.cycleKey === 'annual' ? Number((actualPrice / 12).toFixed(2)) : actualPrice;
+          const periodMonths = p.cycleKey === 'annual' ? 12 : p.period === '季' ? 3 : 1;
+          const monthlyAvg = Number((actualPrice / periodMonths).toFixed(2));
           const gbCost = p.totalPeriodGB > 0 ? Number((actualPrice / p.totalPeriodGB).toFixed(3)) : 0;
           return { ...p, actualPrice, monthlyAvg, gbCost, useDiscount };
         });
@@ -257,9 +258,13 @@ const computedPlans = buildAllComputedPlans();
               ? '年付'
               : row.cycleKey === 'onetime'
                 ? '永久/买断'
-                : '月付';
+                : row.period === '季'
+                  ? '季付'
+                  : '月付';
           const monthlyHint =
-            row.cycleKey === 'annual' ? `<div class="text-[10px] text-[var(--text-muted)]">折合 ¥${row.monthlyAvg.toFixed(2)}/月</div>` : '';
+            row.cycleKey === 'annual' || row.period === '季'
+              ? `<div class="text-[10px] text-[var(--text-muted)]">折合 ¥${row.monthlyAvg.toFixed(2)}/月</div>`
+              : '';
           const couponHtml = row.couponCode
             ? `<button type="button" data-copy-text="${escapeHtml(row.couponCode)}" class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-dashed border-indigo-300 bg-indigo-50/70 px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--accent)] hover:border-[var(--accent)] dark:border-indigo-700 dark:bg-indigo-950/40">
                 <span>${escapeHtml(row.couponCode)}</span>

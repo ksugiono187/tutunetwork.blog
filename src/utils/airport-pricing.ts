@@ -62,7 +62,7 @@ function classifyCycle(plan: AirportPlanItem): Exclude<CycleFilterKey, 'all'> {
   return 'monthly';
 }
 
-/** 汇总全站 9 大品牌与全部套餐的折后均价与单 GB 成本矩阵 */
+/** 汇总全站收录品牌与全部量化套餐的折后均价与单 GB 成本矩阵 */
 export function buildAllComputedPlans(): ComputedPlanRow[] {
   const rows: ComputedPlanRow[] = [];
 
@@ -71,17 +71,20 @@ export function buildAllComputedPlans(): ComputedPlanRow[] {
     const plans = brand.plans ?? [];
 
     plans.forEach((plan) => {
+      const unitGB = parseTrafficGB(plan.monthlyTraffic);
+      // 跳过按需定制/无固定流量数字的方案，避免在单 GB 排序中误算成 ¥0.000/GB
+      if (unitGB <= 0) return;
+
       const originalPrice = parsePriceCNY(plan.price);
       const cycleKey = classifyCycle(plan);
-      const unitGB = parseTrafficGB(plan.monthlyTraffic);
 
-      // 年付套餐每 30 天刷新流量，年度总流量按 12 个月估算；月付按 1 个月；永久包按买断总流量计算
-      const totalPeriodGB = cycleKey === 'annual' ? unitGB * 12 : unitGB;
+      // 年付按 12 个月，季付按 3 个月，月付/永久包按 1 期计算总有效流量与月均成本
+      const periodMonths = cycleKey === 'annual' ? 12 : plan.period === '季' ? 3 : 1;
+      const totalPeriodGB = unitGB * periodMonths;
       const effectiveMonthlyGB = unitGB;
       const discountedPrice = Number((originalPrice * rate).toFixed(2));
-      const discountedMonthlyAvg =
-        cycleKey === 'annual' ? Number((discountedPrice / 12).toFixed(2)) : discountedPrice;
-      const costPerGB = totalPeriodGB > 0 ? Number((discountedPrice / totalPeriodGB).toFixed(3)) : 0;
+      const discountedMonthlyAvg = Number((discountedPrice / periodMonths).toFixed(2));
+      const costPerGB = Number((discountedPrice / totalPeriodGB).toFixed(3));
 
       rows.push({
         brandSlug: brand.slug,

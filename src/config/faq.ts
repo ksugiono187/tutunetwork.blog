@@ -182,9 +182,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-all-brand-coupons',
     category: 'coupon',
-    question: '本站目前整理好的 9 家机场专属优惠码分别是多少？哪家折扣最低？',
+    question: '本站目前整理好的 14 家机场专属优惠码分别是多少？哪家折扣最低？',
     answer:
-      '9 大合作品牌专属优惠码如下（结账时复制粘贴核验即可生效）：大佬云「dly88」（全站最低 7 折）；隐形人「tutunetwork888」（8 折且无使用次数限制）；暮光加速「mm88」（8 折）；飞V「fly1111」（8 折）；浪网 WaveNet「lw888」（8 折）；灵动云「ld888」（8 折）；梯子云 LadderCloud「2hy85」（85 折）；微风网络 Breezenet「weifeng90」（9 折）；飞猫云「flycat888」（9 折）。部分品牌的一次性不限时买断包按官方规则可能不叠加额外折上折，具体以官网结账页面实付金额为准。',
+      '全站收录品牌专属优惠码如下（结账时复制粘贴核验即可生效）：大佬云「dly88」（全站最低 7 折）；隐形人「tutunetwork888」（8 折且无使用次数限制）；暮光加速「mm88」（8 折）；飞V「fly1111」（8 折）；浪网 WaveNet「lw888」（8 折）；灵动云「ld888」（8 折）；梯子云 LadderCloud「2hy85」（85 折）；微风网络 Breezenet「weifeng90」（9 折）；飞猫云「flycat888」（9 折）；新增品牌优惠码还包括 Firefly机场「firefly」、灵猫「lingmao」、闪跃 FlashLeap「shanyue」、无忧链接「wuyou666」、跨界云「kuajie」（具体抵扣及与官网长周期折上折规则以各官网结算页为准）。',
     relatedLink: { label: '打开全部品牌折后价格计算器', href: '/projects/#cost-calculator' },
     secondaryLink: { label: '返回排行榜一键复制优惠码', href: '/airports/' },
     defaultOpen: true,
@@ -285,10 +285,10 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-device-limit-safety',
     category: 'policy',
-    question: '多台手机、电脑共用同一个账号会封号吗？9 家品牌的设备数限制规则有什么不同？',
+    question: '多台手机、电脑共用同一个账号会封号吗？各品牌的设备数限制规则有什么不同？',
     answer:
-      '在个人合理自用前提下（手机 + 电脑 + 平板同时在线），全站 9 家品牌的「年付/月付周期订阅」全部明确支持不限制同时在线设备数，正常多端协同无需担心；但请勿公开分享订阅地址引发异常 IP 风控。唯一需要留意设备上限的是部分「买断/永久包」：例如「隐形人」一次性包按规格严格限 1 台 / 2 台 / 3 台设备，「浪网」180GB 独立 IP 小流量包明确限 1 台守号设备，购买前对照详情页规则即可。',
-    relatedLink: { label: '核对 9 家品牌完整规格与设备限制', href: '/airports/' },
+      '在个人合理自用前提下（手机 + 电脑 + 平板同时在线），全站 14 家品牌绝大多数「年付/月付周期订阅」均明确支持不限制同时在线设备数，正常多端协同无需担心；但请勿公开分享订阅地址引发异常 IP 风控。需要单独留意设备数上限的仅是少数特定档位：例如「隐形人」一次性买断包按规格严格限 1 台 / 2 台 / 3 台设备，「浪网」180GB 独立 IP 小流量包明确限 1 台守号设备，「跨界云 · 轻云 Lite（季付）」明确支持 2 台设备，购买前对照各品牌详情页说明即可。',
+    relatedLink: { label: '核对全部 14 家品牌完整规格与设备限制', href: '/airports/' },
   },
   {
     id: 'faq-peak-node-fluctuation',

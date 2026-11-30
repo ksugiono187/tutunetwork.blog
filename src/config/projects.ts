@@ -17,11 +17,11 @@ export const PROJECTS_LIST: ProjectItem[] = [
     title: '机场优惠折后价 & 单 GB 成本计算器',
     slug: 'cost-calculator',
     summary:
-      '自动汇总全站 9 家机场套餐与专属折扣码（7折～9折），按流量门槛、月均预算与计费周期筛选折后单 GB 最低方案。',
+      '自动汇总全站收录品牌全部量化套餐与专属优惠码，按流量门槛、月均预算与计费周期筛选折后单 GB 最低方案。',
     category: '测算比价',
     status: '已上线',
     href: '/projects/#cost-calculator',
-    tags: ['Pricing', '9 Brands', 'Coupons'],
+    tags: ['Pricing', '14 Brands', 'Coupons'],
   },
   {
     title: 'Clash / Mihomo 分流与 url-test 生成器',

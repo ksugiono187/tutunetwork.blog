@@ -1,7 +1,8 @@
 import type { AirportBrandItem } from '@/config/airports';
+import { EXTRA_PARTNER_AIRPORT_BRANDS } from '@/config/partner-airports-extra';
 
 /**
- * 收录合作品牌配置（TOP 2 ~ TOP 9）：
+ * 收录合作品牌配置（TOP 2 ~ TOP 14）：
  * 套餐名称、价格、周期、流量、速率及专线特性均核验整理自站点历史资料（jichang-tuijian2027.blog），
  * 并保留本站真实直达邀请入口及专属优惠折扣码。
  */
@@ -2945,4 +2946,5 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '说明：以上指标基于 2026-10-16 21:16:22（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒连续测速报告，下载速度单位为 MB/s；实际连通体验受自身宽带环境与动态路由影响。',
     },
   },
+  ...EXTRA_PARTNER_AIRPORT_BRANDS,
 ];
