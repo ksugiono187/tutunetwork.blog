@@ -2839,7 +2839,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '全场平均 TLS 延迟',
           value: '67.4 ms',
-          detail: '实测九大品牌全表均值最低（67.4 ms），US06 仅 118 ms',
+          detail: '14 家实测品牌全表均值最低（67.4 ms），US06 仅 118 ms',
         },
         {
           label: '全场最高下载峰值',

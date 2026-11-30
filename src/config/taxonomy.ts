@@ -59,7 +59,7 @@ export const SERIES_META: Record<string, SeriesMeta> = {
     title: '2026 机场推荐选型与实测百科',
     subtitle: 'Airport Selection',
     description:
-      '聚焦全站核心「机场推荐」方向，系统梳理 9 家主流 IEPL/IPLC 专线机场的 60 节点晚高峰测速对比、官方认证防伪、年付保活与大流量折后单价精算。',
+      '聚焦全站核心「机场推荐」方向，系统梳理 14 家主流 IEPL/IPLC 专线机场的 60 节点晚高峰测速对比、官方认证防伪、年付保活与大流量折后单价精算。',
     tone: 'amber',
   },
   'blog-architecture': {

@@ -234,7 +234,130 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '官网套餐清单需先注册登录控制台查看，建议收藏引导域 vip02.fireflyaff.com/#/?code=Fes6j9rn 以应对备用域名轮换。',
       ],
       disclaimer:
-        '提示：本页「Firefly机场」6 档套餐定价、邀请码 Fes6j9rn 与优惠码 firefly 均核验整理自站内历史实测档案及门户公开信息；超高峰期部分区域可能偶有轻微波动，实际售价与折扣抵扣以官网控制台为准。',
+        '提示：本页「Firefly机场」6 档套餐定价、邀请码 Fes6j9rn 与优惠码 firefly 均核验整理自门户实检及站内 2026 年 10 月 17 日 60 节点晚高峰测速档案；超高峰期个别节点可能偶有波动，实际售价与折扣抵扣以官网控制台为准。',
+    },
+    speedBenchmark: {
+      eyebrow: 'IPLC BENCHMARK ANALYSIS',
+      sampleMeta:
+        '2026-10-17 20:11:22（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      title: 'Firefly机场 60 节点晚高峰实测深度解析',
+      subtitle:
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。在晚高峰时段 55 / 60（91.7%）节点维持高速稳连，全表平均 TLS RTT 72.2 ms、单节点最高下载冲至 155.65 MB/s，更以 78.3% FullCone 占比领跑全站游戏与 NAT1 穿透。',
+      summaryStats: [
+        {
+          label: '平均 TLS 握手延迟',
+          value: '72.2 ms',
+          detail: '香港低至 25 ms（HK03/18/20），台湾低至 41 ms（TW07）',
+        },
+        {
+          label: '最高下载峰值',
+          value: '155.65 MB/s',
+          detail: '约 1.25 Gbps（HK香港16 领跑，均速达 109.87 MB/s）',
+        },
+        {
+          label: 'FullCone NAT 比例',
+          value: '78.3%',
+          detail: '47 / 60 FullCone（全站 14 品牌最高 NAT1 穿透率），美国区 100% 零慢点',
+        },
+        {
+          label: '晚高峰高速率节点',
+          value: '55 / 60',
+          detail: '91.7% 保持高稳速，美国 10/10 全稳零波动，港/日/新/台各仅 1–2 个慢点',
+        },
+      ],
+      regions: [
+        {
+          regionName: '香港专线区（HK香港 01–20）',
+          nodeCount: '20 节点（18 稳 2 波动）',
+          verdictTitle: '百兆主力输出 · 峰值 155.65 MB/s',
+          latencyRange: 'TLS 25–35 ms · HTTPS 40–95 ms',
+          speedRange: '18 稳均速 50.56–109.87 MB/s · 峰值 155.65 MB/s',
+          udpAndStability: 'FullCone 16/20 · Restricted 2/20 · Unknown 2/20',
+          analysis:
+            '20 条香港节点中 HK03/HK18/HK20 压进 25 ms 极低握手延迟；18 条健康节点多条均速破 80–109 MB/s（HK16 109.87 / 155.65 MB/s、HK12 104.37 / 153.24 MB/s、HK19 AnyTLS 97.02 / 140.75 MB/s），仅 HK10（9.02 MB/s）与 HK15（11.35 MB/s）处于拥堵状态。',
+          recommendedFor: '大湾区 4K 秒开、GitHub / AI 高速互动与港服低延迟联机',
+          tone: 'indigo',
+        },
+        {
+          regionName: '日本节点区（JP东京/日本 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '九成高稳通畅 · AnyTLS 协同亮眼',
+          latencyRange: 'TLS 55–74 ms · HTTPS 81–123 ms',
+          speedRange: '9 稳均速 58.23–81.97 MB/s · 峰值 124.53 MB/s',
+          udpAndStability: 'FullCone 8/10 · Restricted 2/10（含 3 条 AnyTLS）',
+          analysis:
+            '除 JP日本09 降至 12.20 MB/s 外，其余 9 条日本专线全部跑出 58–82 MB/s 稳健均速，其中 JP日本03 峰值冲至 124.53 MB/s，JP东京专线02（57 ms / 均速 66.50 MB/s）与 80% FullCone 支持表现扎实。',
+          recommendedFor: 'Anime / Abema 流媒体、日服主机游戏与开发者下载源',
+          tone: 'teal',
+        },
+        {
+          regionName: '新加坡节点区（SG新加坡 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '东南亚高穿透 · SG10 破 117 MB/s',
+          latencyRange: 'TLS 66–96 ms · HTTPS 97–157 ms',
+          speedRange: '9 稳均速 46.21–76.52 MB/s · 峰值 117.12 MB/s',
+          udpAndStability: 'FullCone 8/10 · Restricted 2/10（含 2 条 AnyTLS）',
+          analysis:
+            '新加坡除 SG01 波动至 17.89 MB/s 外，其余 9 条均速保持 46.21–76.52 MB/s；SG10 均速 76.52 MB/s（峰值 117.12 MB/s）、SG08 均速 72.64 MB/s（峰值 108.05 MB/s），且 80% 为 FullCone NAT1。',
+          recommendedFor: 'AI 对话桌面客户端、TikTok 东南亚站与亚太外服联机',
+          tone: 'amber',
+        },
+        {
+          regionName: '美国节点区（US美国 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '全场唯一零慢点区 · 美西稳定满血',
+          latencyRange: 'TLS 134–219 ms · HTTPS 188–241 ms',
+          speedRange: '全区均速 39.21–80.91 MB/s · 峰值 114.60 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 2/10 · Unknown 1/10',
+          analysis:
+            '美国区交出 10 / 10 零慢点满分成绩单：US06 握手低至 134 ms，US08 均速飙升至 80.91 MB/s（峰值 114.60 MB/s），US03 均速 72.57 MB/s（峰值 110.40 MB/s），跨洋长距离依旧稳健。',
+          recommendedFor: 'Claude / ChatGPT API、美区流媒体与美西高并发拉取',
+          tone: 'sky',
+        },
+        {
+          regionName: '台湾节点区（TW台湾 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '超低延迟 41 ms · 9 成稳速',
+          latencyRange: 'TLS 41–68 ms · HTTPS 67–119 ms',
+          speedRange: '9 稳均速 34.16–64.02 MB/s · 峰值 80.09 MB/s',
+          udpAndStability: 'FullCone 8/10 · Restricted 1/10 · Unknown 1/10',
+          analysis:
+            'TW台湾07 握手仅 41 ms，TW01 AnyTLS 均速 64.02 MB/s，TW09 峰值达 80.09 MB/s；仅 TW08（5.23 MB/s）需在分流组中排除，其余 9 条兼顾低延迟与 80% FullCone。',
+          recommendedFor: '巴哈姆特动画疯、台服手游及华南低抖动备用通道',
+          tone: 'rose',
+        },
+      ],
+      udpSummaryBadge: 'UDP NAT 类型全表统计（60 节点）· 全站 NAT1 冠军',
+      udpSummaryTitle: 'FullCone 占比高达 78.3% · 刷新全站 14 品牌 NAT1 穿透纪录',
+      udpStats: [
+        { label: 'FullCone (完全圆锥形)', value: '47 / 60 (78.3%)' },
+        { label: 'RestrictedCone (受限圆锥形)', value: '9 / 60 (15.0%)' },
+        { label: 'Unknown / 待进一步探测', value: '4 / 60 (6.7%)' },
+      ],
+      udpSummaryBody:
+        'Firefly机场在 60 节点中实现 47 条 FullCone 开放，港/日/新/台四区均达到 75%–80% FullCone 覆盖，美国也达 70%（7/10），全表未发现严格对称封堵，游戏语音连麦与 P2P 握手体验优异。',
+      routingAdvice:
+        'Clash Verge Rev / Mihomo 用户建议将 HK / JP / SG / TW 四区策略组设为 `url-test` 自动踢除 HK10、HK15、JP09、SG01、TW08 等极少数低速节点；美国节点 10/10 全稳，可安心直接用于美区 AI 与长连接工作流。',
+      takeawaysTitle: 'Firefly机场核心实测洞察',
+      takeaways: [
+        {
+          title: '全站 14 品牌最高 FullCone NAT1 覆盖率',
+          detail:
+            '47 / 60 节点（78.3%）为 FullCone，超越飞V（76.7%）成为目前全站 NAT1 穿透率最高的实测专线。',
+        },
+        {
+          title: '美国区 10 / 10 零慢点全稳定',
+          detail:
+            '10 条美国节点无一跌破高速档，US06 延迟压至 134 ms、US08 峰值突破 114.60 MB/s，轻量入门价位罕见如此稳健的美线池。',
+        },
+        {
+          title: '港线 155 MB/s 爆发 + 永不过期入门价友好',
+          detail:
+            'HK16 实测 155.65 MB/s 峰值搭配 ¥96/年 与 ¥100 永久包门槛，适合轻度 AI 对话与对 UDP NAT1 有要求的玩家。',
+        },
+      ],
+      methodologyNote:
+        '数据基于 2026-10-17 20:11 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.2 ms · 最高下载 155.65 MB/s）；实际链路表现仍随本地三网出口与并发负载浮动。',
     },
   },
 
@@ -566,7 +689,130 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '7 线线路检测页面（vip02.civetaff.com）会持续探测 7 个备用域名并自动带你跳转最快可达站点，建议直接加入浏览器书签。',
       ],
       disclaimer:
-        '提示：本页「灵猫（灵猫网络）」10 档配套价格、周期天数、邀请码 kZlRw46w 与优惠码 lingmao 均核验整理自历史实测资料及门户控制台，实际价格与抵扣口径以官网实时结算为准。',
+        '提示：本页「灵猫（灵猫网络）」10 档配套价格、周期天数、邀请码 kZlRw46w 与优惠码 lingmao 均核验整理自门户实检及站内 2026 年 10 月 10 日 60 节点晚高峰测速档案；实际价格与抵扣口径以官网实时结算为准。',
+    },
+    speedBenchmark: {
+      eyebrow: 'IPLC BENCHMARK ANALYSIS',
+      sampleMeta:
+        '2026-10-10 20:02:08（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      title: '灵猫 60 节点晚高峰实测深度解析',
+      subtitle:
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 57 / 60（95.0%）保持高速稳态运行且港台 30 条节点零慢点，平均 TLS 延迟仅 69.9 ms，HK14 单点峰值冲高至 156.46 MB/s。',
+      summaryStats: [
+        {
+          label: '平均 TLS 握手延迟',
+          value: '69.9 ms',
+          detail: '位居全站 14 品牌前三快，香港低至 22 ms（HK05/09/14）',
+        },
+        {
+          label: '最高下载峰值',
+          value: '156.46 MB/s',
+          detail: '约 1.25 Gbps（HK香港14 拿下峰值，HK09 均速高达 114.33 MB/s）',
+        },
+        {
+          label: '全表健康节点率',
+          value: '95.0%',
+          detail: '57 / 60 高速稳态，香港 20/20 与台湾 10/10 实现零慢点全红榜',
+        },
+        {
+          label: 'FullCone NAT 比例',
+          value: '75.0%',
+          detail: '45 / 60 FullCone（日本 9/10 · 台湾 8/10 均高兼容 NAT1）',
+        },
+      ],
+      regions: [
+        {
+          regionName: '香港专线区（HK香港 01–20）',
+          nodeCount: '20 节点（20 稳 0 慢点）',
+          verdictTitle: '20 条零慢点全稳 · 均速最高 114.33 MB/s',
+          latencyRange: 'TLS 22–35 ms · HTTPS 46–86 ms',
+          speedRange: '全区均速 68.36–114.33 MB/s · 峰值 156.46 MB/s',
+          udpAndStability: 'FullCone 15/20 · Restricted 5/20（全区零拥堵告警）',
+          analysis:
+            '20 条香港专线无一跌速：HK05/HK09/HK14 延迟齐刷 22 ms，HK09 均速飙至 114.33 MB/s（峰值 135.16 MB/s），HK14 均速 106.40 MB/s 并创下 156.46 MB/s 最高峰值；其余多条均在 70–101 MB/s 匀速推进。',
+          recommendedFor: '日常高稳主力、AI 对话高频并发与粤港澳低抖动 4K 观影',
+          tone: 'indigo',
+        },
+        {
+          regionName: '日本节点区（JP东京/日本 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '九成稳态 · 9/10 FullCone 高兼容',
+          latencyRange: 'TLS 50–75 ms · HTTPS 66–135 ms',
+          speedRange: '9 稳均速 54.33–74.59 MB/s · 峰值 112.98 MB/s',
+          udpAndStability: 'FullCone 9/10 · Restricted 1/10',
+          analysis:
+            '仅 JP东京专线01 处于 10.91 MB/s 慢点状态，其余 9 条全部稳定在 54–75 MB/s 均速区间；JP日本03 仅 50 ms TLS，JP05 峰值达 112.98 MB/s，且 90% 为 FullCone NAT1。',
+          recommendedFor: '日区流媒体解锁、外服语音组队与东京开发源码下载',
+          tone: 'teal',
+        },
+        {
+          regionName: '新加坡节点区（SG新加坡 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: 'AnyTLS 均速近 90 MB/s · 峰值 117.97 MB/s',
+          latencyRange: 'TLS 64–95 ms · HTTPS 83–151 ms',
+          speedRange: '9 稳均速 57.26–89.18 MB/s · 峰值 117.97 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 3/10（含 3 条 AnyTLS）',
+          analysis:
+            '除 SG03（9.14 MB/s）波动外，9 条稳健线路表现均衡：SG04 AnyTLS 均速达 89.18 MB/s，SG01 AnyTLS 均速 83.88 MB/s、峰值 117.97 MB/s，SG06 最低握手 64 ms。',
+          recommendedFor: 'Gemini / ChatGPT 亚太访问、东南亚跨境运营与多端并行',
+          tone: 'amber',
+        },
+        {
+          regionName: '美国节点区（US美国 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '133 ms 低握手美西 · 峰值 103.76 MB/s',
+          latencyRange: 'TLS 133–197 ms · HTTPS 177–250 ms',
+          speedRange: '9 稳均速 36.20–78.49 MB/s · 峰值 103.76 MB/s',
+          udpAndStability: 'FullCone 6/10 · Restricted 3/10 · Unknown 1/10',
+          analysis:
+            'US01 握手低至 133 ms，US03 均速达 78.49 MB/s、US02 峰值冲上 103.76 MB/s；仅 US07 跌至 7.29 MB/s 处于慢点区间，其余 9 条在美区长途链路上保持顺畅。',
+          recommendedFor: 'Claude / ChatGPT 美区节点、美区流媒体及 AI SaaS 工具',
+          tone: 'sky',
+        },
+        {
+          regionName: '台湾节点区（TW台湾 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '10 / 10 全稳零慢点 · 峰值 111.87 MB/s',
+          latencyRange: 'TLS 51–65 ms · HTTPS 67–115 ms',
+          speedRange: '全区均速 37.98–75.99 MB/s · 峰值 111.87 MB/s',
+          udpAndStability: 'FullCone 8/10 · Restricted 2/10（全区零慢点）',
+          analysis:
+            '台湾区与香港区一样交出 100% 无慢点表现，全部 10 条均匀落于 37.98–75.99 MB/s 区间；TW06 跑出 75.99 MB/s 均速与 111.87 MB/s 峰值，HTTPS 延迟压在 67 ms。',
+          recommendedFor: '台湾流媒体解锁、台服游戏联机及低抖动中转分流',
+          tone: 'rose',
+        },
+      ],
+      udpSummaryBadge: 'UDP NAT 类型全表统计（60 节点）· 75.0% FullCone',
+      udpSummaryTitle: '港台 30 条全稳零慢点 + 45 / 60 FullCone 全圆锥穿透',
+      udpStats: [
+        { label: 'FullCone (完全圆锥形)', value: '45 / 60 (75.0%)' },
+        { label: 'RestrictedCone (受限圆锥形)', value: '14 / 60 (23.3%)' },
+        { label: 'Unknown / 待进一步探测', value: '1 / 60 (1.7%)' },
+      ],
+      udpSummaryBody:
+        '灵猫在 60 节点实测中不仅跑出 69.9 ms 的超低全表均延，更录得 75.0%（45/60）的 FullCone 占比——仅 1 条节点（US04）呈 Unknown、全表零对称阻断；其中日本 90%（9/10）与台湾 80%（8/10）FullCone 尤其利于游戏与语音通讯。',
+      routingAdvice:
+        '港台共 30 条节点已实现 100% 健康稳连，日常可设港台为主力优先级；日、新、美三区只需启用 `url-test` 自动跳过 JP东京专线01、SG03、US07 等三条低速点即可。',
+      takeawaysTitle: '灵猫核心实测洞察',
+      takeaways: [
+        {
+          title: '平均 TLS 延迟 69.9 ms 跻身全站前三',
+          detail:
+            '港线最低 22 ms、台湾 51 ms 起、日本 50 ms 起，压低全表平均值至 69.9 ms，体感应答极快。',
+        },
+        {
+          title: '57 / 60（95.0%）超高稳健率且港台全稳',
+          detail:
+            '香港 20 条与台湾 10 条全部零慢点（港线多点 90–114 MB/s 均速），全表仅 3 个非主力区单点慢速。',
+        },
+        {
+          title: '高并发档位 + 全表 AnyTLS 协议协同',
+          detail:
+            '既支持最高 156.46 MB/s 爆发，又通过 10 档（含买断与 ¥800 极速定制）及优惠码 lingmao 兼顾轻重用户。',
+        },
+      ],
+      methodologyNote:
+        '数据基于 2026-10-10 20:02 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 69.9 ms · 最高下载 156.46 MB/s）；实际链路表现仍随本地运营商及并发情况变动。',
     },
   },
 
@@ -848,7 +1094,130 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '若仅作低频备线，可在 ¥96/年 年付保活与 ¥150/100GB 永久买断之间按预期使用年限二选一。',
       ],
       disclaimer:
-        '提示：本页「闪跃 FlashLeap」8 档定价、技术参考数据、邀请码 FkCGEeaC 与优惠码 shanyue 均整理自站内过往实测档案及门户实检信息；实时结算金额以官网面板为准。',
+        '提示：本页「闪跃 FlashLeap」8 档定价、技术参考数据、邀请码 FkCGEeaC 与优惠码 shanyue 均整理自门户实检及站内 2026 年 10 月 13 日 60 节点晚高峰测速档案；实时结算金额以官网面板为准。',
+    },
+    speedBenchmark: {
+      eyebrow: 'IPLC BENCHMARK ANALYSIS',
+      sampleMeta:
+        '2026-10-13 19:25:04（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      title: '闪跃 FlashLeap 60 节点晚高峰实测深度解析',
+      subtitle:
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。在晚高峰样本中全表平均 TLS RTT 72.9 ms、单点最高下载 150.04 MB/s、55 / 60（91.7%）保持高稳跑速，且美国 10 条专线实现全绿零慢点。',
+      summaryStats: [
+        {
+          label: '平均 TLS 握手延迟',
+          value: '72.9 ms',
+          detail: '香港低至 22 ms（HK19 AnyTLS），日本低至 47 ms（JP04）',
+        },
+        {
+          label: '最高下载峰值',
+          value: '150.04 MB/s',
+          detail: '约 1.20 Gbps（HK香港02 领跑，HK15 亦达 148.75 MB/s）',
+        },
+        {
+          label: '晚高峰健康节点率',
+          value: '91.7%',
+          detail: '55 / 60 高稳跑速，美国 10/10 零慢点且均速全面站稳 58–77 MB/s',
+        },
+        {
+          label: 'FullCone NAT 比例',
+          value: '68.3%',
+          detail: '41 / 60 FullCone（香港与新加坡均达 80% NAT1 穿透）',
+        },
+      ],
+      regions: [
+        {
+          regionName: '香港专线区（HK香港 01–20）',
+          nodeCount: '20 节点（18 稳 2 波动）',
+          verdictTitle: 'HK02 / HK15 双破 148 MB/s · AnyTLS 22 ms 起',
+          latencyRange: 'TLS 22–35 ms · HTTPS 46–99 ms',
+          speedRange: '18 稳均速 66.30–106.33 MB/s · 峰值 150.04 MB/s',
+          udpAndStability: 'FullCone 16/20 · Restricted 4/20',
+          analysis:
+            'HK19 AnyTLS 录得全表最低 22 ms TLS 延迟并跑出 105.96 MB/s 均速；HK香港02 均速 106.33 MB/s、峰值 150.04 MB/s，HK15 均速 96.58 MB/s、峰值 148.75 MB/s；仅 HK07（5.72 MB/s）与 HK14（7.34 MB/s）出现降速，其余 18 条全线处于 66–106 MB/s 高水准。',
+          recommendedFor: '港服联机、4K YouTube / Netflix 秒开与低延迟日常主力',
+          tone: 'indigo',
+        },
+        {
+          regionName: '日本节点区（JP东京/日本 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: 'JP04 仅 47 ms · 9 条稳定高吞吐',
+          latencyRange: 'TLS 47–78 ms · HTTPS 101–128 ms',
+          speedRange: '9 稳均速 54.67–81.63 MB/s · 峰值 118.25 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 3/10',
+          analysis:
+            '除 JP东京专线01 处于 12.18 MB/s 外，其余 9 条全部稳定在 54.67–81.63 MB/s 均速带，其中 JP日本04 TLS 延迟低至 47 ms，JP日本05 均速达 81.63 MB/s（峰值 118.25 MB/s）。',
+          recommendedFor: '日区流媒体追番、东京游戏服务器与软件仓库加速',
+          tone: 'teal',
+        },
+        {
+          regionName: '新加坡节点区（SG新加坡 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '80% FullCone + AnyTLS 均速超 81 MB/s',
+          latencyRange: 'TLS 70–98 ms · HTTPS 88–147 ms',
+          speedRange: '9 稳均速 53.75–81.62 MB/s · 峰值 100.65 MB/s',
+          udpAndStability: 'FullCone 8/10 · Restricted 1/10 · Unknown 1/10',
+          analysis:
+            'SG04 AnyTLS 均速 81.62 MB/s、SG08 AnyTLS 均速 79.74 MB/s（峰值 100.65 MB/s），SG10 HTTPS 响应快至 88 ms；仅 SG02（12.88 MB/s）偶有降速，80% FullCone 对语音与联机十分友好。',
+          recommendedFor: 'AI 对话工具、东南亚跨境电商面板与新加坡区流媒体',
+          tone: 'amber',
+        },
+        {
+          regionName: '美国节点区（US美国 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '全区 10 / 10 零慢点 · 均速下限高达 58.26 MB/s',
+          latencyRange: 'TLS 160–200 ms · HTTPS 178–262 ms',
+          speedRange: '全区均速 58.26–77.49 MB/s · 峰值 101.16 MB/s',
+          udpAndStability: 'FullCone 4/10 · Restricted 5/10 · Unknown 1/10',
+          analysis:
+            '闪跃美国区展现出极佳的下限整齐度：10 条节点全部保持在 58.26–77.49 MB/s 均速区间，没有任何低于 50 MB/s 的掉速节点；US10 均速 77.49 MB/s，US08 均速 68.34 MB/s（峰值 101.16 MB/s），US04 峰值亦达 100.52 MB/s。',
+          recommendedFor: '美区 ChatGPT / Claude 长对话、美区流媒体与大文件同步',
+          tone: 'sky',
+        },
+        {
+          regionName: '台湾节点区（TW台湾 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '48 ms 起低延迟 · 九成稳态可用',
+          latencyRange: 'TLS 48–63 ms · HTTPS 69–122 ms',
+          speedRange: '9 稳均速 38.41–63.67 MB/s · 峰值 92.52 MB/s',
+          udpAndStability: 'FullCone 6/10 · Restricted 4/10',
+          analysis:
+            'TW03 AnyTLS 握手 48 ms、TW08 仅 49 ms，TW01 跑出 63.67 MB/s 均速与 92.52 MB/s 峰值；仅 TW10（4.58 MB/s）建议剔除出自动测速组，其余 9 条表现平顺。',
+          recommendedFor: '台湾流媒体内容与低延迟港台备份负载',
+          tone: 'rose',
+        },
+      ],
+      udpSummaryBadge: 'UDP NAT 类型全表统计（60 节点）· 美线零慢点',
+      udpSummaryTitle: '41 / 60 FullCone（68.3%）+ 港新双区 80% NAT1 + 美国全表零降速',
+      udpStats: [
+        { label: 'FullCone (完全圆锥形)', value: '41 / 60 (68.3%)' },
+        { label: 'RestrictedCone (受限圆锥形)', value: '17 / 60 (28.3%)' },
+        { label: 'Unknown / 待进一步探测', value: '2 / 60 (3.3%)' },
+      ],
+      udpSummaryBody:
+        '闪跃 FlashLeap 60 节点中未出现任何对称型阻塞，FullCone 比例为 68.3%（41/60），其中香港（16/20）与新加坡（8/10）双双达到 80%，更难得的是 10 条美国专线全数维持 58 MB/s 以上均速。',
+      routingAdvice:
+        '搭配 Clash Verge Rev / Mihomo 时建议将 HK / JP / SG / TW 四组设置为 `url-test` 自动跳过 HK07、HK14、JP东京专线01、SG02 与 TW10；美国分组可放宽选路阈值直接调用，全组 10 条皆可直接担当 AI 主力。',
+      takeawaysTitle: '闪跃 FlashLeap 核心实测洞察',
+      takeaways: [
+        {
+          title: '美国 10 / 10 全稳且均速下限齐整',
+          detail:
+            '所有 10 条美国节点均速全部落于 58.26–77.49 MB/s 之间（零掉队），对高频依赖美区 AI 与开发源的开发者尤为省心。',
+        },
+        {
+          title: '港线 150.04 MB/s 爆发力 + 22 ms 低握手',
+          detail:
+            'HK02、HK15、HK19 等多条节点稳稳站上百兆均速与 148–150 MB/s 峰值，晚高峰 4K 缓冲无感秒开。',
+        },
+        {
+          title: '前置防扫人机保护 + 8 档清晰覆盖买断包',
+          detail:
+            '兼顾 ¥96/年（60GB/月）入门、¥24~¥134/月（150GB~1TB）及 ¥150/100GB、¥288/200GB 两款不限时包，叠加优惠码 shanyue 后门槛友好。',
+        },
+      ],
+      methodologyNote:
+        '数据基于 2026-10-13 19:25 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.9 ms · 最高下载 150.04 MB/s）；实际表现随本地带宽及晚高峰负载而变化。',
     },
   },
 
@@ -1130,7 +1499,130 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '打开链接若见到 4 位数字「验证码访问」属于站点防止机器爬虫恶意扫段的合法前置门禁，正确键入页面数字即可自动跳转登录。',
       ],
       disclaimer:
-        '提示：本页「无忧链接」全 8 档定价、参考指标、邀请码 56A0RTpU 与优惠码 wuyou666 均核验整理自历史实测资料及门户公开配置；最终结算金额以官网为准。',
+        '提示：本页「无忧链接」全 8 档定价、参考指标、邀请码 56A0RTpU 与优惠码 wuyou666 均核验整理自门户公开配置及站内 2026 年 10 月 2 日 60 节点晚高峰测速档案；最终结算金额以官网为准。',
+    },
+    speedBenchmark: {
+      eyebrow: 'IPLC BENCHMARK ANALYSIS',
+      sampleMeta:
+        '2026-10-02 19:43:40（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      title: '无忧链接 60 节点晚高峰实测深度解析',
+      subtitle:
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）维持稳态可用、日本与新加坡全数零慢点，其中 HK09 AnyTLS 单节点飙出 175.63 MB/s 刷新全站 14 品牌峰值下载冠军，连 JP05 均速也突破 100.41 MB/s。',
+      summaryStats: [
+        {
+          label: '最高下载峰值',
+          value: '175.63 MB/s',
+          detail: '约 1.41 Gbps（HK香港09 AnyTLS 刷新全站 14 品牌最高单点纪录）',
+        },
+        {
+          label: '晚高峰健康节点率',
+          value: '93.3%',
+          detail: '56 / 60 稳健运行，日本 10/10 与新加坡 10/10 全区零慢点',
+        },
+        {
+          label: '平均 TLS 握手延迟',
+          value: '74.1 ms',
+          detail: '香港低至 20 ms（HK01/13），台湾低至 39 ms（TW04 AnyTLS）',
+        },
+        {
+          label: 'FullCone NAT 比例',
+          value: '61.7%',
+          detail: '37 / 60 FullCone（新加坡与美国均达 70% NAT1 支持）',
+        },
+      ],
+      regions: [
+        {
+          regionName: '香港专线区（HK香港 01–20）',
+          nodeCount: '20 节点（19 稳 1 波动）',
+          verdictTitle: '175.63 MB/s 全站峰值王 · 20 ms 起高速群',
+          latencyRange: 'TLS 20–35 ms · HTTPS 48–95 ms',
+          speedRange: '19 稳均速 39.83–113.73 MB/s · 峰值 175.63 MB/s',
+          udpAndStability: 'FullCone 12/20 · Restricted 7/20 · Unknown 1/20',
+          analysis:
+            '20 条香港线路多达 19 条正常出流，HK01 AnyTLS 与 HK13 延迟仅 20 ms；HK09 AnyTLS 以 113.73 MB/s 均速及 175.63 MB/s 峰值夺下全站 14 家品牌单点之冠，HK20（100.39 / 141.32 MB/s）与 HK13（100.32 / 125.03 MB/s）紧随其后；仅 HK06（15.08 MB/s）拥堵与 HK19（39.83 MB/s）属中速挡。',
+          recommendedFor: '超高码率 4K/8K 视频串流、千兆宽带压测及粤港澳极速拉取',
+          tone: 'indigo',
+        },
+        {
+          regionName: '日本节点区（JP东京/日本 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '全区零慢点 · JP05 均速破百兆 100.41 MB/s',
+          latencyRange: 'TLS 57–73 ms · HTTPS 92–132 ms',
+          speedRange: '全区均速 53.60–100.41 MB/s · 峰值 130.77 MB/s',
+          udpAndStability: 'FullCone 5/10 · Restricted 4/10 · Unknown 1/10',
+          analysis:
+            '10 条日本节点 100% 稳态运行且表现惊艳：JP日本05 平均速度罕见突破百兆达到 100.41 MB/s（峰值 130.77 MB/s），JP06（78.76 MB/s）与 JP10（72.72 MB/s）同样充裕，彻底摆脱日线晚高峰拥堵痛点。',
+          recommendedFor: '日本区开发资源拉取、日区高码流直播与晚高峰免筛选直连',
+          tone: 'teal',
+        },
+        {
+          regionName: '新加坡节点区（SG新加坡 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '10 / 10 全稳零慢点 · SG05 峰值 109.31 MB/s',
+          latencyRange: 'TLS 63–107 ms · HTTPS 93–132 ms',
+          speedRange: '全区均速 53.14–73.18 MB/s · 峰值 109.31 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 3/10（全区零慢点）',
+          analysis:
+            '新加坡同样交出 10/10 零慢点全稳表现，SG03 延迟压至 63 ms，SG10 均速 73.18 MB/s，SG05 均速 71.69 MB/s 并冲出 109.31 MB/s 峰值；且 70% 为 FullCone NAT1，兼顾多地区稳态。',
+          recommendedFor: 'AI 对话工具、东南亚跨境店铺及高可用新加坡备用池',
+          tone: 'amber',
+        },
+        {
+          regionName: '美国节点区（US美国 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '九成稳健 · 70% FullCone · 峰值近百兆',
+          latencyRange: 'TLS 165–217 ms · HTTPS 185–257 ms',
+          speedRange: '9 稳均速 52.53–72.27 MB/s · 峰值 99.77 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 3/10',
+          analysis:
+            '除 US05 落至 9.74 MB/s 慢点外，其余 9 条全部稳定在 52.53–72.27 MB/s 均速范围（US04 均速 72.27 MB/s，US03 AnyTLS 峰值达 99.77 MB/s），跨洋下载能力扎实。',
+          recommendedFor: '美区 ChatGPT / Claude、北美流媒体与长连接同步',
+          tone: 'sky',
+        },
+        {
+          regionName: '台湾节点区（TW台湾 01–10）',
+          nodeCount: '10 节点（8 稳 2 波动）',
+          verdictTitle: '39 ms 超低握手机房 · TW09 破百兆',
+          latencyRange: 'TLS 39–61 ms · HTTPS 61–121 ms',
+          speedRange: '8 稳均速 40.38–70.10 MB/s · 峰值 107.78 MB/s',
+          udpAndStability: 'FullCone 6/10 · Restricted 4/10',
+          analysis:
+            'TW04 AnyTLS 握手低至 39 ms，TW10 仅 43 ms，TW09 跑出 70.10 MB/s 均速与 107.78 MB/s 峰值；仅 TW06（5.78 MB/s）与 TW07（5.83 MB/s）存在晚高峰拥堵。',
+          recommendedFor: '台湾流媒体解锁与低延迟海峡直连分流',
+          tone: 'rose',
+        },
+      ],
+      udpSummaryBadge: 'UDP NAT 类型全表统计（60 节点）· 峰值速度冠军',
+      udpSummaryTitle: '175.63 MB/s 单点速度王 + 日新双区 20 条全零慢点',
+      udpStats: [
+        { label: 'FullCone (完全圆锥形)', value: '37 / 60 (61.7%)' },
+        { label: 'RestrictedCone (受限圆锥形)', value: '21 / 60 (35.0%)' },
+        { label: 'Unknown / 待进一步探测', value: '2 / 60 (3.3%)' },
+      ],
+      udpSummaryBody:
+        '无忧链接虽然年付入门门槛压低至 ¥79/年，但实测吞吐潜力惊人——不仅凭 HK09 AnyTLS 的 175.63 MB/s 刷新全站最高下载纪录，连日本（100.41 MB/s 均速领衔）与新加坡也双双交出零慢点表现，全表未见对称阻断。',
+      routingAdvice:
+        '日常建议在 HK 组与 TW 组启用 `url-test` 剔除 HK06、TW06、TW07 与 US05 四条慢点，并保留 HK09/HK13/HK20 与日新全池作为极速大文件主力通道。',
+      takeawaysTitle: '无忧链接核心实测洞察',
+      takeaways: [
+        {
+          title: '¥79/年 极低入门门槛下跑出 175.63 MB/s 全站峰值',
+          detail:
+            'HK09 AnyTLS 实测 175.63 MB/s（约 1.41 Gbps），打破此前飞猫云 173.90 MB/s 的最高单点下载纪录。',
+        },
+        {
+          title: '日本 10/10 与新加坡 10/10 双区全稳零慢点',
+          detail:
+            'JP05 更跑出 100.41 MB/s 的平均速度，日新共 20 条节点没有任何慢速告警，适合长期驻留亚洲节点。',
+        },
+        {
+          title: '10 线防失联门户 + 多维套餐弹性大',
+          detail:
+            '从 ¥79/年「无忧体验」、¥98 买断 150GB 到 ¥680/月「无忧专业版」全线覆盖，配合 wuyou666 性价比出众。',
+        },
+      ],
+      methodologyNote:
+        '数据基于 2026-10-02 19:43 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 74.1 ms · 最高下载 175.63 MB/s）；实际链路表现仍随本地三网出口浮动。',
     },
   },
 
@@ -1412,7 +1904,130 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '¥200 的「跨界·不限时包（300GB）」余额用光后支持以 9 折优惠续置重置，适合不爱按月操心续费的商旅备用群体。',
       ],
       disclaimer:
-        '提示：本页「跨界云」8 档定价、设备制限说明、邀请码 VfWeYwHM 与优惠码 kuajie 均核验整理自站点历史实测资料及门户公开配置；最终结算与多周期叠加规则以官网控制台为准。',
+        '提示：本页「跨界云」8 档定价、设备制限说明、邀请码 VfWeYwHM 与优惠码 kuajie 均核验整理自门户公开配置及站内 2026 年 10 月 15 日 60 节点晚高峰测速档案；最终结算与多周期叠加规则以官网控制台为准。',
+    },
+    speedBenchmark: {
+      eyebrow: 'IPLC BENCHMARK ANALYSIS',
+      sampleMeta:
+        '2026-10-15 21:28:44（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      title: '跨界云 60 节点晚高峰实测深度解析',
+      subtitle:
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）稳态运行且港日合共 30 条主力节点全数零慢点，平均 TLS 延迟 71.7 ms，单节点峰值冲上 152.02 MB/s，新加坡更实现 90% FullCone NAT1。',
+      summaryStats: [
+        {
+          label: '晚高峰健康节点率',
+          value: '93.3%',
+          detail: '56 / 60 高稳可用，香港 20/20 与日本 10/10 主力区 100% 零慢点',
+        },
+        {
+          label: '最高下载峰值',
+          value: '152.02 MB/s',
+          detail: '约 1.22 Gbps（HK香港15 拿下峰值，HK13 均速达 112.39 MB/s）',
+        },
+        {
+          label: '平均 TLS 握手延迟',
+          value: '71.7 ms',
+          detail: '香港低至 20 ms（HK14 AnyTLS），台湾低至 46 ms（TW01）',
+        },
+        {
+          label: 'FullCone NAT 比例',
+          value: '70.0%',
+          detail: '42 / 60 FullCone（新加坡高达 90%、香港达 80% NAT1）',
+        },
+      ],
+      regions: [
+        {
+          regionName: '香港专线区（HK香港 01–20）',
+          nodeCount: '20 节点（20 稳 0 慢点）',
+          verdictTitle: '港线 20 条零慢点全红榜 · 多条破百兆均速',
+          latencyRange: 'TLS 20–36 ms · HTTPS 35–96 ms',
+          speedRange: '全区均速 67.81–112.39 MB/s · 峰值 152.02 MB/s',
+          udpAndStability: 'FullCone 16/20 · Restricted 2/20 · Unknown 2/20',
+          analysis:
+            '20 条香港专线无一拥堵降速：HK14 AnyTLS 录得全表最低 20 ms TLS 与 35 ms HTTPS，HK13 均速飙至 112.39 MB/s、HK15 均速 111.97 MB/s（峰值 152.02 MB/s）、HK08 均速 107.58 MB/s（峰值 146.68 MB/s），叠加 80% FullCone 表现极其强悍。',
+          recommendedFor: '跨境电商 SaaS 高频面板、粤港澳超高速拉取与 4K 秒开',
+          tone: 'indigo',
+        },
+        {
+          regionName: '日本节点区（JP东京/日本 01–10）',
+          nodeCount: '10 节点（10 稳 0 慢点）',
+          verdictTitle: '10 / 10 全稳零慢点 · 峰值 120.02 MB/s',
+          latencyRange: 'TLS 52–80 ms · HTTPS 85–136 ms',
+          speedRange: '全区均速 50.45–79.28 MB/s · 峰值 120.02 MB/s',
+          udpAndStability: 'FullCone 4/10 · Restricted 6/10（全区零慢点）',
+          analysis:
+            '日本区同样做到 10/10 零慢点全稳：JP东京专线02 TLS 延迟低至 52 ms，JP日本09 均速 79.28 MB/s（峰值 109.81 MB/s），JP日本10 均速 78.85 MB/s（峰值 120.02 MB/s），稳定性对日区工作流极为友好。',
+          recommendedFor: '日本亚马逊/乐天运营、AI API 访问与晚高峰稳态观影',
+          tone: 'teal',
+        },
+        {
+          regionName: '新加坡节点区（SG新加坡 01–10）',
+          nodeCount: '10 节点（8 稳 2 波动）',
+          verdictTitle: '90% FullCone 穿透 · SG10 破百兆',
+          latencyRange: 'TLS 62–94 ms · HTTPS 82–141 ms',
+          speedRange: '8 稳均速 58.52–83.64 MB/s · 峰值 106.77 MB/s',
+          udpAndStability: 'FullCone 9/10 · Restricted 1/10',
+          analysis:
+            '新加坡除 SG07（10.09 MB/s）与 SG08（5.46 MB/s）外，其余 8 条全部跑出 58.52–83.64 MB/s 稳健均速，SG10（62 ms / 均速 83.64 / 峰值 106.77 MB/s）与 SG04（100.99 MB/s 峰值）表现突出，且 9/10 为 FullCone。',
+          recommendedFor: 'TikTok Shop 东南亚站点、语音会议与亚太外服',
+          tone: 'amber',
+        },
+        {
+          regionName: '美国节点区（US美国 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '157 ms 起低延迟美线 · US09 破 109 MB/s',
+          latencyRange: 'TLS 157–181 ms · HTTPS 178–232 ms',
+          speedRange: '9 稳均速 42.32–74.29 MB/s · 峰值 109.03 MB/s',
+          udpAndStability: 'FullCone 6/10 · Restricted 2/10 · Unknown 2/10',
+          analysis:
+            '除 US02（8.30 MB/s）跌至慢速外，其余 9 条美国专线稳定输出 42.32–74.29 MB/s，US05 与 US08 TLS 压在 157 ms，US09 跑出 74.29 MB/s 均速与 109.03 MB/s 峰值。',
+          recommendedFor: 'Amazon 美区后台、TikTok 美区运营与 ChatGPT / Claude',
+          tone: 'sky',
+        },
+        {
+          regionName: '台湾节点区（TW台湾 01–10）',
+          nodeCount: '10 节点（9 稳 1 波动）',
+          verdictTitle: '九成稳态通畅 · TW03 近百兆峰值',
+          latencyRange: 'TLS 46–73 ms · HTTPS 81–134 ms',
+          speedRange: '9 稳均速 33.68–68.01 MB/s · 峰值 98.15 MB/s',
+          udpAndStability: 'FullCone 7/10 · Restricted 2/10 · Unknown 1/10',
+          analysis:
+            'TW01 TLS 低至 46 ms，TW03 均速 68.01 MB/s（峰值 98.15 MB/s），TW08 均速 63.88 MB/s；除 TW10（10.51 MB/s）慢速外，其余 9 条全部稳定，70% FullCone 支持良好。',
+          recommendedFor: '台湾流媒体、跨境繁体运营与华南高稳备用',
+          tone: 'rose',
+        },
+      ],
+      udpSummaryBadge: 'UDP NAT 类型全表统计（60 节点）· 港日 30 条全稳',
+      udpSummaryTitle: '70.0% FullCone 穿透 + 港日 30 条黄金线路零慢点',
+      udpStats: [
+        { label: 'FullCone (完全圆锥形)', value: '42 / 60 (70.0%)' },
+        { label: 'RestrictedCone (受限圆锥形)', value: '13 / 60 (21.7%)' },
+        { label: 'Unknown / 待进一步探测', value: '5 / 60 (8.3%)' },
+      ],
+      udpSummaryBody:
+        '跨界云在晚高峰（21:28）交出 71.7 ms 均值、56 / 60（93.3%）高稳的均衡答卷，核心亮点在于香港 20 条与日本 10 条合共 30 条高频使用线路零慢点，同时 FullCone 比例稳居 70.0%（新加坡 90%、香港 80%）。',
+      routingAdvice:
+        '香港与日本 30 条专线可作为主选池零顾虑直用；新加坡、美国与台湾组建议配置 `url-test` 自动跳过 SG07、SG08、US02 与 TW10，配合「旗舰巨无霸 1.8TB」或年付折扣性价比极高。',
+      takeawaysTitle: '跨界云核心实测洞察',
+      takeaways: [
+        {
+          title: '香港 20/20 + 日本 10/10 黄金主力区零慢点',
+          detail:
+            '亚太核心的港日 30 条节点无任何降速拥堵，HK13/HK15 均速达 112 MB/s 级别，极适合跨境电商与 AI 高频调用。',
+        },
+        {
+          title: '70.0% FullCone + 93.3% 晚高峰总体健康率',
+          detail:
+            '新加坡高达 90% FullCone、香港 80% FullCone，21:28 超高峰时段依然维持 71.7 ms 全场均延。',
+        },
+        {
+          title: '1.8TB 巨无霸 + 年/两/三年官方折上折',
+          detail:
+            '大流量团队选 1.8TB 月付原价仅 ¥130，配合年付八折 / 两年七折 / 三年六折及优惠码 kuajie 单价下探极低。',
+        },
+      ],
+      methodologyNote:
+        '数据基于 2026-10-15 21:28 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 71.7 ms · 最高下载 152.02 MB/s）；实际性能受本地出口与套餐配置影响。',
     },
   },
 ];
