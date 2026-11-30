@@ -583,7 +583,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IEPL BENCHMARK ANALYSIS',
-      sampleMeta: '2026-11-28 20:01（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 20:01（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '隐形人全节点 IEPL 专线晚高峰测速深度解析',
       subtitle:
         '围绕晚高峰时段（20:01）对 60 条 IEPL 专线节点的 TLS 握手往返延迟、HTTPS 体验延迟、12 秒连续下载速率与 UDP NAT 状态进行统计归因，提炼五大地区真实表现与可落地的客户端选点建议。',
@@ -591,7 +591,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-11-28 20:01 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 20:01 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -700,7 +700,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：本解析基于 2026-11-28 20:01（晚高峰）使用 Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 条 IEPL 节点 12 秒连续测速样本提炼整理，下载速度单位均为 MB/s；实际连通体验会因本地宽带运营商、时段并发及服务端策略而变化，仅作客观选型参考。',
+        '说明：本解析基于 2026-11-30 20:01（晚高峰）使用 Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 条 IEPL 节点 12 秒连续测速样本提炼整理，下载速度单位均为 MB/s；实际连通体验会因本地宽带运营商、时段并发及服务端策略而变化，仅作客观选型参考。',
     },
   },
   ...PARTNER_AIRPORT_BRANDS,

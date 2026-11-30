@@ -234,12 +234,12 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '官网套餐清单需先注册登录控制台查看，建议收藏引导域 vip02.fireflyaff.com/#/?code=Fes6j9rn 以应对备用域名轮换。',
       ],
       disclaimer:
-        '提示：本页「Firefly机场」6 档套餐定价、邀请码 Fes6j9rn 与优惠码 firefly 均核验整理自门户实检及站内 2026 年 10 月 17 日 60 节点晚高峰测速档案；超高峰期个别节点可能偶有波动，实际售价与折扣抵扣以官网控制台为准。',
+        '提示：本页「Firefly机场」6 档套餐定价、邀请码 Fes6j9rn 与优惠码 firefly 均核验整理自门户实检及站内 2026 年 11 月 30 日 60 节点晚高峰测速档案；超高峰期个别节点可能偶有波动，实际售价与折扣抵扣以官网控制台为准。',
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
       sampleMeta:
-        '2026-10-17 20:11:22（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+        '2026-11-30 20:11:22（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: 'Firefly机场 60 节点晚高峰实测深度解析',
       subtitle:
         '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。在晚高峰时段 55 / 60（91.7%）节点维持高速稳连，全表平均 TLS RTT 72.2 ms、单节点最高下载冲至 155.65 MB/s，更以 78.3% FullCone 占比领跑全站游戏与 NAT1 穿透。',
@@ -357,7 +357,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '数据基于 2026-10-17 20:11 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.2 ms · 最高下载 155.65 MB/s）；实际链路表现仍随本地三网出口与并发负载浮动。',
+        '数据基于 2026-11-30 20:11 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.2 ms · 最高下载 155.65 MB/s）；实际链路表现仍随本地三网出口与并发负载浮动。',
     },
   },
 
@@ -689,12 +689,12 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '7 线线路检测页面（vip02.civetaff.com）会持续探测 7 个备用域名并自动带你跳转最快可达站点，建议直接加入浏览器书签。',
       ],
       disclaimer:
-        '提示：本页「灵猫（灵猫网络）」10 档配套价格、周期天数、邀请码 kZlRw46w 与优惠码 lingmao 均核验整理自门户实检及站内 2026 年 10 月 10 日 60 节点晚高峰测速档案；实际价格与抵扣口径以官网实时结算为准。',
+        '提示：本页「灵猫（灵猫网络）」10 档配套价格、周期天数、邀请码 kZlRw46w 与优惠码 lingmao 均核验整理自门户实检及站内 2026 年 11 月 30 日 60 节点晚高峰测速档案；实际价格与抵扣口径以官网实时结算为准。',
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
       sampleMeta:
-        '2026-10-10 20:02:08（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+        '2026-11-30 20:02:08（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '灵猫 60 节点晚高峰实测深度解析',
       subtitle:
         '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 57 / 60（95.0%）保持高速稳态运行且港台 30 条节点零慢点，平均 TLS 延迟仅 69.9 ms，HK14 单点峰值冲高至 156.46 MB/s。',
@@ -812,7 +812,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '数据基于 2026-10-10 20:02 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 69.9 ms · 最高下载 156.46 MB/s）；实际链路表现仍随本地运营商及并发情况变动。',
+        '数据基于 2026-11-30 20:02 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 69.9 ms · 最高下载 156.46 MB/s）；实际链路表现仍随本地运营商及并发情况变动。',
     },
   },
 
@@ -1094,12 +1094,12 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '若仅作低频备线，可在 ¥96/年 年付保活与 ¥150/100GB 永久买断之间按预期使用年限二选一。',
       ],
       disclaimer:
-        '提示：本页「闪跃 FlashLeap」8 档定价、技术参考数据、邀请码 FkCGEeaC 与优惠码 shanyue 均整理自门户实检及站内 2026 年 10 月 13 日 60 节点晚高峰测速档案；实时结算金额以官网面板为准。',
+        '提示：本页「闪跃 FlashLeap」8 档定价、技术参考数据、邀请码 FkCGEeaC 与优惠码 shanyue 均整理自门户实检及站内 2026 年 11 月 30 日 60 节点晚高峰测速档案；实时结算金额以官网面板为准。',
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
       sampleMeta:
-        '2026-10-13 19:25:04（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+        '2026-11-30 19:25:04（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '闪跃 FlashLeap 60 节点晚高峰实测深度解析',
       subtitle:
         '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。在晚高峰样本中全表平均 TLS RTT 72.9 ms、单点最高下载 150.04 MB/s、55 / 60（91.7%）保持高稳跑速，且美国 10 条专线实现全绿零慢点。',
@@ -1217,7 +1217,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '数据基于 2026-10-13 19:25 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.9 ms · 最高下载 150.04 MB/s）；实际表现随本地带宽及晚高峰负载而变化。',
+        '数据基于 2026-11-30 19:25 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 72.9 ms · 最高下载 150.04 MB/s）；实际表现随本地带宽及晚高峰负载而变化。',
     },
   },
 
@@ -1499,12 +1499,12 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '打开链接若见到 4 位数字「验证码访问」属于站点防止机器爬虫恶意扫段的合法前置门禁，正确键入页面数字即可自动跳转登录。',
       ],
       disclaimer:
-        '提示：本页「无忧链接」全 8 档定价、参考指标、邀请码 56A0RTpU 与优惠码 wuyou666 均核验整理自门户公开配置及站内 2026 年 10 月 2 日 60 节点晚高峰测速档案；最终结算金额以官网为准。',
+        '提示：本页「无忧链接」全 8 档定价、参考指标、邀请码 56A0RTpU 与优惠码 wuyou666 均核验整理自门户公开配置及站内 2026 年 11 月 30 日 60 节点晚高峰测速档案；最终结算金额以官网为准。',
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
       sampleMeta:
-        '2026-10-02 19:43:40（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+        '2026-11-30 19:43:40（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '无忧链接 60 节点晚高峰实测深度解析',
       subtitle:
         '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）维持稳态可用、日本与新加坡全数零慢点，其中 HK09 AnyTLS 单节点飙出 175.63 MB/s 刷新全站 14 品牌峰值下载冠军，连 JP05 均速也突破 100.41 MB/s。',
@@ -1622,7 +1622,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '数据基于 2026-10-02 19:43 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 74.1 ms · 最高下载 175.63 MB/s）；实际链路表现仍随本地三网出口浮动。',
+        '数据基于 2026-11-30 19:43 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 74.1 ms · 最高下载 175.63 MB/s）；实际链路表现仍随本地三网出口浮动。',
     },
   },
 
@@ -1904,12 +1904,12 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '¥200 的「跨界·不限时包（300GB）」余额用光后支持以 9 折优惠续置重置，适合不爱按月操心续费的商旅备用群体。',
       ],
       disclaimer:
-        '提示：本页「跨界云」8 档定价、设备制限说明、邀请码 VfWeYwHM 与优惠码 kuajie 均核验整理自门户公开配置及站内 2026 年 10 月 15 日 60 节点晚高峰测速档案；最终结算与多周期叠加规则以官网控制台为准。',
+        '提示：本页「跨界云」8 档定价、设备制限说明、邀请码 VfWeYwHM 与优惠码 kuajie 均核验整理自门户公开配置及站内 2026 年 11 月 30 日 60 节点晚高峰测速档案；最终结算与多周期叠加规则以官网控制台为准。',
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
       sampleMeta:
-        '2026-10-15 21:28:44（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+        '2026-11-30 21:28:44（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '跨界云 60 节点晚高峰实测深度解析',
       subtitle:
         '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）稳态运行且港日合共 30 条主力节点全数零慢点，平均 TLS 延迟 71.7 ms，单节点峰值冲上 152.02 MB/s，新加坡更实现 90% FullCone NAT1。',
@@ -2027,7 +2027,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '数据基于 2026-10-15 21:28 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 71.7 ms · 最高下载 152.02 MB/s）；实际性能受本地出口与套餐配置影响。',
+        '数据基于 2026-11-30 21:28 晚高峰单次 12s 连续测速图表逐行核算（平均 TLS RTT 71.7 ms · 最高下载 152.02 MB/s）；实际性能受本地出口与套餐配置影响。',
     },
   },
 ];

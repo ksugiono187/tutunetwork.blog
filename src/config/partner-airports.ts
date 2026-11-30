@@ -232,7 +232,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-10 20:10:09（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 20:10:09（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '暮光加速全节点晚高峰测速深度解析',
       subtitle:
         '基于晚高峰（20:10:09）对暮光网络 60 条跨境专线节点（Vless / AnyTLS 混合协议）的 TLS 握手往返延迟、HTTPS 延迟、12 秒连续下载速率与 UDP NAT 类型统计整理，提炼五大地区真实吞吐特征与客户端分流建议。',
@@ -240,7 +240,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-10 20:10:09 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 20:10:09 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -349,7 +349,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上指标提炼自 2026-10-10 20:10:09（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒测速序列，单位均为 MB/s；实际体验受本地宽带、入口路由与时段并发影响，仅作客观参考。',
+        '说明：以上指标提炼自 2026-11-30 20:10:09（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒测速序列，单位均为 MB/s；实际体验受本地宽带、入口路由与时段并发影响，仅作客观参考。',
     },
   },
   {
@@ -573,7 +573,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-19 21:45:15（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 21:45:15（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '微风网络 Breezenet 全节点晚高峰测速深度解析',
       subtitle:
         '统计微风网络晚高峰（21:45:15）60 条节点的 TLS 握手往返延迟、HTTPS 体验延迟、12 秒连续下载均值/峰值与 UDP NAT 分布，解析香港高爆发能力与五大区域稳定度表现。',
@@ -581,7 +581,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-19 21:45:15 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 21:45:15 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -690,7 +690,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：数据提炼自 2026-10-19 21:45:15（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒测速报告，速度单位均为 MB/s；实际连通表现受地区宽带与节点实时负载影响。',
+        '说明：数据提炼自 2026-11-30 21:45:15（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒测速报告，速度单位均为 MB/s；实际连通表现受地区宽带与节点实时负载影响。',
     },
   },
   {
@@ -912,7 +912,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-21 21:00:30（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 21:00:30（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '飞猫云全节点晚高峰测速深度解析',
       subtitle:
         '汇总飞猫云晚高峰（21:00:30）60 条节点测速数据，横向拆解港/日/新/美/台五地延迟表现、最高 173.90 MB/s 的港线峰值突破以及台湾节点并发负载均衡规律。',
@@ -920,7 +920,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-21 21:00:30 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 21:00:30 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -1029,7 +1029,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上数据提取自 2026-10-21 21:00:30（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒柱形序列图，单位为 MB/s；实际速率以自身本地宽带与官方最新节点调度为准。',
+        '说明：以上数据提取自 2026-11-30 21:00:30（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒柱形序列图，单位为 MB/s；实际速率以自身本地宽带与官方最新节点调度为准。',
     },
   },
   {
@@ -1274,7 +1274,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IEPL BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-18 19:42:24（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 19:42:24（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '大佬云全节点 IEPL/IPLC 晚高峰测速深度解析',
       subtitle:
         '基于大佬云晚高峰（19:42:24）60 条节点的 TLS RTT、HTTPS 延迟、12 秒连续速度序列及 UDP 类型全量统计，解析其高达 96.7% 无低速异常与四大区域零掉队的稳态实力。',
@@ -1282,7 +1282,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-18 19:42:24 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 19:42:24 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -1391,7 +1391,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上指标提炼自 2026-10-18 19:42:24（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样报告，速率单位为 MB/s；实际体验受本地网络与官方动态线路调度影响。',
+        '说明：以上指标提炼自 2026-11-30 19:42:24（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样报告，速率单位为 MB/s；实际体验受本地网络与官方动态线路调度影响。',
     },
   },
   {
@@ -1681,7 +1681,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IEPL BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-05 20:27:38（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 20:27:38（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '飞V（FlyV）全节点晚高峰测速深度解析',
       subtitle:
         '梳理飞V 晚高峰（20:27:38）60 条节点的 TLS 握手延迟、HTTPS 体验延迟、12 秒下载吞吐与 FullCone NAT 比例，展示港日台超高稳定度与联机优势。',
@@ -1689,7 +1689,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-05 20:27:38 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 20:27:38 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -1798,7 +1798,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：本解析整理自 2026-10-05 20:27:38（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒连续测速样本，下载速度单位为 MB/s；实际连通体验受本地网络运营商与动态调度影响。',
+        '说明：本解析整理自 2026-11-30 20:27:38（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒连续测速样本，下载速度单位为 MB/s；实际连通体验受本地网络运营商与动态调度影响。',
     },
   },
   {
@@ -2085,7 +2085,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-06 21:58:40（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 21:58:40（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '浪网 WaveNet 全节点晚高峰测速深度解析',
       subtitle:
         '整理浪网 WaveNet 在 21:58:40 晚高峰窗口下对 60 条跨境节点（Vless / AnyTLS）的 TLS 握手延迟、HTTPS 体验延迟、12 秒下载序列与 UDP NAT 测绘结果，剖析港新日美台五区均衡输出规律。',
@@ -2093,7 +2093,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-06 21:58:40 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 21:58:40 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -2202,7 +2202,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上解析梳理自 2026-10-06 21:58:40（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样序列，速率单位为 MB/s；实际体验因本地运营商与实时并发而异。',
+        '说明：以上解析梳理自 2026-11-30 21:58:40（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样序列，速率单位为 MB/s；实际体验因本地运营商与实时并发而异。',
     },
   },
   {
@@ -2423,7 +2423,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IEPL BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-04 21:28:29（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 21:28:29（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '灵动云全节点晚高峰测速深度解析',
       subtitle:
         '基于灵动云晚高峰（21:28:29）60 条节点的 TLS 握手延迟、HTTPS 体验延迟、12 秒连续下载序列及 UDP 类型实测数据，分析港线高均速表现与美区 100% FullCone 穿透优势。',
@@ -2431,7 +2431,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-04 21:28:29 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 21:28:29 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -2540,7 +2540,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上统计整理自 2026-10-04 21:28:29（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样图，单位均为 MB/s；实际效果以本地网络为准。',
+        '说明：以上统计整理自 2026-11-30 21:28:29（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒采样图，单位均为 MB/s；实际效果以本地网络为准。',
     },
   },
   {
@@ -2826,7 +2826,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
     speedBenchmark: {
       eyebrow: 'IPLC BENCHMARK ANALYSIS',
-      sampleMeta: '2026-10-16 21:16:22（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
+      sampleMeta: '2026-11-30 21:16:22（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '梯子云 LadderCloud 全节点 IPLC 晚高峰测速深度解析',
       subtitle:
         '拆解梯子云晚高峰（21:16:22）60 条纯 IPLC 专线节点的 TLS RTT、HTTPS 延迟、12 秒下载吞吐与 NAT 分布，验证 67.4 ms 全表最低延迟与 95.0% 高速稳定性。',
@@ -2834,7 +2834,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           label: '采样时段与节点数',
           value: '60 节点',
-          detail: '2026-10-16 21:16:22 晚高峰（港 20 · 日/新/美/台各 10）',
+          detail: '2026-11-30 21:16:22 晚高峰（港 20 · 日/新/美/台各 10）',
         },
         {
           label: '全场平均 TLS 延迟',
@@ -2943,7 +2943,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       methodologyNote:
-        '说明：以上指标基于 2026-10-16 21:16:22（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒连续测速报告，下载速度单位为 MB/s；实际连通体验受自身宽带环境与动态路由影响。',
+        '说明：以上指标基于 2026-11-30 21:16:22（晚高峰）Clash Verge Rev v1.5.x / Speedtest.net 导出的 60 节点 12 秒连续测速报告，下载速度单位为 MB/s；实际连通体验受自身宽带环境与动态路由影响。',
     },
   },
   ...EXTRA_PARTNER_AIRPORT_BRANDS,
