@@ -31,41 +31,14 @@ import {
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+    <div class="shrink-0">
       <button
         type="button"
         id="ip-check-run"
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+        class="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-base"
       >
-        <Play class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>开始专业级全面检测</span>
-      </button>
-      <button
-        type="button"
-        id="ip-summary-copy"
-        disabled
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>复制文本</span>
-      </button>
-      <button
-        type="button"
-        id="ip-export-png-btn"
-        disabled
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Image class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>保存体检图</span>
-      </button>
-      <button
-        type="button"
-        id="ip-export-json-btn"
-        disabled
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <FileCode class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>导出 JSON</span>
+        <Play class="h-4 w-4 fill-current" aria-hidden="true" />
+        <span>开始全面 IP 检测</span>
       </button>
     </div>
   </div>
@@ -73,31 +46,69 @@ import {
   <!-- Overall Score & Diagnostic Summary Banner -->
   <div
     id="ip-score-banner"
-    class="mb-6 flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+    class="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:p-5"
   >
-    <div class="flex items-start gap-3.5">
-      <div class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <span id="ip-score-number" class="font-mono text-lg font-extrabold leading-none text-[var(--text-primary)]">--</span>
-        <span class="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">健康分</span>
-      </div>
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-bold text-[var(--text-primary)]">环境隔离与分流综合评估</span>
-          <span
-            id="ip-verdict-badge"
-            class="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]"
-          >
-            待检测
-          </span>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-start gap-3.5">
+        <div class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <span id="ip-score-number" class="font-mono text-lg font-extrabold leading-none text-[var(--text-primary)]">--</span>
+          <span class="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">健康分</span>
         </div>
-        <p id="ip-verdict-text" class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-          点击右侧「开始专业级全面检测」后，将并发核验 6 项核心链路指标并生成诊断评分与排错建议。
-        </p>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-[var(--text-primary)]">环境隔离与分流综合评估</span>
+            <span
+              id="ip-verdict-badge"
+              class="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]"
+            >
+              待检测
+            </span>
+          </div>
+          <p id="ip-verdict-text" class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+            点击右上角「开始全面 IP 检测」主按钮后，将并发核验 6 项核心链路指标并生成诊断评分与排错建议。
+          </p>
+        </div>
+      </div>
+
+      <div id="ip-protocol-pill" class="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+        协议：等待握手探测
       </div>
     </div>
 
-    <div id="ip-protocol-pill" class="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-      协议：等待握手探测
+    <div
+      id="ip-export-bar"
+      class="hidden flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3"
+    >
+      <span class="text-[11px] font-medium text-[var(--text-muted)]">体检报告导出与分享：</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="ip-summary-copy"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>复制文本</span>
+        </button>
+        <button
+          type="button"
+          id="ip-export-png-btn"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Image class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>保存体检图</span>
+        </button>
+        <button
+          type="button"
+          id="ip-export-json-btn"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <FileCode class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>导出 JSON</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -580,6 +591,7 @@ import {
 
   function initIpDetectorTool() {
     const runBtn = document.getElementById('ip-check-run') as HTMLButtonElement | null;
+    const exportBar = document.getElementById('ip-export-bar');
     const summaryCopyBtn = document.getElementById('ip-summary-copy') as HTMLButtonElement | null;
     const exportPngBtn = document.getElementById('ip-export-png-btn') as HTMLButtonElement | null;
     const exportJsonBtn = document.getElementById('ip-export-json-btn') as HTMLButtonElement | null;
@@ -670,6 +682,10 @@ import {
       if (summaryCopyBtn) summaryCopyBtn.disabled = disabled;
       if (exportPngBtn) exportPngBtn.disabled = disabled;
       if (exportJsonBtn) exportJsonBtn.disabled = disabled;
+      if (exportBar) {
+        exportBar.classList.toggle('hidden', disabled);
+        exportBar.classList.toggle('flex', !disabled);
+      }
     };
 
     const renderAttrPills = (container: HTMLElement | null, pills: AttrPill[]) => {
