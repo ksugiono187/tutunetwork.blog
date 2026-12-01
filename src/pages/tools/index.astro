@@ -1,14 +1,15 @@
 ---
 import { ChevronRight, Wrench, Terminal, ArrowRight, ArrowUpRight, Copy } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import IpDetectorTool from '@/components/tools/IpDetectorTool.astro';
 import { PROJECTS_LIST } from '@/config/projects';
 import { SITE_CONFIG } from '@/config/site';
 ---
 
 <BaseLayout
-  title="网络工具箱"
-  description="提供本地浏览器网络排错命令生成器、Base64 订阅编码解码助手及项目扩展实验室入口。"
-  keywords="网络工具,DNS排查,Base64解码,科学上网工具,节点排查"
+  title="网络工具箱 · 在线 IP 检测、分流核验与排错助手"
+  description="提供浏览器直连在线 IP 出口检测（海外 IPv4、国内 Rule 分流对照、IPv6 双栈与 WebRTC 泄漏探测）、网络排错命令生成器与 Base64 订阅本地编解码助手。"
+  keywords="IP检测,代理IP检测,WebRTC泄漏检测,IPv6泄漏检测,DNS排查,Base64解码,科学上网工具,节点排查"
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
     <nav aria-label="面包屑导航" class="mb-6 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
@@ -28,8 +29,29 @@ import { SITE_CONFIG } from '@/config/site';
             网络工具箱与实用小助手
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            纯本地浏览器端运行的轻量网络辅助工具：一键生成 DNS/TLS/路由排错命令，以及零上传 Base64 编码解码助手；若排查确认当前链路拥塞丢包，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>筛选低延迟 IEPL 专线节点作为主力替代。
+            纯本地浏览器端运行的网络诊断与辅助工具箱：支持在线 IP 出口与 Rule 分流状态检测、IPv6/WebRTC 泄漏探测、DNS/TLS 排错命令生成以及零上传 Base64 编解码；若排查确认当前链路拥塞丢包，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>筛选低延迟 IEPL 专线节点作为主力替代。
           </p>
+
+          <div class="mt-4 flex flex-wrap gap-2 text-xs">
+            <a
+              href="#ip-check"
+              class="rounded-lg border border-indigo-200/80 bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-700 hover:border-indigo-400 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              在线 IP 与分流检测
+            </a>
+            <a
+              href="#diag-domain-input"
+              class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              排错命令生成器
+            </a>
+            <a
+              href="#b64-input"
+              class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Base64 本地编解码
+            </a>
+          </div>
         </div>
 
         <a
@@ -41,6 +63,9 @@ import { SITE_CONFIG } from '@/config/site';
         </a>
       </div>
     </header>
+
+    <!-- Multi-route IP & Split-Routing Detector -->
+    <IpDetectorTool />
 
     <!-- Interactive Utilities (100% Client-side, Zero Data Upload) -->
     <div class="mb-12 grid gap-6 lg:grid-cols-2">

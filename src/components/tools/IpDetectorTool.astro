@@ -1,0 +1,700 @@
+---
+import { Copy, Globe, Play, Radar, Search, ShieldAlert, ShieldCheck } from '@lucide/astro';
+---
+
+<section
+  id="ip-check"
+  class="mb-12 scroll-mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8"
+  aria-labelledby="ip-check-heading"
+>
+  <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl">
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+        <Radar class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>多链路实时探测 · 零日志零上传</span>
+      </div>
+      <h2 id="ip-check-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        在线 IP 出口、分流规则与泄漏检测
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        直接在当前浏览器探测海外 IPv4 出口、国内直连基准对比（校验 Rule 分流是否生效）、IPv6 暴露与 WebRTC 本地候选地址；若发现当前线路波动或频繁弹人机验证，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选原生双 ISP 与 1.0x IPLC 专线替代。
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        id="ip-check-run"
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+      >
+        <Play class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>开始全面检测 IP</span>
+      </button>
+      <button
+        type="button"
+        id="ip-summary-copy"
+        disabled
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>复制报告</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Split Verdict Banner -->
+  <div
+    id="ip-split-banner"
+    class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-3 text-xs"
+  >
+    <div class="flex items-center gap-2">
+      <ShieldCheck class="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+      <span class="font-semibold text-[var(--text-primary)]">综合状态：</span>
+      <span id="ip-verdict-text" class="text-[var(--text-secondary)]">
+        点击右侧「开始全面检测 IP」后，将由您的浏览器直连公开探测接口核验出口。
+      </span>
+    </div>
+    <span
+      id="ip-verdict-badge"
+      class="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]"
+    >
+      待检测
+    </span>
+  </div>
+
+  <!-- 4 Core Diagnostic Cards -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <!-- Card 1: Overseas IPv4 -->
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">海外 / 代理 IPv4 出口</span>
+          <button
+            type="button"
+            id="ip-copy-v4"
+            disabled
+            class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Copy class="h-3 w-3" aria-hidden="true" />
+            <span>复制</span>
+          </button>
+        </div>
+        <div id="ip-v4-value" class="mt-2.5 break-all font-mono text-base font-extrabold text-[var(--text-primary)]">
+          —
+        </div>
+        <div id="ip-v4-loc" class="mt-1.5 text-xs text-[var(--text-secondary)]">国家/地区与城市：待检测</div>
+        <div id="ip-v4-isp" class="mt-1 break-words text-xs text-[var(--text-muted)]">ASN / ISP：待检测</div>
+      </div>
+      <div id="ip-v4-edge" class="mt-3 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+        Cloudflare 边缘 PoP：待检测
+      </div>
+    </article>
+
+    <!-- Card 2: Domestic Route Check -->
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">国内分流基准出口</span>
+          <span
+            id="ip-cn-badge"
+            class="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
+          >
+            待检测
+          </span>
+        </div>
+        <div id="ip-cn-value" class="mt-2.5 break-all font-mono text-base font-extrabold text-[var(--text-primary)]">
+          —
+        </div>
+        <div id="ip-cn-loc" class="mt-1.5 text-xs text-[var(--text-secondary)]">归属与运营商：待检测</div>
+        <div id="ip-cn-note" class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+          对比 Rule 规则模式（国内走本地宽带、海外走节点）与 Global 全局模式差异。
+        </div>
+      </div>
+      <div id="ip-cn-source" class="mt-3 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+        探测路径：myip.ipip.net
+      </div>
+    </article>
+
+    <!-- Card 3: IPv6 Dual-Stack Exposure -->
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">IPv6 出口与双栈状态</span>
+          <span
+            id="ip-v6-badge"
+            class="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
+          >
+            待检测
+          </span>
+        </div>
+        <div id="ip-v6-value" class="mt-2.5 break-all font-mono text-sm font-extrabold text-[var(--text-primary)]">
+          —
+        </div>
+        <div id="ip-v6-loc" class="mt-1.5 text-xs text-[var(--text-secondary)]">归属国家/ISP：待检测</div>
+        <div id="ip-v6-note" class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+          部分纯 IPv4 节点开启系统 IPv6 可能绕过代理直连造成位置暴露。
+        </div>
+      </div>
+      <div class="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+        <a
+          href="/blog/ipv6-webrtc-leak-and-system-clock-tls-troubleshooting/"
+          class="font-medium text-[var(--accent)] hover:underline"
+        >
+          查看 IPv6 / WebRTC 泄漏关闭教程 →
+        </a>
+      </div>
+    </article>
+
+    <!-- Card 4: WebRTC & Timezone Check -->
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">WebRTC & 时区指纹核验</span>
+          <span
+            id="ip-rtc-badge"
+            class="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
+          >
+            本地即时
+          </span>
+        </div>
+        <div id="ip-rtc-value" class="mt-2.5 break-all font-mono text-sm font-extrabold text-[var(--text-primary)]">
+          待触发 ICE 探测
+        </div>
+        <div id="ip-tz-value" class="mt-1.5 text-xs text-[var(--text-secondary)]">系统时区：读取中...</div>
+        <div id="ip-tz-compare" class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+          检测浏览器时区与海外出口地是否一致，防范高风控账号关联提醒。
+        </div>
+      </div>
+      <div id="ip-rtc-detail" class="mt-3 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+        ICE Candidate：等待检测
+      </div>
+    </article>
+  </div>
+
+  <!-- Custom IP Lookup Bar -->
+  <div class="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+        <Globe class="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+        <span>指定 IP 归属与 ASN 速查（核对机场落地机房归属）</span>
+      </div>
+
+      <div class="flex flex-1 gap-2 sm:max-w-md">
+        <label for="ip-lookup-input" class="sr-only">输入待查询 IPv4 或 IPv6 地址</label>
+        <input
+          id="ip-lookup-input"
+          type="text"
+          inputmode="text"
+          placeholder="输入 IPv4/IPv6 地址，例如 1.1.1.1"
+          class="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+        />
+        <button
+          type="button"
+          id="ip-lookup-btn"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Search class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>查询 IP</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="ip-lookup-result"
+      class="mt-3 hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]"
+    ></div>
+  </div>
+
+  <div class="mt-4 flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+    <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+    <span>
+      隐私说明：本面板纯在您的浏览器本地通过公开 CORS 接口（ident.me、Cloudflare、ipwho.is、myip.ipip.net）发起直连探测，页面刷新前不自动外发请求，本站亦不采集或存储您的任何 IP 记录。
+    </span>
+  </div>
+</section>
+
+<script>
+  interface IdentMeResponse {
+    ip?: string;
+    aso?: string;
+    asn?: number;
+    cc?: string;
+    country?: string;
+    city?: string;
+    tz?: string;
+  }
+
+  interface IpWhoIsResponse {
+    success?: boolean;
+    message?: string;
+    ip?: string;
+    type?: string;
+    country?: string;
+    country_code?: string;
+    region?: string;
+    city?: string;
+    connection?: {
+      asn?: number;
+      org?: string;
+      isp?: string;
+    };
+    timezone?: {
+      id?: string;
+    };
+  }
+
+  interface IpipNetResponse {
+    ret?: string;
+    data?: {
+      ip?: string;
+      location?: string[];
+    };
+  }
+
+  function initIpDetectorTool() {
+    const runBtn = document.getElementById('ip-check-run') as HTMLButtonElement | null;
+    const summaryCopyBtn = document.getElementById('ip-summary-copy') as HTMLButtonElement | null;
+    const copyV4Btn = document.getElementById('ip-copy-v4') as HTMLButtonElement | null;
+    const lookupInput = document.getElementById('ip-lookup-input') as HTMLInputElement | null;
+    const lookupBtn = document.getElementById('ip-lookup-btn') as HTMLButtonElement | null;
+    const lookupResult = document.getElementById('ip-lookup-result');
+
+    const verdictText = document.getElementById('ip-verdict-text');
+    const verdictBadge = document.getElementById('ip-verdict-badge');
+
+    const v4Val = document.getElementById('ip-v4-value');
+    const v4Loc = document.getElementById('ip-v4-loc');
+    const v4Isp = document.getElementById('ip-v4-isp');
+    const v4Edge = document.getElementById('ip-v4-edge');
+
+    const cnVal = document.getElementById('ip-cn-value');
+    const cnLoc = document.getElementById('ip-cn-loc');
+    const cnNote = document.getElementById('ip-cn-note');
+    const cnBadge = document.getElementById('ip-cn-badge');
+
+    const v6Val = document.getElementById('ip-v6-value');
+    const v6Loc = document.getElementById('ip-v6-loc');
+    const v6Note = document.getElementById('ip-v6-note');
+    const v6Badge = document.getElementById('ip-v6-badge');
+
+    const rtcVal = document.getElementById('ip-rtc-value');
+    const rtcDetail = document.getElementById('ip-rtc-detail');
+    const rtcBadge = document.getElementById('ip-rtc-badge');
+    const tzVal = document.getElementById('ip-tz-value');
+    const tzCompare = document.getElementById('ip-tz-compare');
+
+    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+    if (tzVal) tzVal.textContent = `浏览器时区：${browserTz}`;
+
+    if (!runBtn || runBtn.dataset.bound === 'true') return;
+    runBtn.dataset.bound = 'true';
+
+    let latestV4 = '';
+    let latestReport = '';
+
+    const setBadge = (el: HTMLElement | null, text: string, tone: 'neutral' | 'good' | 'warn' | 'info' | 'danger') => {
+      if (!el) return;
+      el.textContent = text;
+      const toneClass =
+        tone === 'good'
+          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+          : tone === 'warn'
+            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+            : tone === 'info'
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+              : tone === 'danger'
+                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]';
+      el.className = `shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${toneClass}`;
+    };
+
+    const fetchJsonWithTimeout = async <T,>(url: string, timeoutMs = 4500): Promise<T> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()) as T;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const fetchTextWithTimeout = async (url: string, timeoutMs = 4000): Promise<string> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const probeWebRTC = async (): Promise<{
+      supported: boolean;
+      publicIps: string[];
+      privateIps: string[];
+      mdnsCount: number;
+    }> => {
+      const RTCPeer =
+        window.RTCPeerConnection ||
+        (window as unknown as { webkitRTCPeerConnection?: typeof RTCPeerConnection }).webkitRTCPeerConnection;
+
+      if (!RTCPeer) {
+        return { supported: false, publicIps: [], privateIps: [], mdnsCount: 0 };
+      }
+
+      const publicSet = new Set<string>();
+      const privateSet = new Set<string>();
+      let mdnsCount = 0;
+
+      const isPrivateIp = (ip: string): boolean => {
+        if (ip.includes(':')) {
+          return /^(fe80|fc00|fd|::1)/i.test(ip);
+        }
+        return (
+          /^10\./.test(ip) ||
+          /^127\./.test(ip) ||
+          /^192\.168\./.test(ip) ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+          /^169\.254\./.test(ip)
+        );
+      };
+
+      const pc = new RTCPeer({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] });
+
+      return await new Promise((resolve) => {
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          try {
+            pc.close();
+          } catch {
+            // ignore close errors
+          }
+          resolve({
+            supported: true,
+            publicIps: Array.from(publicSet),
+            privateIps: Array.from(privateSet),
+            mdnsCount,
+          });
+        };
+
+        const timer = setTimeout(finish, 2600);
+
+        pc.onicecandidate = (ev) => {
+          if (!ev.candidate) {
+            clearTimeout(timer);
+            finish();
+            return;
+          }
+          const cand = ev.candidate.candidate || '';
+          if (cand.includes('.local')) {
+            mdnsCount += 1;
+            return;
+          }
+          const ipv4Match = cand.match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/);
+          const ipv6Match = cand.match(/\b([0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7})\b/i);
+          const found = ipv4Match?.[1] || ipv6Match?.[1];
+          if (!found || found === '0.0.0.0') return;
+          if (isPrivateIp(found)) privateSet.add(found);
+          else publicSet.add(found);
+        };
+
+        try {
+          pc.createDataChannel('tutu-webrtc-check');
+          pc.createOffer()
+            .then((offer) => pc.setLocalDescription(offer))
+            .catch(() => {
+              clearTimeout(timer);
+              finish();
+            });
+        } catch {
+          clearTimeout(timer);
+          finish();
+        }
+      });
+    };
+
+    const runAllChecks = async () => {
+      const btnText = runBtn.querySelector('span');
+      runBtn.disabled = true;
+      if (btnText) btnText.textContent = '正在探测多路出口...';
+      if (summaryCopyBtn) summaryCopyBtn.disabled = true;
+      if (copyV4Btn) copyV4Btn.disabled = true;
+      latestV4 = '';
+
+      setBadge(verdictBadge, '检测中', 'info');
+      if (verdictText) verdictText.textContent = '正在并行请求 IPv4、国内基准、IPv6 与 WebRTC 本地状态...';
+
+      if (v4Val) v4Val.textContent = '检测中...';
+      if (cnVal) cnVal.textContent = '检测中...';
+      if (v6Val) v6Val.textContent = '检测中...';
+      if (rtcVal) rtcVal.textContent = 'ICE 探测中...';
+
+      const [v4Res, cfTraceRes, cnRes, v6Res, rtcRes] = await Promise.allSettled([
+        fetchJsonWithTimeout<IdentMeResponse>('https://v4.ident.me/json', 4500),
+        fetchTextWithTimeout('https://1.1.1.1/cdn-cgi/trace', 4000),
+        fetchJsonWithTimeout<IpipNetResponse>('https://myip.ipip.net/json', 4500),
+        fetchJsonWithTimeout<IdentMeResponse>('https://v6.ident.me/json', 3200),
+        probeWebRTC(),
+      ]);
+
+      // Parse Cloudflare trace
+      const cfMap: Record<string, string> = {};
+      if (cfTraceRes.status === 'fulfilled') {
+        cfTraceRes.value.split('\n').forEach((line) => {
+          const idx = line.indexOf('=');
+          if (idx > 0) cfMap[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+        });
+      }
+
+      // 1. Overseas IPv4
+      let overIp = '';
+      let overCc = '';
+      let overCountry = '';
+      let overCity = '';
+      let overIsp = '';
+      let overTz = '';
+
+      if (v4Res.status === 'fulfilled' && v4Res.value.ip) {
+        overIp = v4Res.value.ip;
+        overCc = (v4Res.value.cc || '').toUpperCase();
+        overCountry = v4Res.value.country || overCc || '未知';
+        overCity = v4Res.value.city || '';
+        const asnText = v4Res.value.asn ? `AS${v4Res.value.asn} · ` : '';
+        overIsp = `${asnText}${v4Res.value.aso || '未知运营商'}`;
+        overTz = v4Res.value.tz || '';
+      } else if (cfMap.ip && !cfMap.ip.includes(':')) {
+        overIp = cfMap.ip;
+        overCc = (cfMap.loc || '').toUpperCase();
+        overCountry = overCc || 'Cloudflare Edge';
+        overIsp = '通过 1.1.1.1 边缘探测获取';
+      }
+
+      if (overIp) {
+        latestV4 = overIp;
+        if (v4Val) v4Val.textContent = overIp;
+        if (v4Loc) {
+          const cityPart = overCity ? ` · ${overCity}` : '';
+          v4Loc.textContent = `国家/地区：${overCountry}${overCc ? ` (${overCc})` : ''}${cityPart}`;
+        }
+        if (v4Isp) v4Isp.textContent = `ASN / ISP：${overIsp}`;
+        if (copyV4Btn) copyV4Btn.disabled = false;
+      } else {
+        if (v4Val) v4Val.textContent = '超时 / 未连通';
+        if (v4Loc) v4Loc.textContent = '海外 IPv4 接口未在 4.5s 内响应';
+        if (v4Isp) v4Isp.textContent = '建议检查代理开关或切换更稳的 IEPL 节点';
+      }
+
+      if (v4Edge) {
+        v4Edge.textContent = cfMap.colo
+          ? `Cloudflare 边缘 PoP：${cfMap.colo} (${cfMap.tls || 'HTTPS'})`
+          : 'Cloudflare 边缘 PoP：未响应或被拦截';
+      }
+
+      // 2. Domestic Route Check
+      let cnIp = '';
+      let cnCountryText = '';
+      let cnDetailText = '';
+
+      if (cnRes.status === 'fulfilled' && cnRes.value.data?.ip) {
+        cnIp = cnRes.value.data.ip;
+        const locArr = (cnRes.value.data.location || []).filter(Boolean);
+        cnCountryText = locArr[0] || '';
+        cnDetailText = locArr.join(' · ') || '未知归属';
+        if (cnVal) cnVal.textContent = cnIp;
+        if (cnLoc) cnLoc.textContent = `归属与运营商：${cnDetailText}`;
+      } else {
+        if (cnVal) cnVal.textContent = '探测超时';
+        if (cnLoc) cnLoc.textContent = 'myip.ipip.net 暂时未返回结果';
+        setBadge(cnBadge, '未响应', 'warn');
+      }
+
+      // Evaluate Rule Split Mode
+      const cnLooksMainland = cnCountryText === '中国' || cnDetailText.includes('电信') || cnDetailText.includes('联通') || cnDetailText.includes('移动');
+      const overLooksOverseas = Boolean(overCc && overCc !== 'CN');
+
+      if (cnIp && overIp) {
+        if (cnLooksMainland && overLooksOverseas) {
+          setBadge(cnBadge, 'Rule 分流', 'good');
+          if (cnNote) cnNote.textContent = '国内基准走大陆宽带、海外探测走境外出口，分流规则生效。';
+          setBadge(verdictBadge, '分流正常', 'good');
+          if (verdictText) verdictText.textContent = `Rule 分流生效中：国内直连（${cnIp}），海外代理出口 ${overCountry}（${overIp}）。`;
+        } else if (cnIp === overIp || (!cnLooksMainland && overLooksOverseas)) {
+          setBadge(cnBadge, '同出口/全局', 'info');
+          if (cnNote) cnNote.textContent = '国内外请求均通过境外节点出网，当前可能处于 Global 全局模式。';
+          setBadge(verdictBadge, '全局出网', 'info');
+          if (verdictText) verdictText.textContent = `当前国内外均经 ${overCountry || cnDetailText} 出网；如需访问国内站点更流畅，建议客户端切为 Rule 模式。`;
+        } else if (cnLooksMainland && overCc === 'CN') {
+          setBadge(cnBadge, '本地直连', 'warn');
+          if (cnNote) cnNote.textContent = '两个探测点均返回国内宽带 IP，当前未启用海外代理或系统代理未接管浏览器。';
+          setBadge(verdictBadge, '未走代理', 'warn');
+          if (verdictText) verdictText.textContent = '当前浏览器处于国内直连状态；若客户端已连接，请检查「系统代理 / TUN 模式」开关。';
+        } else {
+          setBadge(cnBadge, '已采集', 'info');
+          setBadge(verdictBadge, '检测完成', 'info');
+          if (verdictText) verdictText.textContent = `海外 IPv4：${overIp}（${overCountry}） · 国内对照：${cnIp}（${cnDetailText}）。`;
+        }
+      } else if (overIp) {
+        setBadge(verdictBadge, '海外已通', 'good');
+        if (verdictText) verdictText.textContent = `海外出口 IPv4：${overIp}（${overCountry}）；国内基准接口未响应。`;
+      } else if (cnIp) {
+        setBadge(verdictBadge, '仅国内连通', 'danger');
+        if (verdictText) verdictText.textContent = `仅国内接口连通（${cnIp}），海外代理出口超时，请检查节点可用性。`;
+      } else {
+        setBadge(verdictBadge, '网络受限', 'danger');
+        if (verdictText) verdictText.textContent = '当前外部检测接口均被拦截或超时，请核对本机代理设置与 DNS 连通性。';
+      }
+
+      // 3. IPv6 Status
+      let v6Ip = '';
+      if (v6Res.status === 'fulfilled' && v6Res.value.ip) {
+        v6Ip = v6Res.value.ip;
+        const v6Cc = (v6Res.value.cc || '').toUpperCase();
+        if (v6Val) v6Val.textContent = v6Ip;
+        if (v6Loc) v6Loc.textContent = `归属与 ISP：${v6Res.value.country || v6Cc} · ${v6Res.value.aso || '未知'}`;
+        if (v6Cc === 'CN' && overLooksOverseas) {
+          setBadge(v6Badge, 'IPv6 疑似直连泄漏', 'warn');
+          if (v6Note) v6Note.textContent = '检测到国内 IPv6 直连出网而 IPv4 走境外节点，若仅需 IPv4 代理建议关闭客户端 IPv6。';
+        } else {
+          setBadge(v6Badge, 'IPv6 已连通', 'info');
+          if (v6Note) v6Note.textContent = '当前浏览器支持双栈 IPv6 出网；如纯 IPv4 场景遇到风控，可在配置中设 ipv6: false。';
+        }
+      } else {
+        if (v6Val) v6Val.textContent = '未检测到 IPv6 出口';
+        if (v6Loc) v6Loc.textContent = '归属国家/ISP：无公网 IPv6 出网';
+        if (v6Note) v6Note.textContent = '当前已屏蔽或未开启公网 IPv6 出口，不存在 IPv6 绕过代理泄漏风险。';
+        setBadge(v6Badge, '无泄漏风险', 'good');
+      }
+
+      // 4. WebRTC & Timezone Comparison
+      if (rtcRes.status === 'fulfilled') {
+        const { supported, publicIps, privateIps, mdnsCount } = rtcRes.value;
+        if (!supported) {
+          setBadge(rtcBadge, '已禁用 API', 'good');
+          if (rtcVal) rtcVal.textContent = '浏览器已禁用 WebRTC';
+          if (rtcDetail) rtcDetail.textContent = 'ICE Candidate：RTCPeerConnection 不可用（无暴露）';
+        } else if (publicIps.length > 0) {
+          const hasDifferentRealIp = overIp && !publicIps.includes(overIp);
+          setBadge(rtcBadge, hasDifferentRealIp ? '发现额外公网 IP' : '存在公网候选', hasDifferentRealIp ? 'warn' : 'info');
+          if (rtcVal) rtcVal.textContent = publicIps.join(', ');
+          if (rtcDetail) rtcDetail.textContent = `ICE Candidate：公网 ${publicIps.length} 个 / 私网 ${privateIps.length} 个 / mDNS ${mdnsCount} 个`;
+        } else if (privateIps.length > 0) {
+          setBadge(rtcBadge, '仅局域网候选', 'info');
+          if (rtcVal) rtcVal.textContent = `私网 ${privateIps[0]}`;
+          if (rtcDetail) rtcDetail.textContent = `ICE Candidate：私网 ${privateIps.length} 个 · 未暴露公网直连 IP`;
+        } else {
+          setBadge(rtcBadge, mdnsCount > 0 ? 'mDNS 已保护' : '无明文暴露', 'good');
+          if (rtcVal) rtcVal.textContent = mdnsCount > 0 ? '已启用 mDNS 匿名化' : '未返回明文候选 IP';
+          if (rtcDetail) rtcDetail.textContent = `ICE Candidate：mDNS 混淆 ${mdnsCount} 条 · 公网/私网 0 条`;
+        }
+      }
+
+      if (tzCompare) {
+        if (overTz && overTz !== browserTz) {
+          tzCompare.textContent = `提示：系统时区 (${browserTz}) 与出口地时区 (${overTz}) 不一致；多账号防关联场景可按需对齐。`;
+        } else if (overTz) {
+          tzCompare.textContent = `对齐通过：系统时区与海外出口时区同为 ${overTz}。`;
+        } else {
+          tzCompare.textContent = `系统时区为 ${browserTz}；跨境办公与常规访问可正常使用。`;
+        }
+      }
+
+      latestReport = [
+        `[tutunetwork.blog IP 检测报告 · ${new Date().toLocaleString('zh-CN')}]`,
+        `海外 IPv4 出口: ${overIp || '未连通'} (${overCountry}${overCity ? ' · ' + overCity : ''} | ${overIsp || '未知'})`,
+        `国内分流基准: ${cnIp || '未响应'} (${cnDetailText || '未知'})`,
+        `IPv6 出口状态: ${v6Ip || '未暴露公网 IPv6'}`,
+        `Cloudflare PoP: ${cfMap.colo || '未知'} (${cfMap.tls || '-'})`,
+        `浏览器系统时区: ${browserTz}${overTz ? ' / 出口参考时区: ' + overTz : ''}`,
+      ].join('\n');
+
+      if (summaryCopyBtn) summaryCopyBtn.disabled = false;
+      if (btnText) btnText.textContent = '重新检测 IP';
+      runBtn.disabled = false;
+    };
+
+    runBtn.addEventListener('click', runAllChecks);
+
+    if (copyV4Btn) {
+      copyV4Btn.addEventListener('click', async () => {
+        if (!latestV4) return;
+        const span = copyV4Btn.querySelector('span');
+        try {
+          await navigator.clipboard.writeText(latestV4);
+          if (span) span.textContent = '已复制 ✓';
+          setTimeout(() => {
+            if (span) span.textContent = '复制';
+          }, 1500);
+        } catch {
+          if (span) span.textContent = '失败';
+        }
+      });
+    }
+
+    if (summaryCopyBtn) {
+      summaryCopyBtn.addEventListener('click', async () => {
+        if (!latestReport) return;
+        const span = summaryCopyBtn.querySelector('span');
+        try {
+          await navigator.clipboard.writeText(latestReport);
+          if (span) span.textContent = '已复制摘要 ✓';
+          setTimeout(() => {
+            if (span) span.textContent = '复制报告';
+          }, 1800);
+        } catch {
+          if (span) span.textContent = '复制失败';
+        }
+      });
+    }
+
+    if (lookupBtn && lookupInput && lookupResult) {
+      const doLookup = async () => {
+        const raw = lookupInput.value.trim();
+        const ipv4Re = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+        const ipv6Re = /^[0-9a-fA-F:]{3,39}$/;
+        if (!raw || (!ipv4Re.test(raw) && !(raw.includes(':') && ipv6Re.test(raw)))) {
+          lookupResult.classList.remove('hidden');
+          lookupResult.textContent = '请输入合法的 IPv4 或 IPv6 地址（例如 1.1.1.1 或 8.8.8.8）。';
+          return;
+        }
+
+        lookupBtn.disabled = true;
+        lookupResult.classList.remove('hidden');
+        lookupResult.textContent = `正在查询 ${raw} 的归属地与 ASN 信息...`;
+
+        try {
+          const data = await fetchJsonWithTimeout<IpWhoIsResponse>(
+            `https://ipwho.is/${encodeURIComponent(raw)}`,
+            4500,
+          );
+          if (data.success === false) {
+            lookupResult.textContent = `查询未能返回有效结果：${data.message || '请检查地址是否为合法公网 IP'}。`;
+          } else {
+            const area = [data.country, data.region, data.city].filter(Boolean).join(' · ') || '未知地区';
+            const asn = data.connection?.asn ? `AS${data.connection.asn}` : '未知 ASN';
+            const isp = data.connection?.isp || data.connection?.org || '未知运营商';
+            const tz = data.timezone?.id || '未知时区';
+            lookupResult.textContent = `IP：${data.ip || raw}（${data.type || 'IP'}） ｜ 地区：${area} ｜ 所属：${asn} · ${isp} ｜ 时区：${tz}`;
+          }
+        } catch {
+          lookupResult.textContent = '查询超时或请求受限，请稍后重试。';
+        } finally {
+          lookupBtn.disabled = false;
+        }
+      };
+
+      lookupBtn.addEventListener('click', doLookup);
+      lookupInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') doLookup();
+      });
+    }
+  }
+
+  initIpDetectorTool();
+  document.addEventListener('astro:page-load', initIpDetectorTool);
+</script>
