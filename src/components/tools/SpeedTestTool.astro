@@ -1,5 +1,5 @@
 ---
-import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
+import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wifi, Zap } from '@lucide/astro';
 ---
 
 <section
@@ -11,45 +11,81 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
     <div class="max-w-2xl">
       <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
         <Gauge class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>真实吞吐压测 · 空载/满载延迟与 Bufferbloat 评估</span>
+        <span>全栈完全体测速 · 抗限速耐力压测 + 跨 CDN 对照</span>
       </div>
       <h2 id="speed-test-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        专业代理与链路全速测速仪（下载 / 上传 / 抖动 / 延迟膨胀）
+        专业代理与链路全速测速仪（下载 / 上传 / 持久稳态 / 多 CDN）
       </h2>
       <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-        直连您当前网络/代理就近接入的 Cloudflare 边缘 PoP 节点，实测稳态与峰值带宽、空载/满载队列延迟（Bufferbloat）及丢包率；支持「4x 多线并发」测节点极限带宽，或「1x 单线程」还原 4K 流媒体与单文件拉取体验。若测出晚高峰掉速、高抖动或丢包严重，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选低延迟 IEPL/IPLC 专线方案。
+        直连 Cloudflare PoP 实测稳态/峰值速率与 Bufferbloat 延迟膨胀，支持切换「22s 耐力压测」抓出“前 3 秒鸡血、后半程限速”线路，并同步对比 Fastly / Gcore 跨网 CDN 表现及导出 PNG 成绩单。若检出限速、高抖动或单边偏慢，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选真不限速 IEPL/IPLC 专线方案。
       </p>
     </div>
 
     <div class="flex flex-col gap-2.5 lg:items-end">
-      <div
-        class="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1 text-xs"
-        role="group"
-        aria-label="测速并发模式选择"
-      >
-        <button
-          type="button"
-          data-speed-mode="multi"
-          aria-pressed="true"
-          class="cursor-pointer rounded-lg bg-[var(--accent)] px-3 py-1.5 font-semibold text-white transition-colors"
+      <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+        <div
+          class="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1 text-xs"
+          role="group"
+          aria-label="测速并发模式选择"
         >
-          4x 多线并发（测极限）
-        </button>
-        <button
-          type="button"
-          data-speed-mode="single"
-          aria-pressed="false"
-          class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          <button
+            type="button"
+            data-speed-mode="multi"
+            aria-pressed="true"
+            class="cursor-pointer rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-white transition-colors"
+          >
+            4x 多线并发
+          </button>
+          <button
+            type="button"
+            data-speed-mode="single"
+            aria-pressed="false"
+            class="cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            1x 单线程
+          </button>
+        </div>
+
+        <div
+          class="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1 text-xs"
+          role="group"
+          aria-label="测速时长与抗限速模式选择"
         >
-          1x 单线程（测单流）
-        </button>
+          <button
+            type="button"
+            data-speed-duration="standard"
+            aria-pressed="true"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-white transition-colors"
+          >
+            <Timer class="h-3 w-3" aria-hidden="true" />
+            <span>标准 (~10s)</span>
+          </button>
+          <button
+            type="button"
+            data-speed-duration="endurance"
+            aria-pressed="false"
+            class="cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            耐力抗限速 (~22s)
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          <input
+            type="checkbox"
+            id="speed-multicdn-toggle"
+            checked
+            class="h-3.5 w-3.5 rounded accent-[var(--accent)]"
+          />
+          <span>同步跨 CDN 对照 (+4MB)</span>
+        </label>
+
         <button
           type="button"
           id="speed-run-btn"
-          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
         >
           <Play id="speed-run-icon-play" class="h-3.5 w-3.5" aria-hidden="true" />
           <Square id="speed-run-icon-stop" class="hidden h-3.5 w-3.5" aria-hidden="true" />
@@ -59,10 +95,28 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
           type="button"
           id="speed-copy-btn"
           disabled
-          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Copy class="h-3.5 w-3.5" aria-hidden="true" />
-          <span>复制测速报告</span>
+          <span>复制文本</span>
+        </button>
+        <button
+          type="button"
+          id="speed-export-png-btn"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Image class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>保存成绩图</span>
+        </button>
+        <button
+          type="button"
+          id="speed-export-json-btn"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <FileCode class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>导出 JSON</span>
         </button>
       </div>
     </div>
@@ -165,9 +219,15 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
   <!-- Real-Time SVG Speed Curve -->
   <div class="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
     <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+      <div class="flex flex-wrap items-center gap-2 font-bold text-[var(--text-primary)]">
         <Activity class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
         <span>实时带宽波动波形图</span>
+        <span
+          id="speed-stability-pill"
+          class="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
+        >
+          持久稳态：待评估
+        </span>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-muted)]">
         <span class="inline-flex items-center gap-1.5">
@@ -244,13 +304,65 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
       <div id="speed-grade-tcp-sub" class="mt-0.5 text-[11px] text-[var(--text-muted)]">读取 Server-Timing 边缘内核 RTT</div>
     </div>
   </div>
+
+  <!-- Cross-CDN Independent Benchmark Strip -->
+  <div id="speed-multicdn-panel" class="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+        <Globe class="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+        <span>多 CDN 独立靶点对照（核验是否对单一 CDN 偏科或限速）</span>
+      </div>
+      <span id="speed-multicdn-verdict" class="text-[11px] font-medium text-[var(--text-muted)]">
+        覆盖 Cloudflare / Fastly / Gcore 三家独立骨干网对比
+      </span>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-3">
+      <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">Cloudflare 边缘 (AS13335)</span>
+          <span id="speed-cdn-cf-badge" class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+            主基准
+          </span>
+        </div>
+        <div id="speed-cdn-cf-val" class="mt-1.5 font-mono text-base font-extrabold text-[var(--text-primary)]">-- Mbps</div>
+        <div id="speed-cdn-cf-sub" class="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]">边缘 PoP · 中位延迟 -- ms</div>
+      </div>
+
+      <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">Fastly 全球节点 (AS54113)</span>
+          <span id="speed-cdn-fastly-badge" class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+            待对照
+          </span>
+        </div>
+        <div id="speed-cdn-fastly-val" class="mt-1.5 font-mono text-base font-extrabold text-[var(--text-primary)]">-- Mbps</div>
+        <div id="speed-cdn-fastly-sub" class="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]">TTFB -- ms · 实传 ~2.0 MB WASM</div>
+      </div>
+
+      <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-primary)]">Gcore 海外节点 (AS199524)</span>
+          <span id="speed-cdn-gcore-badge" class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+            待对照
+          </span>
+        </div>
+        <div id="speed-cdn-gcore-val" class="mt-1.5 font-mono text-base font-extrabold text-[var(--text-primary)]">-- Mbps</div>
+        <div id="speed-cdn-gcore-sub" class="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]">TTFB -- ms · 实传 ~2.0 MB WASM</div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <script>
   function initSpeedTestTool() {
     const runBtn = document.getElementById('speed-run-btn') as HTMLButtonElement | null;
     const copyBtn = document.getElementById('speed-copy-btn') as HTMLButtonElement | null;
+    const exportPngBtn = document.getElementById('speed-export-png-btn') as HTMLButtonElement | null;
+    const exportJsonBtn = document.getElementById('speed-export-json-btn') as HTMLButtonElement | null;
+    const multiCdnToggle = document.getElementById('speed-multicdn-toggle') as HTMLInputElement | null;
     const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-speed-mode]'));
+    const durationButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-speed-duration]'));
 
     const playIcon = document.getElementById('speed-run-icon-play');
     const stopIcon = document.getElementById('speed-run-icon-stop');
@@ -276,6 +388,7 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
     const chartMaxEl = document.getElementById('speed-chart-max');
     const chartEmptyEl = document.getElementById('speed-chart-empty');
     const transferMeta = document.getElementById('speed-transfer-meta');
+    const stabilityPill = document.getElementById('speed-stability-pill');
 
     const gradeStream = document.getElementById('speed-grade-stream');
     const gradeStreamSub = document.getElementById('speed-grade-stream-sub');
@@ -286,13 +399,44 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
     const gradeTcp = document.getElementById('speed-grade-tcp');
     const gradeTcpSub = document.getElementById('speed-grade-tcp-sub');
 
+    const cdnVerdictEl = document.getElementById('speed-multicdn-verdict');
+    const cdnCfBadge = document.getElementById('speed-cdn-cf-badge');
+    const cdnCfVal = document.getElementById('speed-cdn-cf-val');
+    const cdnCfSub = document.getElementById('speed-cdn-cf-sub');
+    const cdnFastlyBadge = document.getElementById('speed-cdn-fastly-badge');
+    const cdnFastlyVal = document.getElementById('speed-cdn-fastly-val');
+    const cdnFastlySub = document.getElementById('speed-cdn-fastly-sub');
+    const cdnGcoreBadge = document.getElementById('speed-cdn-gcore-badge');
+    const cdnGcoreVal = document.getElementById('speed-cdn-gcore-val');
+    const cdnGcoreSub = document.getElementById('speed-cdn-gcore-sub');
+
     if (!runBtn || runBtn.dataset.bound === 'true') return;
     runBtn.dataset.bound = 'true';
 
+    interface SpeedTelemetryPayload {
+      timestamp: string;
+      mode: 'multi' | 'single';
+      durationMode: 'standard' | 'endurance';
+      edge: { colo: string; country: string; tls: string; tcpMinRttMs: number | null; tcpRetrans: number | null };
+      download: { mbps: number; mbs: number; peakMbps: number; steadyStability: string; samples: number[] };
+      upload: { mbps: number; mbs: number; peakMbps: number; samples: number[] };
+      latency: { idleMedianMs: number; idleMinMs: number; idleP95Ms: number; jitterMs: number; lossPct: number; loadedMedianMs: number; bloatDeltaMs: number; bloatGrade: string };
+      multiCdn: {
+        cloudflareMbps: number;
+        fastly: { mbps: number | null; ttfbMs: number | null; status: string };
+        gcore: { mbps: number | null; ttfbMs: number | null; status: string };
+        verdict: string;
+      };
+      verdicts: { stream: string; file1Gb: string; rtc: string };
+      totalMegabytes: number;
+    }
+
     let mode: 'multi' | 'single' = 'multi';
+    let durationMode: 'standard' | 'endurance' = 'standard';
     let running = false;
     let runController: AbortController | null = null;
     let latestSpeedReport = '';
+    let latestTelemetry: SpeedTelemetryPayload | null = null;
 
     const setMetricHtmlSafe = (el: HTMLElement | null, mainNumber: string, unit: string) => {
       if (!el) return;
@@ -330,11 +474,49 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
           const isMatch = b.dataset.speedMode === selected;
           b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
           b.className = isMatch
-            ? 'cursor-pointer rounded-lg bg-[var(--accent)] px-3 py-1.5 font-semibold text-white transition-colors'
-            : 'cursor-pointer rounded-lg px-3 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]';
+            ? 'cursor-pointer rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-white transition-colors'
+            : 'cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]';
         });
       });
     });
+
+    durationButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (running) return;
+        const selected = btn.dataset.speedDuration === 'endurance' ? 'endurance' : 'standard';
+        durationMode = selected;
+        durationButtons.forEach((b) => {
+          const isMatch = b.dataset.speedDuration === selected;
+          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          b.className = isMatch
+            ? 'inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 font-semibold text-white transition-colors'
+            : 'inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]';
+        });
+      });
+    });
+
+    type MiniTone = 'neutral' | 'good' | 'warn' | 'danger' | 'info';
+    const setMiniBadge = (el: HTMLElement | null, text: string, tone: MiniTone) => {
+      if (!el) return;
+      el.textContent = text;
+      const toneCls =
+        tone === 'good'
+          ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
+          : tone === 'warn'
+            ? 'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300'
+            : tone === 'danger'
+              ? 'border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300'
+              : tone === 'info'
+                ? 'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
+      el.className = `inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${toneCls}`;
+    };
+
+    const setActionButtonsDisabled = (disabled: boolean) => {
+      if (copyBtn) copyBtn.disabled = disabled;
+      if (exportPngBtn) exportPngBtn.disabled = disabled;
+      if (exportJsonBtn) exportJsonBtn.disabled = disabled;
+    };
 
     const formatMbps = (mbps: number): string => {
       if (mbps >= 100) return mbps.toFixed(0);
@@ -482,6 +664,61 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
       return { median, avg, min, p95, jitter };
     };
 
+    const analyzeSustainedStability = (samples: number[]): { label: string; tone: MiniTone } => {
+      if (samples.length < 6) {
+        return { label: '持久稳态：样本不足', tone: 'neutral' };
+      }
+      const steady = samples.slice(1);
+      const headCount = Math.max(2, Math.floor(steady.length * 0.35));
+      const tailStart = Math.max(headCount, Math.floor(steady.length * 0.55));
+      const headSlice = steady.slice(0, headCount);
+      const tailSlice = steady.slice(tailStart);
+      if (tailSlice.length === 0) return { label: '持久稳态：采样中', tone: 'neutral' };
+      const headAvg = headSlice.reduce((a, b) => a + b, 0) / headSlice.length;
+      const tailAvg = tailSlice.reduce((a, b) => a + b, 0) / tailSlice.length;
+      if (headAvg <= 0.5) return { label: '持久稳态：速率过低', tone: 'warn' };
+      const diffPct = Math.round(((tailAvg - headAvg) / headAvg) * 100);
+      const signed = diffPct >= 0 ? `+${diffPct}%` : `${diffPct}%`;
+      if (diffPct <= -35) return { label: `检出后半程限速 (${signed})`, tone: 'danger' };
+      if (diffPct <= -15) return { label: `后半程波动 (${signed})`, tone: 'warn' };
+      return { label: `持久稳态无降速 (${signed})`, tone: 'good' };
+    };
+
+    const probeStaticCdnTarget = async (
+      baseUrl: string,
+      parentSignal: AbortSignal,
+    ): Promise<{ mbps: number; ttfbMs: number; wireBytes: number } | null> => {
+      const reqUrl = `${baseUrl}?cb=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const linked = linkAbort(parentSignal, 6500);
+      const t0 = performance.now();
+      try {
+        const res = await fetch(reqUrl, { cache: 'no-store', signal: linked.signal });
+        const tHeaders = performance.now();
+        if (!res.ok) return null;
+        const hdrLen = Number(res.headers.get('content-length') || 0);
+        await res.arrayBuffer();
+        const tEnd = performance.now();
+        const entries = performance.getEntriesByName(reqUrl);
+        const timing = entries.length > 0 ? (entries[entries.length - 1] as PerformanceResourceTiming) : null;
+        const wireBytes = hdrLen > 0 ? hdrLen : timing?.encodedBodySize || 2025037;
+        const ttfbMs = timing && timing.responseStart > timing.requestStart
+          ? Math.round(timing.responseStart - timing.requestStart)
+          : Math.round(tHeaders - t0);
+        const dlSec = timing && timing.responseEnd > timing.responseStart
+          ? Math.max(0.03, (timing.responseEnd - timing.responseStart) / 1000)
+          : Math.max(0.03, (tEnd - tHeaders) / 1000);
+        return {
+          mbps: (wireBytes * 8) / dlSec / 1e6,
+          ttfbMs,
+          wireBytes,
+        };
+      } catch {
+        return null;
+      } finally {
+        linked.cleanup();
+      }
+    };
+
     const runSpeedTest = async () => {
       if (running && runController) {
         runController.abort('user-stop');
@@ -492,7 +729,12 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
       runController = new AbortController();
       const parentSignal = runController.signal;
       setRunUiState(true);
-      if (copyBtn) copyBtn.disabled = true;
+      setActionButtonsDisabled(true);
+      latestTelemetry = null;
+
+      const isEndurance = durationMode === 'endurance';
+      const runMultiCdn = Boolean(multiCdnToggle?.checked);
+      const stepTotalLabel = runMultiCdn ? '04' : '03';
 
       dlSamples.length = 0;
       ulSamples.length = 0;
@@ -514,6 +756,13 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
       if (ulSub) ulSub.textContent = '等待上传压测...';
       if (pingSub) pingSub.textContent = '采样空载 RTT 中...';
       if (bloatSub) bloatSub.textContent = 'Bufferbloat 评级：等待满载样本';
+      setMiniBadge(stabilityPill, isEndurance ? '耐力稳定性：待分析' : '持久稳态：采样中', 'neutral');
+      setMiniBadge(cdnCfBadge, '测速中', 'info');
+      setMiniBadge(cdnFastlyBadge, runMultiCdn ? '排队对照' : '未开启', 'neutral');
+      setMiniBadge(cdnGcoreBadge, runMultiCdn ? '排队对照' : '未开启', 'neutral');
+      if (cdnCfVal) cdnCfVal.textContent = '-- Mbps';
+      if (cdnFastlyVal) cdnFastlyVal.textContent = runMultiCdn ? '等待测试' : '已跳过';
+      if (cdnGcoreVal) cdnGcoreVal.textContent = runMultiCdn ? '等待测试' : '已跳过';
       if (progressFill) progressFill.style.width = '4%';
 
       let edgeColo = '';
@@ -524,7 +773,7 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
 
       try {
         // Phase 1: Edge PoP Trace + Idle Ping & Jitter (12 rounds, discard first 2 warmup rounds)
-        if (stageText) stageText.textContent = '01/03 · 正在采样 12 轮空载延迟、抖动与边缘节点信息...';
+        if (stageText) stageText.textContent = `01/${stepTotalLabel} · 正在采样 12 轮空载延迟、抖动与边缘节点信息...`;
         const tracePromise = fetchSpeedEdgeTrace(parentSignal).then((tr) => {
           if (tr.colo) edgeColo = tr.colo;
           if (tr.country) edgeCountry = tr.country;
@@ -575,7 +824,7 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
 
         // Phase 2: Adaptive Complete-Chunk Download + Concurrent Loaded Latency Probes
         if (stageText) {
-          stageText.textContent = `02/03 · 正在执行 ${mode === 'multi' ? '4x 并发' : '1x 单线'}自适应下载测速与满载延迟采样...`;
+          stageText.textContent = `02/${stepTotalLabel} · 正在执行 ${mode === 'multi' ? '4x 并发' : '1x 单线'}${isEndurance ? '耐力抗限速 (14s)' : '标准'}下载测速...`;
         }
 
         let probeMbps = 25;
@@ -604,7 +853,6 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
         if (parentSignal.aborted) throw new Error('aborted');
 
         const dlStreamCount = mode === 'multi' ? 4 : 1;
-        // ~1s chunk per stream so all active HTTP requests complete 200 cleanly with zero ERR_ABORTED
         const dlChunkBytes =
           probeMbps < 15
             ? 1 * 1024 * 1024
@@ -614,8 +862,9 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
                 ? 6 * 1024 * 1024
                 : 12 * 1024 * 1024;
 
-        const dlWindowMs = 4500;
-        const dlMaxBytesCap = 96 * 1024 * 1024;
+        const dlWindowMs = isEndurance ? 14000 : 4500;
+        const dlMaxBytesCap = isEndurance ? 256 * 1024 * 1024 : 96 * 1024 * 1024;
+        const dlSampleIntervalMs = isEndurance ? 400 : 250;
         const dlStart = performance.now();
         let dlWindowBytes = 0;
         let dlWarmupBytes = 0;
@@ -644,9 +893,9 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
             renderWaveforms();
             if (liveRate) liveRate.textContent = `下载瞬时：${formatMbps(instMbps)} Mbps`;
           }
-          const pct = 22 + Math.min(38, Math.round(((now - dlStart) / dlWindowMs) * 38));
+          const pct = 20 + Math.min(38, Math.round(((now - dlStart) / dlWindowMs) * 38));
           if (progressFill) progressFill.style.width = `${pct}%`;
-        }, 250);
+        }, dlSampleIntervalMs);
 
         const dlPingTimer = setInterval(() => {
           if (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs) {
@@ -654,13 +903,13 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
               if (r) loadedRtts.push(r.rtt);
             });
           }
-        }, 480);
+        }, 520);
 
         const downloadWorker = async (workerIdx: number) => {
           let round = 0;
           while (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs && dlWindowBytes < dlMaxBytesCap) {
             round += 1;
-            const linked = linkAbort(parentSignal, 4000);
+            const linked = linkAbort(parentSignal, 8500);
             try {
               const res = await fetch(
                 `https://speed.cloudflare.com/__down?bytes=${dlChunkBytes}&w=${workerIdx}&r=${round}&t=${Date.now()}`,
@@ -699,22 +948,30 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
         const dlPeakMbps = dlSamples.length > 0 ? Math.max(dlMbps, ...dlSamples) : dlMbps;
         const dlMBs = dlMbps / 8;
 
+        const stability = analyzeSustainedStability(dlSamples);
+        setMiniBadge(stabilityPill, stability.label, stability.tone);
+
         updateTotalMeta();
         setMetricHtmlSafe(dlVal, formatMbps(dlMbps), 'Mbps');
         if (dlSub) dlSub.textContent = `等效 ${dlMBs.toFixed(1)} MB/s · 峰值 ${formatMbps(dlPeakMbps)} Mbps`;
+        if (cdnCfVal) cdnCfVal.textContent = `${formatMbps(dlMbps)} Mbps`;
+        setMiniBadge(cdnCfBadge, dlMbps >= 25 ? '基准达标' : '偏慢', dlMbps >= 25 ? 'good' : 'warn');
+        if (cdnCfSub) {
+          cdnCfSub.textContent = `PoP ${edgeColo || 'Auto'} · 中位延迟 ${idleRtts.length > 0 ? Math.round(idleStats.median) : '--'} ms`;
+        }
 
         // Phase 3: Adaptive Server-ACKed Upload + Loaded Latency Probes
         if (stageText) {
-          stageText.textContent = `03/03 · 正在执行 ${mode === 'multi' ? '4x 并发' : '1x 单线'}上传测速与最终延迟膨胀统计...`;
+          stageText.textContent = `03/${stepTotalLabel} · 正在执行 ${mode === 'multi' ? '3x 并发' : '1x 单线'}上传测速与满载延迟膨胀统计...`;
         }
 
         const ulStreamCount = mode === 'multi' ? 3 : 1;
         const ulChunkBytes = dlMbps < 15 ? 256 * 1024 : dlMbps < 80 ? 1024 * 1024 : 2 * 1024 * 1024;
-        const ulMaxBytesCap = 24 * 1024 * 1024;
+        const ulMaxBytesCap = isEndurance ? 48 * 1024 * 1024 : 24 * 1024 * 1024;
         const ulPayload = new Uint8Array(ulChunkBytes);
         ulPayload.fill(0x5a);
 
-        const ulWindowMs = 4200;
+        const ulWindowMs = isEndurance ? 6000 : 4200;
         const ulStart = performance.now();
         let ulBytesDone = 0;
         let ulPeakMbps = 0;
@@ -725,12 +982,12 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
               if (r) loadedRtts.push(r.rtt);
             });
           }
-        }, 480);
+        }, 520);
 
         const uploadWorker = async () => {
           while (!parentSignal.aborted && performance.now() - ulStart < ulWindowMs && ulBytesDone < ulMaxBytesCap) {
             const cStart = performance.now();
-            const linked = linkAbort(parentSignal, 3600);
+            const linked = linkAbort(parentSignal, 7500);
             try {
               const res = await fetch(`https://speed.cloudflare.com/__up?t=${Date.now()}-${Math.random()}`, {
                 method: 'POST',
@@ -753,7 +1010,8 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
               renderWaveforms();
               if (liveRate) liveRate.textContent = `上传瞬时：${formatMbps(aggUlMbps)} Mbps`;
               if (progressFill) {
-                const pct = 62 + Math.min(35, Math.round(((performance.now() - ulStart) / ulWindowMs) * 35));
+                const maxUlPct = runMultiCdn ? 26 : 36;
+                const pct = 60 + Math.min(maxUlPct, Math.round(((performance.now() - ulStart) / ulWindowMs) * maxUlPct));
                 progressFill.style.width = `${pct}%`;
               }
             } catch {
@@ -775,6 +1033,71 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
 
         setMetricHtmlSafe(ulVal, formatMbps(ulMbps), 'Mbps');
         if (ulSub) ulSub.textContent = `等效 ${ulMBs.toFixed(1)} MB/s · 峰值 ${formatMbps(Math.max(ulMbps, ulPeakMbps))} Mbps`;
+
+        // Phase 4: Optional Multi-CDN Independent Target Comparison (Fastly + Gcore)
+        let fastlyResult: { mbps: number; ttfbMs: number; wireBytes: number } | null = null;
+        let gcoreResult: { mbps: number; ttfbMs: number; wireBytes: number } | null = null;
+        let multiCdnVerdictText = '未开启跨 CDN 对照';
+
+        if (runMultiCdn) {
+          if (stageText) {
+            stageText.textContent = `04/04 · 正在对照 Fastly 与 Gcore 跨网 CDN 真实下载表现...`;
+          }
+          setMiniBadge(cdnFastlyBadge, '测试中', 'info');
+          setMiniBadge(cdnGcoreBadge, '测试中', 'info');
+
+          const [fRes, gRes] = await Promise.all([
+            probeStaticCdnTarget('https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm/vision_wasm_internal.wasm', parentSignal),
+            probeStaticCdnTarget('https://gcore.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm/vision_wasm_internal.wasm', parentSignal),
+          ]);
+          if (parentSignal.aborted) throw new Error('aborted');
+
+          fastlyResult = fRes;
+          gcoreResult = gRes;
+
+          if (fastlyResult) {
+            totalBytesTransferred += fastlyResult.wireBytes;
+            if (cdnFastlyVal) cdnFastlyVal.textContent = `${formatMbps(fastlyResult.mbps)} Mbps`;
+            if (cdnFastlySub) cdnFastlySub.textContent = `TTFB ${fastlyResult.ttfbMs} ms · 实传 ${(fastlyResult.wireBytes / 1048576).toFixed(2)} MB`;
+            setMiniBadge(
+              cdnFastlyBadge,
+              fastlyResult.mbps >= 20 ? '畅通' : fastlyResult.mbps >= 6 ? '一般' : '偏慢',
+              fastlyResult.mbps >= 20 ? 'good' : fastlyResult.mbps >= 6 ? 'warn' : 'danger',
+            );
+          } else {
+            if (cdnFastlyVal) cdnFastlyVal.textContent = '超时 / 受阻';
+            setMiniBadge(cdnFastlyBadge, '超时', 'danger');
+          }
+
+          if (gcoreResult) {
+            totalBytesTransferred += gcoreResult.wireBytes;
+            if (cdnGcoreVal) cdnGcoreVal.textContent = `${formatMbps(gcoreResult.mbps)} Mbps`;
+            if (cdnGcoreSub) cdnGcoreSub.textContent = `TTFB ${gcoreResult.ttfbMs} ms · 实传 ${(gcoreResult.wireBytes / 1048576).toFixed(2)} MB`;
+            setMiniBadge(
+              cdnGcoreBadge,
+              gcoreResult.mbps >= 20 ? '畅通' : gcoreResult.mbps >= 6 ? '一般' : '偏慢',
+              gcoreResult.mbps >= 20 ? 'good' : gcoreResult.mbps >= 6 ? 'warn' : 'danger',
+            );
+          } else {
+            if (cdnGcoreVal) cdnGcoreVal.textContent = '超时 / 受阻';
+            setMiniBadge(cdnGcoreBadge, '超时', 'danger');
+          }
+
+          updateTotalMeta();
+          const altFast = fastlyResult?.mbps ?? 0;
+          const altGcore = gcoreResult?.mbps ?? 0;
+          const maxAlt = Math.max(altFast, altGcore);
+          if (dlMbps > 40 && maxAlt > 0 && maxAlt < dlMbps * 0.2) {
+            multiCdnVerdictText = '提示：Cloudflare 极快但第三方 CDN 明显偏慢，疑似单边优化/限速';
+          } else if (maxAlt >= 15) {
+            multiCdnVerdictText = '三家独立 CDN 均表现均衡，无明显针对性限速';
+          } else {
+            multiCdnVerdictText = '跨网 CDN 速率一般，可切换更近落地地区对比';
+          }
+          if (cdnVerdictEl) cdnVerdictEl.textContent = multiCdnVerdictText;
+        } else if (cdnVerdictEl) {
+          cdnVerdictEl.textContent = '已关闭同步跨 CDN 对照（本次未额外下载 Fastly / Gcore）';
+        }
 
         // Bufferbloat & Scenario Grading using median RTT
         const loadedStats = computeLatencyStats(loadedRtts);
@@ -838,21 +1161,42 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
 
         if (progressFill) progressFill.style.width = '100%';
         if (stageText) {
-          stageText.textContent = `测速完成（${mode === 'multi' ? '4x 多线并发' : '1x 单线程'}）：下载 ${formatMbps(dlMbps)} Mbps · 上传 ${formatMbps(ulMbps)} Mbps`;
+          stageText.textContent = `测速完成（${mode === 'multi' ? '4x并发' : '1x单线'} · ${isEndurance ? '耐力压测' : '标准'}）：下载 ${formatMbps(dlMbps)} Mbps · 上传 ${formatMbps(ulMbps)} Mbps`;
         }
         if (liveRate) liveRate.textContent = `平均下载：${formatMbps(dlMbps)} Mbps`;
 
+        const nowIso = new Date().toISOString();
+        const totalMbNum = Number((totalBytesTransferred / (1024 * 1024)).toFixed(1));
+        latestTelemetry = {
+          timestamp: nowIso,
+          mode,
+          durationMode,
+          edge: { colo: edgeColo || '-', country: edgeCountry || '-', tls: edgeTls || 'TLS', tcpMinRttMs: tcpMinRtt, tcpRetrans },
+          download: { mbps: Number(dlMbps.toFixed(2)), mbs: Number(dlMBs.toFixed(2)), peakMbps: Number(dlPeakMbps.toFixed(2)), steadyStability: stability.label, samples: dlSamples.map((v) => Number(v.toFixed(2))) },
+          upload: { mbps: Number(ulMbps.toFixed(2)), mbs: Number(ulMBs.toFixed(2)), peakMbps: Number(Math.max(ulMbps, ulPeakMbps).toFixed(2)), samples: ulSamples.map((v) => Number(v.toFixed(2))) },
+          latency: { idleMedianMs: Math.round(idleStats.median), idleMinMs: Math.round(idleStats.min), idleP95Ms: Math.round(idleStats.p95), jitterMs: Number(idleStats.jitter.toFixed(1)), lossPct, loadedMedianMs: Math.round(loadedMedian), bloatDeltaMs: Math.round(deltaMs), bloatGrade },
+          multiCdn: {
+            cloudflareMbps: Number(dlMbps.toFixed(2)),
+            fastly: { mbps: fastlyResult ? Number(fastlyResult.mbps.toFixed(2)) : null, ttfbMs: fastlyResult?.ttfbMs ?? null, status: cdnFastlyBadge?.textContent || '-' },
+            gcore: { mbps: gcoreResult ? Number(gcoreResult.mbps.toFixed(2)) : null, ttfbMs: gcoreResult?.ttfbMs ?? null, status: cdnGcoreBadge?.textContent || '-' },
+            verdict: multiCdnVerdictText,
+          },
+          verdicts: { stream: gradeStream?.textContent || '-', file1Gb: gradeFile?.textContent || '-', rtc: gradeRtc?.textContent || '-' },
+          totalMegabytes: totalMbNum,
+        };
+
         latestSpeedReport = [
-          `[tutunetwork.blog 专业全速测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'}]`,
+          `[tutunetwork.blog 专业全速测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'} · ${isEndurance ? '22s耐力' : '10s标准'}]`,
           `测速节点: Cloudflare ${edgeColo || '未知'} (${edgeCountry || '-'} | ${edgeTls || 'TLS'})`,
-          `下载带宽: ${formatMbps(dlMbps)} Mbps (${dlMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(dlPeakMbps)} Mbps)`,
-          `上传带宽: ${formatMbps(ulMbps)} Mbps (${ulMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(ulPeakMbps)} Mbps)`,
+          `下载带宽: ${formatMbps(dlMbps)} Mbps (${dlMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(dlPeakMbps)} Mbps | ${stability.label})`,
+          `上传带宽: ${formatMbps(ulMbps)} Mbps (${ulMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(Math.max(ulMbps, ulPeakMbps))} Mbps)`,
           `空载延迟: ${Math.round(idleStats.median)} ms (最小 ${Math.round(idleStats.min)} ms · P95 ${Math.round(idleStats.p95)} ms · 抖动 ${idleStats.jitter.toFixed(1)} ms · 丢包 ${lossPct}%)`,
           `满载膨胀: ${Math.round(loadedMedian)} ms (+${Math.round(deltaMs)} ms · Bufferbloat ${bloatGrade} 级)`,
-          `实用评级: ${gradeStream?.textContent || '-'} | 1GB 耗时 ${gradeFile?.textContent || '-'} | 总流量 ${(totalBytesTransferred / (1024 * 1024)).toFixed(1)} MB`,
+          `跨网 CDN: Cloudflare ${formatMbps(dlMbps)} Mbps | Fastly ${fastlyResult ? formatMbps(fastlyResult.mbps) + ' Mbps' : '跳过/超时'} | Gcore ${gcoreResult ? formatMbps(gcoreResult.mbps) + ' Mbps' : '跳过/超时'}`,
+          `实用评级: ${gradeStream?.textContent || '-'} | 1GB 耗时 ${gradeFile?.textContent || '-'} | 总流量 ${totalMbNum} MB`,
         ].join('\n');
 
-        if (copyBtn) copyBtn.disabled = false;
+        setActionButtonsDisabled(false);
       } catch {
         if (parentSignal.aborted) {
           if (stageText) stageText.textContent = '已手动停止本次测速';
@@ -868,6 +1212,149 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
       }
     };
 
+    const triggerBlobDownload = (blob: Blob, filename: string) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    };
+
+    const formatTimestampSlug = () => {
+      const d = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    };
+
+    const drawRoundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+
+    const exportPngScorecard = () => {
+      if (!latestTelemetry) return;
+      const t = latestTelemetry;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1200, 680);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1200, 680);
+
+      // Header
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
+      ctx.fillText('TUTUNETWORK.BLOG · PRO NETWORK SPEED BENCHMARK', 48, 54);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('专业代理与链路全速测速成绩单', 48, 96);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '16px monospace';
+      const metaStr = `Edge: CF ${t.edge.colo} (${t.edge.country}) | ${t.mode === 'multi' ? '4x Multi' : '1x Single'} | ${t.durationMode === 'endurance' ? '22s Endurance' : '10s Standard'} | ${t.totalMegabytes} MB`;
+      ctx.fillText(metaStr, 48, 128);
+
+      // 4 KPI boxes
+      const kpis = [
+        { title: 'DOWNLOAD 下载', val: `${formatMbps(t.download.mbps)} Mbps`, sub: `${t.download.mbs} MB/s · 峰值 ${formatMbps(t.download.peakMbps)}`, color: '#34d399' },
+        { title: 'UPLOAD 上传', val: `${formatMbps(t.upload.mbps)} Mbps`, sub: `${t.upload.mbs} MB/s · 峰值 ${formatMbps(t.upload.peakMbps)}`, color: '#818cf8' },
+        { title: 'IDLE PING 空载延迟', val: `${t.latency.idleMedianMs} ms`, sub: `抖动 ${t.latency.jitterMs}ms · P95 ${t.latency.idleP95Ms}ms · 丢包 ${t.latency.lossPct}%`, color: '#38bdf8' },
+        { title: 'BUFFERBLOAT 满载', val: `${t.latency.loadedMedianMs} ms`, sub: `${t.latency.bloatGrade} 级 · 满载 +${t.latency.bloatDeltaMs} ms`, color: '#fbbf24' },
+      ];
+
+      kpis.forEach((k, idx) => {
+        const bx = 48 + idx * 282;
+        const by = 156;
+        drawRoundRect(ctx, bx, by, 264, 132, 16);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.fillText(k.title, bx + 18, by + 30);
+
+        ctx.fillStyle = k.color;
+        ctx.font = 'bold 34px monospace';
+        ctx.fillText(k.val, bx + 18, by + 78);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '13px monospace';
+        ctx.fillText(k.sub, bx + 18, by + 110);
+      });
+
+      // Waveform Box
+      drawRoundRect(ctx, 48, 312, 1104, 175, 16);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 15px system-ui, sans-serif';
+      ctx.fillText(`实时波形 (${t.download.steadyStability})`, 68, 342);
+
+      const drawSeries = (series: number[], x0: number, w: number, color: string) => {
+        if (series.length < 2) return;
+        const maxS = Math.max(10, ...t.download.samples, ...t.upload.samples) * 1.15;
+        ctx.beginPath();
+        series.forEach((v, i) => {
+          const px = x0 + (i / (series.length - 1)) * w;
+          const py = 468 - Math.min(1, v / maxS) * 105;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      };
+      drawSeries(t.download.samples, 68, 510, '#34d399');
+      drawSeries(t.upload.samples, 610, 520, '#818cf8');
+
+      // Bottom CDN + Verdicts Box
+      drawRoundRect(ctx, 48, 508, 1104, 112, 16);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 16px system-ui, sans-serif';
+      const cdnStr = `跨网 CDN 对照：Cloudflare ${t.multiCdn.cloudflareMbps} Mbps  |  Fastly ${t.multiCdn.fastly.mbps ?? '-'} Mbps  |  Gcore ${t.multiCdn.gcore.mbps ?? '-'} Mbps`;
+      ctx.fillText(cdnStr, 68, 546);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText(`流媒体：${t.verdicts.stream}   ·   1GB 耗时：${t.verdicts.file1Gb}   ·   游戏/语音：${t.verdicts.rtc}`, 68, 582);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '14px monospace';
+      ctx.fillText(`Generated locally at https://tutunetwork.blog/tools/ · ${t.timestamp}`, 48, 650);
+
+      canvas.toBlob((blob) => {
+        if (blob) triggerBlobDownload(blob, `tutunetwork-speedtest-${formatTimestampSlug()}.png`);
+      }, 'image/png');
+    };
+
     runBtn.addEventListener('click', runSpeedTest);
 
     if (copyBtn) {
@@ -876,13 +1363,25 @@ import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
         const span = copyBtn.querySelector('span');
         try {
           await navigator.clipboard.writeText(latestSpeedReport);
-          if (span) span.textContent = '已复制报告 ✓';
+          if (span) span.textContent = '已复制 ✓';
           setTimeout(() => {
-            if (span) span.textContent = '复制测速报告';
+            if (span) span.textContent = '复制文本';
           }, 1800);
         } catch {
           if (span) span.textContent = '复制失败';
         }
+      });
+    }
+
+    if (exportPngBtn) {
+      exportPngBtn.addEventListener('click', exportPngScorecard);
+    }
+
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener('click', () => {
+        if (!latestTelemetry) return;
+        const blob = new Blob([JSON.stringify(latestTelemetry, null, 2)], { type: 'application/json;charset=utf-8' });
+        triggerBlobDownload(blob, `tutunetwork-speedtest-${formatTimestampSlug()}.json`);
       });
     }
   }
