@@ -1,16 +1,29 @@
 /**
  * Cloudflare Pages Function: /api/edge-ip
- * Extracts real client edge IP, ASN, geolocation, Cloudflare PoP (colo), HTTP protocol, and TLS cipher
- * from Cloudflare's edge `request.cf` metadata with zero logging or storage.
+ * Extracts real client edge IP, ASN, geolocation, Cloudflare PoP (colo), HTTP protocol,
+ * TLS cipher, and transparent proxy header leak diagnostics with zero logging or storage.
  */
 export async function onRequestGet(context) {
   const { request } = context;
   const cf = request.cf || {};
+  const headers = request.headers;
 
-  const ip =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-real-ip') ||
-    '';
+  const ip = headers.get('cf-connecting-ip') || headers.get('x-real-ip') || '';
+  const xffRaw = headers.get('x-forwarded-for') || '';
+  const xffHops = xffRaw
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const extraForwardedIps = xffHops.filter((hop) => hop !== ip);
+  const viaHeader = headers.get('via') || null;
+  const forwardedHeader = headers.get('forwarded') || null;
+  const trueClientIp = headers.get('true-client-ip') || null;
+  const hasProxyLeak = Boolean(
+    viaHeader ||
+      forwardedHeader ||
+      extraForwardedIps.length > 0 ||
+      (trueClientIp && trueClientIp !== ip),
+  );
 
   const payload = {
     source: 'cloudflare-pages-edge',
@@ -18,15 +31,22 @@ export async function onRequestGet(context) {
     isIpv6: ip.includes(':'),
     asn: cf.asn || null,
     asOrganization: cf.asOrganization || null,
-    country: cf.country || request.headers.get('cf-ipcountry') || null,
+    country: cf.country || headers.get('cf-ipcountry') || null,
     region: cf.region || null,
     city: cf.city || null,
     timezone: cf.timezone || null,
     colo: cf.colo || null,
+    continent: cf.continent || null,
     httpProtocol: cf.httpProtocol || null,
     tlsVersion: cf.tlsVersion || null,
     tlsCipher: cf.tlsCipher || null,
-    acceptLanguage: request.headers.get('accept-language') || null,
+    acceptLanguage: headers.get('accept-language') || null,
+    proxyHeaders: {
+      hasLeak: hasProxyLeak,
+      via: viaHeader,
+      forwarded: forwardedHeader,
+      extraHops: extraForwardedIps.slice(0, 4),
+    },
     timestamp: new Date().toISOString(),
   };
 

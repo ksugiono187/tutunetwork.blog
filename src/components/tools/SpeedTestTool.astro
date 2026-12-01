@@ -9,9 +9,9 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 >
   <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
     <div class="max-w-2xl">
-      <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-        <Gauge class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>全栈完全体测速 · 抗限速耐力压测 + 跨 CDN 对照</span>
+      <div class="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <Gauge class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>全栈完全体测速 · 抗限速耐力 + 跨 CDN 对照</span>
       </div>
       <h2 id="speed-test-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
         专业代理与链路全速测速仪（下载 / 上传 / 持久稳态 / 多 CDN）
@@ -355,6 +355,15 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 </section>
 
 <script>
+  import {
+    type BadgeTone,
+    drawRoundRect,
+    formatTimestampSlug,
+    linkAbort,
+    setStatusBadge,
+    triggerBlobDownload,
+  } from '@/utils/networkTools';
+
   function initSpeedTestTool() {
     const runBtn = document.getElementById('speed-run-btn') as HTMLButtonElement | null;
     const copyBtn = document.getElementById('speed-copy-btn') as HTMLButtonElement | null;
@@ -418,9 +427,20 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       mode: 'multi' | 'single';
       durationMode: 'standard' | 'endurance';
       edge: { colo: string; country: string; tls: string; tcpMinRttMs: number | null; tcpRetrans: number | null };
-      download: { mbps: number; mbs: number; peakMbps: number; steadyStability: string; samples: number[] };
+      download: { mbps: number; mbs: number; peakMbps: number; p90Mbps: number; steadyStability: string; samples: number[] };
       upload: { mbps: number; mbs: number; peakMbps: number; samples: number[] };
-      latency: { idleMedianMs: number; idleMinMs: number; idleP95Ms: number; jitterMs: number; lossPct: number; loadedMedianMs: number; bloatDeltaMs: number; bloatGrade: string };
+      latency: {
+        idleMedianMs: number;
+        idleMinMs: number;
+        idleP95Ms: number;
+        jitterMs: number;
+        lossPct: number;
+        loadedMedianMs: number;
+        dlDeltaMs: number;
+        ulDeltaMs: number;
+        bloatDeltaMs: number;
+        bloatGrade: string;
+      };
       multiCdn: {
         cloudflareMbps: number;
         fastly: { mbps: number | null; ttfbMs: number | null; status: string };
@@ -495,21 +515,8 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       });
     });
 
-    type MiniTone = 'neutral' | 'good' | 'warn' | 'danger' | 'info';
-    const setMiniBadge = (el: HTMLElement | null, text: string, tone: MiniTone) => {
-      if (!el) return;
-      el.textContent = text;
-      const toneCls =
-        tone === 'good'
-          ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
-          : tone === 'warn'
-            ? 'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300'
-            : tone === 'danger'
-              ? 'border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300'
-              : tone === 'info'
-                ? 'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
-      el.className = `inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${toneCls}`;
+    const setMiniBadge = (el: HTMLElement | null, text: string, tone: BadgeTone) => {
+      setStatusBadge(el, text, tone, 'rounded-full px-2 py-0.5 text-[10px] font-semibold');
     };
 
     const setActionButtonsDisabled = (disabled: boolean) => {
@@ -574,21 +581,6 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       dlArea?.setAttribute('d', dlPaths.area);
       ulLine?.setAttribute('d', ulPaths.line);
       ulArea?.setAttribute('d', ulPaths.area);
-    };
-
-    const linkAbort = (parentSignal: AbortSignal, timeoutMs: number) => {
-      const controller = new AbortController();
-      const onParentAbort = () => controller.abort(parentSignal.reason);
-      if (parentSignal.aborted) controller.abort(parentSignal.reason);
-      else parentSignal.addEventListener('abort', onParentAbort, { once: true });
-      const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
-      return {
-        signal: controller.signal,
-        cleanup: () => {
-          clearTimeout(timer);
-          parentSignal.removeEventListener('abort', onParentAbort);
-        },
-      };
     };
 
     const fetchSpeedEdgeTrace = async (parentSignal: AbortSignal): Promise<{ colo: string; country: string; tls: string }> => {
@@ -664,7 +656,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       return { median, avg, min, p95, jitter };
     };
 
-    const analyzeSustainedStability = (samples: number[]): { label: string; tone: MiniTone } => {
+    const analyzeSustainedStability = (samples: number[]): { label: string; tone: BadgeTone } => {
       if (samples.length < 6) {
         return { label: '持久稳态：样本不足', tone: 'neutral' };
       }
@@ -854,13 +846,13 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
         const dlStreamCount = mode === 'multi' ? 4 : 1;
         const dlChunkBytes =
-          probeMbps < 15
+          probeMbps < 20
             ? 1 * 1024 * 1024
             : probeMbps < 65
-              ? 3 * 1024 * 1024
-              : probeMbps < 180
-                ? 6 * 1024 * 1024
-                : 12 * 1024 * 1024;
+              ? 2 * 1024 * 1024
+              : probeMbps < 160
+                ? 4 * 1024 * 1024
+                : 8 * 1024 * 1024;
 
         const dlWindowMs = isEndurance ? 14000 : 4500;
         const dlMaxBytesCap = isEndurance ? 256 * 1024 * 1024 : 96 * 1024 * 1024;
@@ -872,7 +864,11 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         let dlWarmupAt = dlStart + 400;
         let lastSampleBytes = 0;
         let lastSampleAt = dlStart;
-        const loadedRtts: number[] = [];
+        let plateauEndBytes = 0;
+        let plateauEndAt = 0;
+        let activeDlWorkers = dlStreamCount;
+        const dlLoadedRtts: number[] = [];
+        const ulLoadedRtts: number[] = [];
 
         const sampleDlTimer = setInterval(() => {
           const now = performance.now();
@@ -888,8 +884,10 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
             dlWarmupMarked = true;
           }
 
-          if (dBytes > 0) {
+          if (dBytes > 0 && activeDlWorkers === dlStreamCount && now - dlStart <= dlWindowMs - 60) {
             dlSamples.push(instMbps);
+            plateauEndBytes = dlWindowBytes;
+            plateauEndAt = now;
             renderWaveforms();
             if (liveRate) liveRate.textContent = `下载瞬时：${formatMbps(instMbps)} Mbps`;
           }
@@ -900,36 +898,40 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         const dlPingTimer = setInterval(() => {
           if (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs) {
             runSinglePing(parentSignal).then((r) => {
-              if (r) loadedRtts.push(r.rtt);
+              if (r) dlLoadedRtts.push(r.rtt);
             });
           }
         }, 520);
 
         const downloadWorker = async (workerIdx: number) => {
           let round = 0;
-          while (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs && dlWindowBytes < dlMaxBytesCap) {
-            round += 1;
-            const linked = linkAbort(parentSignal, 8500);
-            try {
-              const res = await fetch(
-                `https://speed.cloudflare.com/__down?bytes=${dlChunkBytes}&w=${workerIdx}&r=${round}&t=${Date.now()}`,
-                { cache: 'no-store', signal: linked.signal },
-              );
-              if (!res.ok || !res.body) break;
-              const reader = res.body.getReader();
-              while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                if (value) {
-                  dlWindowBytes += value.byteLength;
-                  totalBytesTransferred += value.byteLength;
+          try {
+            while (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs && dlWindowBytes < dlMaxBytesCap) {
+              round += 1;
+              const linked = linkAbort(parentSignal, 10000);
+              try {
+                const res = await fetch(
+                  `https://speed.cloudflare.com/__down?bytes=${dlChunkBytes}&w=${workerIdx}&r=${round}&t=${Date.now()}`,
+                  { cache: 'no-store', signal: linked.signal },
+                );
+                if (!res.ok || !res.body) break;
+                const reader = res.body.getReader();
+                while (true) {
+                  const { value, done } = await reader.read();
+                  if (done) break;
+                  if (value) {
+                    dlWindowBytes += value.byteLength;
+                    totalBytesTransferred += value.byteLength;
+                  }
                 }
+              } catch {
+                break;
+              } finally {
+                linked.cleanup();
               }
-            } catch {
-              break;
-            } finally {
-              linked.cleanup();
             }
+          } finally {
+            activeDlWorkers = Math.max(0, activeDlWorkers - 1);
           }
         };
 
@@ -940,12 +942,25 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         if (parentSignal.aborted) throw new Error('aborted');
 
         const dlEnd = performance.now();
-        const steadyElapsedSec = dlWarmupMarked
-          ? Math.max(0.4, (dlEnd - dlWarmupAt) / 1000)
-          : Math.max(0.4, (dlEnd - dlStart) / 1000);
-        const steadyBytes = dlWarmupMarked ? dlWindowBytes - dlWarmupBytes : dlWindowBytes;
+        const plateauElapsedSec =
+          dlWarmupMarked && plateauEndAt > dlWarmupAt ? (plateauEndAt - dlWarmupAt) / 1000 : 0;
+        const usePlateau = plateauElapsedSec >= 1.0 && plateauEndBytes > dlWarmupBytes;
+        const steadyElapsedSec = usePlateau
+          ? plateauElapsedSec
+          : dlWarmupMarked
+            ? Math.max(0.4, (dlEnd - dlWarmupAt) / 1000)
+            : Math.max(0.4, (dlEnd - dlStart) / 1000);
+        const steadyBytes = usePlateau
+          ? plateauEndBytes - dlWarmupBytes
+          : dlWarmupMarked
+            ? dlWindowBytes - dlWarmupBytes
+            : dlWindowBytes;
         const dlMbps = (steadyBytes * 8) / steadyElapsedSec / 1e6;
-        const dlPeakMbps = dlSamples.length > 0 ? Math.max(dlMbps, ...dlSamples) : dlMbps;
+        const sortedDl = [...dlSamples].sort((a, b) => a - b);
+        const dlP90Mbps = sortedDl.length > 0
+          ? sortedDl[Math.min(sortedDl.length - 1, Math.floor(sortedDl.length * 0.9))]
+          : dlMbps;
+        const dlPeakMbps = dlSamples.length > 0 ? Math.max(dlMbps, dlP90Mbps, ...dlSamples) : dlMbps;
         const dlMBs = dlMbps / 8;
 
         const stability = analyzeSustainedStability(dlSamples);
@@ -953,7 +968,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
         updateTotalMeta();
         setMetricHtmlSafe(dlVal, formatMbps(dlMbps), 'Mbps');
-        if (dlSub) dlSub.textContent = `等效 ${dlMBs.toFixed(1)} MB/s · 峰值 ${formatMbps(dlPeakMbps)} Mbps`;
+        if (dlSub) dlSub.textContent = `等效 ${dlMBs.toFixed(1)} MB/s · P90 ${formatMbps(dlP90Mbps)} / 峰 ${formatMbps(dlPeakMbps)}`;
         if (cdnCfVal) cdnCfVal.textContent = `${formatMbps(dlMbps)} Mbps`;
         setMiniBadge(cdnCfBadge, dlMbps >= 25 ? '基准达标' : '偏慢', dlMbps >= 25 ? 'good' : 'warn');
         if (cdnCfSub) {
@@ -979,7 +994,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         const ulPingTimer = setInterval(() => {
           if (!parentSignal.aborted && performance.now() - ulStart < ulWindowMs) {
             runSinglePing(parentSignal).then((r) => {
-              if (r) loadedRtts.push(r.rtt);
+              if (r) ulLoadedRtts.push(r.rtt);
             });
           }
         }, 520);
@@ -1099,10 +1114,19 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
           cdnVerdictEl.textContent = '已关闭同步跨 CDN 对照（本次未额外下载 Fastly / Gcore）';
         }
 
-        // Bufferbloat & Scenario Grading using median RTT
-        const loadedStats = computeLatencyStats(loadedRtts);
-        const loadedMedian = loadedRtts.length > 0 ? loadedStats.median : idleStats.median;
-        const deltaMs = idleRtts.length > 0 && loadedRtts.length > 0 ? Math.max(0, loadedMedian - idleStats.median) : 0;
+        // Directional Bufferbloat & Scenario Grading using median RTT
+        const combinedLoadedRtts = [...dlLoadedRtts, ...ulLoadedRtts];
+        const loadedStats = computeLatencyStats(combinedLoadedRtts);
+        const dlLoadedStats = computeLatencyStats(dlLoadedRtts);
+        const ulLoadedStats = computeLatencyStats(ulLoadedRtts);
+        const loadedMedian = combinedLoadedRtts.length > 0 ? loadedStats.median : idleStats.median;
+        const dlDeltaMs = idleRtts.length > 0 && dlLoadedRtts.length > 0 ? Math.max(0, dlLoadedStats.median - idleStats.median) : 0;
+        const ulDeltaMs = idleRtts.length > 0 && ulLoadedRtts.length > 0 ? Math.max(0, ulLoadedStats.median - idleStats.median) : 0;
+        const deltaMs = Math.max(
+          dlDeltaMs,
+          ulDeltaMs,
+          idleRtts.length > 0 && combinedLoadedRtts.length > 0 ? Math.max(0, loadedMedian - idleStats.median) : 0,
+        );
 
         let bloatGrade = 'A';
         if (deltaMs < 15) bloatGrade = 'A+';
@@ -1113,7 +1137,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
         setMetricHtmlSafe(loadedVal, `${Math.round(loadedMedian)}`, 'ms');
         if (bloatSub) {
-          bloatSub.textContent = `Bufferbloat ${bloatGrade} 级（满载 +${Math.round(deltaMs)} ms）`;
+          bloatSub.textContent = `Bufferbloat ${bloatGrade} · 下+${Math.round(dlDeltaMs)} / 上+${Math.round(ulDeltaMs)} ms`;
         }
 
         // Practical Grades
@@ -1172,9 +1196,9 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
           mode,
           durationMode,
           edge: { colo: edgeColo || '-', country: edgeCountry || '-', tls: edgeTls || 'TLS', tcpMinRttMs: tcpMinRtt, tcpRetrans },
-          download: { mbps: Number(dlMbps.toFixed(2)), mbs: Number(dlMBs.toFixed(2)), peakMbps: Number(dlPeakMbps.toFixed(2)), steadyStability: stability.label, samples: dlSamples.map((v) => Number(v.toFixed(2))) },
+          download: { mbps: Number(dlMbps.toFixed(2)), mbs: Number(dlMBs.toFixed(2)), peakMbps: Number(dlPeakMbps.toFixed(2)), p90Mbps: Number(dlP90Mbps.toFixed(2)), steadyStability: stability.label, samples: dlSamples.map((v) => Number(v.toFixed(2))) },
           upload: { mbps: Number(ulMbps.toFixed(2)), mbs: Number(ulMBs.toFixed(2)), peakMbps: Number(Math.max(ulMbps, ulPeakMbps).toFixed(2)), samples: ulSamples.map((v) => Number(v.toFixed(2))) },
-          latency: { idleMedianMs: Math.round(idleStats.median), idleMinMs: Math.round(idleStats.min), idleP95Ms: Math.round(idleStats.p95), jitterMs: Number(idleStats.jitter.toFixed(1)), lossPct, loadedMedianMs: Math.round(loadedMedian), bloatDeltaMs: Math.round(deltaMs), bloatGrade },
+          latency: { idleMedianMs: Math.round(idleStats.median), idleMinMs: Math.round(idleStats.min), idleP95Ms: Math.round(idleStats.p95), jitterMs: Number(idleStats.jitter.toFixed(1)), lossPct, loadedMedianMs: Math.round(loadedMedian), dlDeltaMs: Math.round(dlDeltaMs), ulDeltaMs: Math.round(ulDeltaMs), bloatDeltaMs: Math.round(deltaMs), bloatGrade },
           multiCdn: {
             cloudflareMbps: Number(dlMbps.toFixed(2)),
             fastly: { mbps: fastlyResult ? Number(fastlyResult.mbps.toFixed(2)) : null, ttfbMs: fastlyResult?.ttfbMs ?? null, status: cdnFastlyBadge?.textContent || '-' },
@@ -1186,12 +1210,12 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         };
 
         latestSpeedReport = [
-          `[tutunetwork.blog 专业全速测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'} · ${isEndurance ? '22s耐力' : '10s标准'}]`,
+          `[tutunetwork.blog 实验室级全速测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'} · ${isEndurance ? '22s耐力' : '10s标准'}]`,
           `测速节点: Cloudflare ${edgeColo || '未知'} (${edgeCountry || '-'} | ${edgeTls || 'TLS'})`,
-          `下载带宽: ${formatMbps(dlMbps)} Mbps (${dlMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(dlPeakMbps)} Mbps | ${stability.label})`,
+          `下载带宽: ${formatMbps(dlMbps)} Mbps (${dlMBs.toFixed(1)} MB/s | P90 ${formatMbps(dlP90Mbps)} | 峰值 ${formatMbps(dlPeakMbps)} Mbps | ${stability.label})`,
           `上传带宽: ${formatMbps(ulMbps)} Mbps (${ulMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(Math.max(ulMbps, ulPeakMbps))} Mbps)`,
           `空载延迟: ${Math.round(idleStats.median)} ms (最小 ${Math.round(idleStats.min)} ms · P95 ${Math.round(idleStats.p95)} ms · 抖动 ${idleStats.jitter.toFixed(1)} ms · 丢包 ${lossPct}%)`,
-          `满载膨胀: ${Math.round(loadedMedian)} ms (+${Math.round(deltaMs)} ms · Bufferbloat ${bloatGrade} 级)`,
+          `满载膨胀: ${Math.round(loadedMedian)} ms (Bufferbloat ${bloatGrade} 级 · 下行 +${Math.round(dlDeltaMs)}ms / 上行 +${Math.round(ulDeltaMs)}ms)`,
           `跨网 CDN: Cloudflare ${formatMbps(dlMbps)} Mbps | Fastly ${fastlyResult ? formatMbps(fastlyResult.mbps) + ' Mbps' : '跳过/超时'} | Gcore ${gcoreResult ? formatMbps(gcoreResult.mbps) + ' Mbps' : '跳过/超时'}`,
           `实用评级: ${gradeStream?.textContent || '-'} | 1GB 耗时 ${gradeFile?.textContent || '-'} | 总流量 ${totalMbNum} MB`,
         ].join('\n');
@@ -1210,37 +1234,6 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         runController = null;
         setRunUiState(false);
       }
-    };
-
-    const triggerBlobDownload = (blob: Blob, filename: string) => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    };
-
-    const formatTimestampSlug = () => {
-      const d = new Date();
-      const pad = (n: number) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-    };
-
-    const drawRoundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
     };
 
     const exportPngScorecard = () => {
@@ -1273,10 +1266,10 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
       // 4 KPI boxes
       const kpis = [
-        { title: 'DOWNLOAD 下载', val: `${formatMbps(t.download.mbps)} Mbps`, sub: `${t.download.mbs} MB/s · 峰值 ${formatMbps(t.download.peakMbps)}`, color: '#34d399' },
+        { title: 'DOWNLOAD 下载', val: `${formatMbps(t.download.mbps)} Mbps`, sub: `${t.download.mbs} MB/s · P90 ${formatMbps(t.download.p90Mbps)}`, color: '#34d399' },
         { title: 'UPLOAD 上传', val: `${formatMbps(t.upload.mbps)} Mbps`, sub: `${t.upload.mbs} MB/s · 峰值 ${formatMbps(t.upload.peakMbps)}`, color: '#818cf8' },
         { title: 'IDLE PING 空载延迟', val: `${t.latency.idleMedianMs} ms`, sub: `抖动 ${t.latency.jitterMs}ms · P95 ${t.latency.idleP95Ms}ms · 丢包 ${t.latency.lossPct}%`, color: '#38bdf8' },
-        { title: 'BUFFERBLOAT 满载', val: `${t.latency.loadedMedianMs} ms`, sub: `${t.latency.bloatGrade} 级 · 满载 +${t.latency.bloatDeltaMs} ms`, color: '#fbbf24' },
+        { title: 'BUFFERBLOAT 满载', val: `${t.latency.loadedMedianMs} ms`, sub: `${t.latency.bloatGrade} 级 · 下 +${t.latency.dlDeltaMs} / 上 +${t.latency.ulDeltaMs} ms`, color: '#fbbf24' },
       ];
 
       kpis.forEach((k, idx) => {
