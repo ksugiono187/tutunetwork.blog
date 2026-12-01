@@ -1,0 +1,892 @@
+---
+import { Activity, Copy, Gauge, Play, Square, Wifi, Zap } from '@lucide/astro';
+---
+
+<section
+  id="speed-test"
+  class="mb-12 scroll-mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-8"
+  aria-labelledby="speed-test-heading"
+>
+  <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="max-w-2xl">
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <Gauge class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>真实吞吐压测 · 空载/满载延迟与 Bufferbloat 评估</span>
+      </div>
+      <h2 id="speed-test-heading" class="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        专业代理与链路全速测速仪（下载 / 上传 / 抖动 / 延迟膨胀）
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        直连您当前网络/代理就近接入的 Cloudflare 边缘 PoP 节点，实测稳态与峰值带宽、空载/满载队列延迟（Bufferbloat）及丢包率；支持「4x 多线并发」测节点极限带宽，或「1x 单线程」还原 4K 流媒体与单文件拉取体验。若测出晚高峰掉速、高抖动或丢包严重，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选低延迟 IEPL/IPLC 专线方案。
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-2.5 lg:items-end">
+      <div
+        class="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1 text-xs"
+        role="group"
+        aria-label="测速并发模式选择"
+      >
+        <button
+          type="button"
+          data-speed-mode="multi"
+          aria-pressed="true"
+          class="cursor-pointer rounded-lg bg-[var(--accent)] px-3 py-1.5 font-semibold text-white transition-colors"
+        >
+          4x 多线并发（测极限）
+        </button>
+        <button
+          type="button"
+          data-speed-mode="single"
+          aria-pressed="false"
+          class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+        >
+          1x 单线程（测单流）
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          id="speed-run-btn"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+        >
+          <Play id="speed-run-icon-play" class="h-3.5 w-3.5" aria-hidden="true" />
+          <Square id="speed-run-icon-stop" class="hidden h-3.5 w-3.5" aria-hidden="true" />
+          <span>开始专业测速</span>
+        </button>
+        <button
+          type="button"
+          id="speed-copy-btn"
+          disabled
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>复制测速报告</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Stage Telemetry & Progress Bar -->
+  <div class="mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex min-w-0 items-center gap-2">
+        <span
+          id="speed-stage-dot"
+          class="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--text-muted)]/50"
+          aria-hidden="true"
+        ></span>
+        <span id="speed-stage-text" class="truncate font-semibold text-[var(--text-primary)]">
+          就绪：点击「开始专业测速」启动约 12 秒全栈吞吐与延迟压测（不自动消耗流量）
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--text-muted)]">
+        <span id="speed-pop-pill">测速节点：待分配</span>
+        <span id="speed-live-rate" class="font-bold text-[var(--text-primary)]">瞬时：-- Mbps</span>
+      </div>
+    </div>
+
+    <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+      <div
+        id="speed-progress-fill"
+        class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 transition-[width] duration-200"
+      ></div>
+    </div>
+  </div>
+
+  <!-- 4 Core Speed Metrics -->
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-secondary)]">01 · 下载速率</span>
+          <span class="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            DL
+          </span>
+        </div>
+        <div id="speed-dl-val" class="mt-2 font-mono text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          -- <span class="text-xs font-semibold text-[var(--text-muted)]">Mbps</span>
+        </div>
+      </div>
+      <div id="speed-dl-sub" class="mt-2.5 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)]">
+        等效 -- MB/s · 峰值 -- Mbps
+      </div>
+    </article>
+
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-secondary)]">02 · 上传速率</span>
+          <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+            UL
+          </span>
+        </div>
+        <div id="speed-ul-val" class="mt-2 font-mono text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          -- <span class="text-xs font-semibold text-[var(--text-muted)]">Mbps</span>
+        </div>
+      </div>
+      <div id="speed-ul-sub" class="mt-2.5 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)]">
+        等效 -- MB/s · 峰值 -- Mbps
+      </div>
+    </article>
+
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-secondary)]">03 · 空载延迟</span>
+          <Wifi class="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+        </div>
+        <div id="speed-ping-val" class="mt-2 font-mono text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          -- <span class="text-xs font-semibold text-[var(--text-muted)]">ms</span>
+        </div>
+      </div>
+      <div id="speed-ping-sub" class="mt-2.5 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)]">
+        抖动 -- ms · 丢包 --%
+      </div>
+    </article>
+
+    <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[var(--text-secondary)]">04 · 满载膨胀</span>
+          <Zap class="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+        </div>
+        <div id="speed-loaded-val" class="mt-2 font-mono text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          -- <span class="text-xs font-semibold text-[var(--text-muted)]">ms</span>
+        </div>
+      </div>
+      <div id="speed-bloat-sub" class="mt-2.5 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)]">
+        Bufferbloat 评级：待评估
+      </div>
+    </article>
+  </div>
+
+  <!-- Real-Time SVG Speed Curve -->
+  <div class="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+        <Activity class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+        <span>实时带宽波动波形图</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-muted)]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>下载 Mbps
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-indigo-500"></span>上传 Mbps
+        </span>
+        <span id="speed-transfer-meta" class="font-mono">总流量：0.0 MB</span>
+      </div>
+    </div>
+
+    <div class="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-2">
+      <svg
+        id="speed-chart-svg"
+        viewBox="0 0 640 120"
+        class="h-28 w-full select-none"
+        role="img"
+        aria-label="下载与上传带宽实时波动折线图"
+      >
+        <defs>
+          <linearGradient id="speed-dl-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="speed-ul-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#6366f1" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="30" x2="640" y2="30" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+        <line x1="0" y1="60" x2="640" y2="60" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+        <line x1="0" y1="90" x2="640" y2="90" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+        <text id="speed-chart-max" x="6" y="14" fill="currentColor" opacity="0.45" font-size="10" font-family="monospace">
+          -- Mbps
+        </text>
+        <path id="speed-dl-area" d="" fill="url(#speed-dl-grad)" />
+        <path id="speed-dl-line" d="" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path id="speed-ul-area" d="" fill="url(#speed-ul-grad)" />
+        <path id="speed-ul-line" d="" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div
+        id="speed-chart-empty"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[var(--text-muted)]"
+      >
+        点击上方「开始专业测速」后，将按采样窗口实时绘制下载与上传吞吐曲线
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Scenario Readiness Cards -->
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+      <div class="text-[11px] font-semibold text-[var(--text-muted)]">流媒体画质承接</div>
+      <div id="speed-grade-stream" class="mt-1 text-sm font-bold text-[var(--text-primary)]">待测速评估</div>
+      <div id="speed-grade-stream-sub" class="mt-0.5 text-[11px] text-[var(--text-muted)]">YouTube / Netflix 4K-8K 带宽余裕</div>
+    </div>
+
+    <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+      <div class="text-[11px] font-semibold text-[var(--text-muted)]">1GB 大文件拉取耗时</div>
+      <div id="speed-grade-file" class="mt-1 text-sm font-bold text-[var(--text-primary)]">待测速评估</div>
+      <div id="speed-grade-file-sub" class="mt-0.5 text-[11px] text-[var(--text-muted)]">按实测稳态下载吞吐换算</div>
+    </div>
+
+    <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+      <div class="text-[11px] font-semibold text-[var(--text-muted)]">语音 / 远程 / 游戏稳态</div>
+      <div id="speed-grade-rtc" class="mt-1 text-sm font-bold text-[var(--text-primary)]">待测速评估</div>
+      <div id="speed-grade-rtc-sub" class="mt-0.5 text-[11px] text-[var(--text-muted)]">综合空载抖动与丢包率</div>
+    </div>
+
+    <div class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+      <div class="text-[11px] font-semibold text-[var(--text-muted)]">边缘 PoP 与 TCP 指标</div>
+      <div id="speed-grade-tcp" class="mt-1 text-sm font-bold text-[var(--text-primary)]">待测速评估</div>
+      <div id="speed-grade-tcp-sub" class="mt-0.5 text-[11px] text-[var(--text-muted)]">读取 Server-Timing 边缘内核 RTT</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSpeedTestTool() {
+    const runBtn = document.getElementById('speed-run-btn') as HTMLButtonElement | null;
+    const copyBtn = document.getElementById('speed-copy-btn') as HTMLButtonElement | null;
+    const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-speed-mode]'));
+
+    const playIcon = document.getElementById('speed-run-icon-play');
+    const stopIcon = document.getElementById('speed-run-icon-stop');
+    const stageDot = document.getElementById('speed-stage-dot');
+    const stageText = document.getElementById('speed-stage-text');
+    const popPill = document.getElementById('speed-pop-pill');
+    const liveRate = document.getElementById('speed-live-rate');
+    const progressFill = document.getElementById('speed-progress-fill');
+
+    const dlVal = document.getElementById('speed-dl-val');
+    const dlSub = document.getElementById('speed-dl-sub');
+    const ulVal = document.getElementById('speed-ul-val');
+    const ulSub = document.getElementById('speed-ul-sub');
+    const pingVal = document.getElementById('speed-ping-val');
+    const pingSub = document.getElementById('speed-ping-sub');
+    const loadedVal = document.getElementById('speed-loaded-val');
+    const bloatSub = document.getElementById('speed-bloat-sub');
+
+    const dlLine = document.getElementById('speed-dl-line');
+    const dlArea = document.getElementById('speed-dl-area');
+    const ulLine = document.getElementById('speed-ul-line');
+    const ulArea = document.getElementById('speed-ul-area');
+    const chartMaxEl = document.getElementById('speed-chart-max');
+    const chartEmptyEl = document.getElementById('speed-chart-empty');
+    const transferMeta = document.getElementById('speed-transfer-meta');
+
+    const gradeStream = document.getElementById('speed-grade-stream');
+    const gradeStreamSub = document.getElementById('speed-grade-stream-sub');
+    const gradeFile = document.getElementById('speed-grade-file');
+    const gradeFileSub = document.getElementById('speed-grade-file-sub');
+    const gradeRtc = document.getElementById('speed-grade-rtc');
+    const gradeRtcSub = document.getElementById('speed-grade-rtc-sub');
+    const gradeTcp = document.getElementById('speed-grade-tcp');
+    const gradeTcpSub = document.getElementById('speed-grade-tcp-sub');
+
+    if (!runBtn || runBtn.dataset.bound === 'true') return;
+    runBtn.dataset.bound = 'true';
+
+    let mode: 'multi' | 'single' = 'multi';
+    let running = false;
+    let runController: AbortController | null = null;
+    let latestSpeedReport = '';
+
+    const setMetricHtmlSafe = (el: HTMLElement | null, mainNumber: string, unit: string) => {
+      if (!el) return;
+      const unitSpan = document.createElement('span');
+      unitSpan.className = 'text-xs font-semibold text-[var(--text-muted)]';
+      unitSpan.textContent = ` ${unit}`;
+      el.replaceChildren(document.createTextNode(mainNumber), unitSpan);
+    };
+
+    const setRunUiState = (active: boolean) => {
+      const btnText = runBtn.querySelector('span');
+      if (active) {
+        if (btnText) btnText.textContent = '停止测速';
+        runBtn.className =
+          'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-rose-700 sm:text-sm';
+        playIcon?.classList.add('hidden');
+        stopIcon?.classList.remove('hidden');
+        if (stageDot) stageDot.className = 'h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500';
+      } else {
+        if (btnText) btnText.textContent = '开始专业测速';
+        runBtn.className =
+          'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:text-sm';
+        playIcon?.classList.remove('hidden');
+        stopIcon?.classList.add('hidden');
+        if (stageDot) stageDot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500';
+      }
+    };
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (running) return;
+        const selected = btn.dataset.speedMode === 'single' ? 'single' : 'multi';
+        mode = selected;
+        modeButtons.forEach((b) => {
+          const isMatch = b.dataset.speedMode === selected;
+          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          b.className = isMatch
+            ? 'cursor-pointer rounded-lg bg-[var(--accent)] px-3 py-1.5 font-semibold text-white transition-colors'
+            : 'cursor-pointer rounded-lg px-3 py-1.5 font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]';
+        });
+      });
+    });
+
+    const formatMbps = (mbps: number): string => {
+      if (mbps >= 100) return mbps.toFixed(0);
+      if (mbps >= 10) return mbps.toFixed(1);
+      return mbps.toFixed(2);
+    };
+
+    const formatDuration = (sec: number): string => {
+      if (!Number.isFinite(sec) || sec <= 0) return '--';
+      if (sec < 60) return `约 ${Math.round(sec)} 秒`;
+      const mins = Math.floor(sec / 60);
+      const rem = Math.round(sec % 60);
+      return rem > 0 ? `约 ${mins} 分 ${rem} 秒` : `约 ${mins} 分钟`;
+    };
+
+    const dlSamples: number[] = [];
+    const ulSamples: number[] = [];
+
+    const renderWaveforms = () => {
+      const hasData = dlSamples.length > 0 || ulSamples.length > 0;
+      if (chartEmptyEl) {
+        chartEmptyEl.classList.toggle('hidden', hasData);
+      }
+      if (!hasData) {
+        dlLine?.setAttribute('d', '');
+        dlArea?.setAttribute('d', '');
+        ulLine?.setAttribute('d', '');
+        ulArea?.setAttribute('d', '');
+        if (chartMaxEl) chartMaxEl.textContent = '-- Mbps';
+        return;
+      }
+
+      const maxVal = Math.max(10, ...dlSamples, ...ulSamples) * 1.15;
+      if (chartMaxEl) chartMaxEl.textContent = `${formatMbps(maxVal)} Mbps`;
+
+      const buildPaths = (series: number[], xStart: number, xWidth: number) => {
+        if (series.length === 0) return { line: '', area: '' };
+        const pts = series.map((val, idx) => {
+          const ratio = series.length === 1 ? 0.5 : idx / (series.length - 1);
+          const x = xStart + ratio * xWidth;
+          const y = 112 - Math.min(1, val / maxVal) * 96;
+          return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+        });
+        if (pts.length === 1) {
+          pts.push({ x: Number((xStart + xWidth * 0.25).toFixed(1)), y: pts[0].y });
+        }
+        const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+        const area = `${line} L ${pts[pts.length - 1].x} 114 L ${pts[0].x} 114 Z`;
+        return { line, area };
+      };
+
+      const dlPaths = buildPaths(dlSamples, 4, 308);
+      const ulPaths = buildPaths(ulSamples, 326, 308);
+      dlLine?.setAttribute('d', dlPaths.line);
+      dlArea?.setAttribute('d', dlPaths.area);
+      ulLine?.setAttribute('d', ulPaths.line);
+      ulArea?.setAttribute('d', ulPaths.area);
+    };
+
+    const linkAbort = (parentSignal: AbortSignal, timeoutMs: number) => {
+      const controller = new AbortController();
+      const onParentAbort = () => controller.abort(parentSignal.reason);
+      if (parentSignal.aborted) controller.abort(parentSignal.reason);
+      else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+      const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
+      return {
+        signal: controller.signal,
+        cleanup: () => {
+          clearTimeout(timer);
+          parentSignal.removeEventListener('abort', onParentAbort);
+        },
+      };
+    };
+
+    const fetchSpeedEdgeTrace = async (parentSignal: AbortSignal): Promise<{ colo: string; country: string; tls: string }> => {
+      const linked = linkAbort(parentSignal, 2600);
+      try {
+        const res = await fetch(`https://speed.cloudflare.com/cdn-cgi/trace?t=${Date.now()}`, {
+          cache: 'no-store',
+          signal: linked.signal,
+        });
+        if (!res.ok) return { colo: '', country: '', tls: '' };
+        const txt = await res.text();
+        const map: Record<string, string> = {};
+        txt.split('\n').forEach((line) => {
+          const idx = line.indexOf('=');
+          if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+        });
+        return {
+          colo: (map.colo || '').toUpperCase(),
+          country: (map.loc || '').toUpperCase(),
+          tls: map.tls || '',
+        };
+      } catch {
+        return { colo: '', country: '', tls: '' };
+      } finally {
+        linked.cleanup();
+      }
+    };
+
+    const runSinglePing = async (
+      parentSignal: AbortSignal,
+    ): Promise<{ rtt: number; minRttMs: number | null; retrans: number | null } | null> => {
+      const linked = linkAbort(parentSignal, 2600);
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}-${Math.random()}`, {
+          cache: 'no-store',
+          signal: linked.signal,
+        });
+        if (!res.ok) return null;
+        await res.arrayBuffer();
+        const rtt = performance.now() - t0;
+        const st = res.headers.get('server-timing') || '';
+        const minRttMatch = st.match(/min_rtt=(\d+)/);
+        const retransMatch = st.match(/retrans=(\d+)/);
+        return {
+          rtt,
+          minRttMs: minRttMatch ? Number(minRttMatch[1]) / 1000 : null,
+          retrans: retransMatch ? Number(retransMatch[1]) : null,
+        };
+      } catch {
+        return null;
+      } finally {
+        linked.cleanup();
+      }
+    };
+
+    const computeLatencyStats = (rtts: number[]) => {
+      if (rtts.length === 0) return { median: 0, avg: 0, min: 0, p95: 0, jitter: 0 };
+      const sorted = [...rtts].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const min = sorted[0];
+      const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+      // Trim extreme cold-dial spikes (>3.5x median) so consecutive jitter reflects steady-state link stability
+      const clean = rtts.length >= 4 ? rtts.filter((v) => v <= median * 3.5) : rtts;
+      const jitterSeries = clean.length >= 2 ? clean : rtts;
+      let jitterSum = 0;
+      for (let i = 1; i < jitterSeries.length; i += 1) {
+        jitterSum += Math.abs(jitterSeries[i] - jitterSeries[i - 1]);
+      }
+      const jitter = jitterSeries.length > 1 ? jitterSum / (jitterSeries.length - 1) : 0;
+      const avg = jitterSeries.reduce((a, b) => a + b, 0) / jitterSeries.length;
+      return { median, avg, min, p95, jitter };
+    };
+
+    const runSpeedTest = async () => {
+      if (running && runController) {
+        runController.abort('user-stop');
+        return;
+      }
+
+      running = true;
+      runController = new AbortController();
+      const parentSignal = runController.signal;
+      setRunUiState(true);
+      if (copyBtn) copyBtn.disabled = true;
+
+      dlSamples.length = 0;
+      ulSamples.length = 0;
+      renderWaveforms();
+
+      let totalBytesTransferred = 0;
+      const updateTotalMeta = () => {
+        if (transferMeta) {
+          transferMeta.textContent = `总流量：${(totalBytesTransferred / (1024 * 1024)).toFixed(1)} MB`;
+        }
+      };
+      updateTotalMeta();
+
+      setMetricHtmlSafe(dlVal, '--', 'Mbps');
+      setMetricHtmlSafe(ulVal, '--', 'Mbps');
+      setMetricHtmlSafe(pingVal, '--', 'ms');
+      setMetricHtmlSafe(loadedVal, '--', 'ms');
+      if (dlSub) dlSub.textContent = '等待下载压测...';
+      if (ulSub) ulSub.textContent = '等待上传压测...';
+      if (pingSub) pingSub.textContent = '采样空载 RTT 中...';
+      if (bloatSub) bloatSub.textContent = 'Bufferbloat 评级：等待满载样本';
+      if (progressFill) progressFill.style.width = '4%';
+
+      let edgeColo = '';
+      let edgeCountry = '';
+      let edgeTls = '';
+      let tcpMinRtt: number | null = null;
+      let tcpRetrans: number | null = null;
+
+      try {
+        // Phase 1: Edge PoP Trace + Idle Ping & Jitter (12 rounds, discard first 2 warmup rounds)
+        if (stageText) stageText.textContent = '01/03 · 正在采样 12 轮空载延迟、抖动与边缘节点信息...';
+        const tracePromise = fetchSpeedEdgeTrace(parentSignal).then((tr) => {
+          if (tr.colo) edgeColo = tr.colo;
+          if (tr.country) edgeCountry = tr.country;
+          if (tr.tls) edgeTls = tr.tls;
+          if (popPill && edgeColo) {
+            popPill.textContent = `测试边缘：${edgeColo}${edgeCountry ? ` (${edgeCountry})` : ''}`;
+          }
+        });
+
+        const idleRtts: number[] = [];
+        let idleFailures = 0;
+        const idleRounds = 12;
+
+        for (let i = 0; i < idleRounds; i += 1) {
+          if (parentSignal.aborted) throw new Error('aborted');
+          const res = await runSinglePing(parentSignal);
+          if (progressFill) progressFill.style.width = `${6 + Math.round(((i + 1) / idleRounds) * 14)}%`;
+          if (!res) {
+            idleFailures += 1;
+            continue;
+          }
+          if (res.minRttMs !== null) tcpMinRtt = res.minRttMs;
+          if (res.retrans !== null) tcpRetrans = res.retrans;
+          if (i >= 2) {
+            idleRtts.push(res.rtt);
+          }
+          if (idleRtts.length > 0) {
+            const st = computeLatencyStats(idleRtts);
+            setMetricHtmlSafe(pingVal, String(Math.round(st.median)), 'ms');
+            if (pingSub) pingSub.textContent = `最小 ${Math.round(st.min)}ms · 抖动 ${st.jitter.toFixed(1)}ms`;
+          }
+        }
+        await tracePromise;
+
+        const idleStats = computeLatencyStats(idleRtts);
+        const lossPct = Math.round((idleFailures / idleRounds) * 100);
+        if (idleRtts.length > 0) {
+          setMetricHtmlSafe(pingVal, String(Math.round(idleStats.median)), 'ms');
+          if (pingSub) {
+            pingSub.textContent = `最小 ${Math.round(idleStats.min)} · P95 ${Math.round(idleStats.p95)} · 抖动 ${idleStats.jitter.toFixed(1)}ms`;
+          }
+        } else {
+          setMetricHtmlSafe(pingVal, '超时', 'ms');
+          if (pingSub) pingSub.textContent = `丢包 ${lossPct}% · 请检查节点连通性`;
+        }
+
+        if (parentSignal.aborted) throw new Error('aborted');
+
+        // Phase 2: Adaptive Complete-Chunk Download + Concurrent Loaded Latency Probes
+        if (stageText) {
+          stageText.textContent = `02/03 · 正在执行 ${mode === 'multi' ? '4x 并发' : '1x 单线'}自适应下载测速与满载延迟采样...`;
+        }
+
+        let probeMbps = 25;
+        {
+          const probeLink = linkAbort(parentSignal, 2200);
+          const p0 = performance.now();
+          try {
+            const pr = await fetch(`https://speed.cloudflare.com/__down?bytes=1048576&t=${Date.now()}`, {
+              cache: 'no-store',
+              signal: probeLink.signal,
+            });
+            if (pr.ok) {
+              const pBuf = await pr.arrayBuffer();
+              totalBytesTransferred += pBuf.byteLength;
+              updateTotalMeta();
+              const sec = Math.max(0.03, (performance.now() - p0) / 1000);
+              probeMbps = (pBuf.byteLength * 8) / sec / 1e6;
+            }
+          } catch {
+            // fallback to default sizing
+          } finally {
+            probeLink.cleanup();
+          }
+        }
+
+        if (parentSignal.aborted) throw new Error('aborted');
+
+        const dlStreamCount = mode === 'multi' ? 4 : 1;
+        // ~1s chunk per stream so all active HTTP requests complete 200 cleanly with zero ERR_ABORTED
+        const dlChunkBytes =
+          probeMbps < 15
+            ? 1 * 1024 * 1024
+            : probeMbps < 65
+              ? 3 * 1024 * 1024
+              : probeMbps < 180
+                ? 6 * 1024 * 1024
+                : 12 * 1024 * 1024;
+
+        const dlWindowMs = 4500;
+        const dlMaxBytesCap = 96 * 1024 * 1024;
+        const dlStart = performance.now();
+        let dlWindowBytes = 0;
+        let dlWarmupBytes = 0;
+        let dlWarmupMarked = false;
+        let dlWarmupAt = dlStart + 400;
+        let lastSampleBytes = 0;
+        let lastSampleAt = dlStart;
+        const loadedRtts: number[] = [];
+
+        const sampleDlTimer = setInterval(() => {
+          const now = performance.now();
+          const dt = Math.max(0.05, (now - lastSampleAt) / 1000);
+          const dBytes = dlWindowBytes - lastSampleBytes;
+          const instMbps = (dBytes * 8) / dt / 1e6;
+          lastSampleBytes = dlWindowBytes;
+          lastSampleAt = now;
+
+          if (!dlWarmupMarked && now >= dlWarmupAt) {
+            dlWarmupBytes = dlWindowBytes;
+            dlWarmupAt = now;
+            dlWarmupMarked = true;
+          }
+
+          if (dBytes > 0) {
+            dlSamples.push(instMbps);
+            renderWaveforms();
+            if (liveRate) liveRate.textContent = `下载瞬时：${formatMbps(instMbps)} Mbps`;
+          }
+          const pct = 22 + Math.min(38, Math.round(((now - dlStart) / dlWindowMs) * 38));
+          if (progressFill) progressFill.style.width = `${pct}%`;
+        }, 250);
+
+        const dlPingTimer = setInterval(() => {
+          if (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs) {
+            runSinglePing(parentSignal).then((r) => {
+              if (r) loadedRtts.push(r.rtt);
+            });
+          }
+        }, 480);
+
+        const downloadWorker = async (workerIdx: number) => {
+          let round = 0;
+          while (!parentSignal.aborted && performance.now() - dlStart < dlWindowMs && dlWindowBytes < dlMaxBytesCap) {
+            round += 1;
+            const linked = linkAbort(parentSignal, 4000);
+            try {
+              const res = await fetch(
+                `https://speed.cloudflare.com/__down?bytes=${dlChunkBytes}&w=${workerIdx}&r=${round}&t=${Date.now()}`,
+                { cache: 'no-store', signal: linked.signal },
+              );
+              if (!res.ok || !res.body) break;
+              const reader = res.body.getReader();
+              while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                if (value) {
+                  dlWindowBytes += value.byteLength;
+                  totalBytesTransferred += value.byteLength;
+                }
+              }
+            } catch {
+              break;
+            } finally {
+              linked.cleanup();
+            }
+          }
+        };
+
+        await Promise.all(Array.from({ length: dlStreamCount }, (_, i) => downloadWorker(i)));
+        clearInterval(sampleDlTimer);
+        clearInterval(dlPingTimer);
+
+        if (parentSignal.aborted) throw new Error('aborted');
+
+        const dlEnd = performance.now();
+        const steadyElapsedSec = dlWarmupMarked
+          ? Math.max(0.4, (dlEnd - dlWarmupAt) / 1000)
+          : Math.max(0.4, (dlEnd - dlStart) / 1000);
+        const steadyBytes = dlWarmupMarked ? dlWindowBytes - dlWarmupBytes : dlWindowBytes;
+        const dlMbps = (steadyBytes * 8) / steadyElapsedSec / 1e6;
+        const dlPeakMbps = dlSamples.length > 0 ? Math.max(dlMbps, ...dlSamples) : dlMbps;
+        const dlMBs = dlMbps / 8;
+
+        updateTotalMeta();
+        setMetricHtmlSafe(dlVal, formatMbps(dlMbps), 'Mbps');
+        if (dlSub) dlSub.textContent = `等效 ${dlMBs.toFixed(1)} MB/s · 峰值 ${formatMbps(dlPeakMbps)} Mbps`;
+
+        // Phase 3: Adaptive Server-ACKed Upload + Loaded Latency Probes
+        if (stageText) {
+          stageText.textContent = `03/03 · 正在执行 ${mode === 'multi' ? '4x 并发' : '1x 单线'}上传测速与最终延迟膨胀统计...`;
+        }
+
+        const ulStreamCount = mode === 'multi' ? 3 : 1;
+        const ulChunkBytes = dlMbps < 15 ? 256 * 1024 : dlMbps < 80 ? 1024 * 1024 : 2 * 1024 * 1024;
+        const ulMaxBytesCap = 24 * 1024 * 1024;
+        const ulPayload = new Uint8Array(ulChunkBytes);
+        ulPayload.fill(0x5a);
+
+        const ulWindowMs = 4200;
+        const ulStart = performance.now();
+        let ulBytesDone = 0;
+        let ulPeakMbps = 0;
+
+        const ulPingTimer = setInterval(() => {
+          if (!parentSignal.aborted && performance.now() - ulStart < ulWindowMs) {
+            runSinglePing(parentSignal).then((r) => {
+              if (r) loadedRtts.push(r.rtt);
+            });
+          }
+        }, 480);
+
+        const uploadWorker = async () => {
+          while (!parentSignal.aborted && performance.now() - ulStart < ulWindowMs && ulBytesDone < ulMaxBytesCap) {
+            const cStart = performance.now();
+            const linked = linkAbort(parentSignal, 3600);
+            try {
+              const res = await fetch(`https://speed.cloudflare.com/__up?t=${Date.now()}-${Math.random()}`, {
+                method: 'POST',
+                body: ulPayload,
+                cache: 'no-store',
+                signal: linked.signal,
+              });
+              if (!res.ok) break;
+              await res.arrayBuffer();
+              const chunkSec = Math.max(0.03, (performance.now() - cStart) / 1000);
+              ulBytesDone += ulChunkBytes;
+              totalBytesTransferred += ulChunkBytes;
+              updateTotalMeta();
+
+              const totalUlSec = Math.max(0.15, (performance.now() - ulStart) / 1000);
+              const aggUlMbps = (ulBytesDone * 8) / totalUlSec / 1e6;
+              const chunkInstMbps = (ulChunkBytes * 8) / chunkSec / 1e6;
+              ulPeakMbps = Math.max(ulPeakMbps, aggUlMbps, chunkInstMbps);
+              ulSamples.push(aggUlMbps);
+              renderWaveforms();
+              if (liveRate) liveRate.textContent = `上传瞬时：${formatMbps(aggUlMbps)} Mbps`;
+              if (progressFill) {
+                const pct = 62 + Math.min(35, Math.round(((performance.now() - ulStart) / ulWindowMs) * 35));
+                progressFill.style.width = `${pct}%`;
+              }
+            } catch {
+              break;
+            } finally {
+              linked.cleanup();
+            }
+          }
+        };
+
+        await Promise.all(Array.from({ length: ulStreamCount }, () => uploadWorker()));
+        clearInterval(ulPingTimer);
+
+        if (parentSignal.aborted) throw new Error('aborted');
+
+        const ulElapsedSec = Math.max(0.25, (performance.now() - ulStart) / 1000);
+        const ulMbps = ulBytesDone > 0 ? (ulBytesDone * 8) / ulElapsedSec / 1e6 : 0;
+        const ulMBs = ulMbps / 8;
+
+        setMetricHtmlSafe(ulVal, formatMbps(ulMbps), 'Mbps');
+        if (ulSub) ulSub.textContent = `等效 ${ulMBs.toFixed(1)} MB/s · 峰值 ${formatMbps(Math.max(ulMbps, ulPeakMbps))} Mbps`;
+
+        // Bufferbloat & Scenario Grading using median RTT
+        const loadedStats = computeLatencyStats(loadedRtts);
+        const loadedMedian = loadedRtts.length > 0 ? loadedStats.median : idleStats.median;
+        const deltaMs = idleRtts.length > 0 && loadedRtts.length > 0 ? Math.max(0, loadedMedian - idleStats.median) : 0;
+
+        let bloatGrade = 'A';
+        if (deltaMs < 15) bloatGrade = 'A+';
+        else if (deltaMs < 40) bloatGrade = 'A';
+        else if (deltaMs < 90) bloatGrade = 'B';
+        else if (deltaMs < 180) bloatGrade = 'C';
+        else bloatGrade = 'D';
+
+        setMetricHtmlSafe(loadedVal, `${Math.round(loadedMedian)}`, 'ms');
+        if (bloatSub) {
+          bloatSub.textContent = `Bufferbloat ${bloatGrade} 级（满载 +${Math.round(deltaMs)} ms）`;
+        }
+
+        // Practical Grades
+        if (gradeStream && gradeStreamSub) {
+          if (dlMbps >= 80) {
+            gradeStream.textContent = '8K UHD 秒开无压力';
+            gradeStreamSub.textContent = `当前 ${formatMbps(dlMbps)} Mbps，多路 4K60 并发可稳定播放`;
+          } else if (dlMbps >= 25) {
+            gradeStream.textContent = '4K UHD 流畅播放';
+            gradeStreamSub.textContent = `满足 YouTube / Netflix 4K (≥25 Mbps) 码率`;
+          } else if (dlMbps >= 8) {
+            gradeStream.textContent = '1080p HD 高清流畅';
+            gradeStreamSub.textContent = '4K 高码率片源高峰期可能触发缓冲预加载';
+          } else {
+            gradeStream.textContent = '720p 基础浏览';
+            gradeStreamSub.textContent = '带宽偏紧，建议测速换线或排查代理分流';
+          }
+        }
+
+        if (gradeFile && gradeFileSub) {
+          const secFor1Gb = dlMBs > 0.05 ? 1024 / dlMBs : Infinity;
+          gradeFile.textContent = formatDuration(secFor1Gb);
+          gradeFileSub.textContent = `稳态约 ${dlMBs.toFixed(1)} MB/s（100MB 耗时${formatDuration(102.4 / Math.max(0.05, dlMBs))}）`;
+        }
+
+        if (gradeRtc && gradeRtcSub) {
+          if (lossPct > 2 || idleStats.jitter > 45) {
+            gradeRtc.textContent = '抖动/丢包偏高';
+            gradeRtcSub.textContent = `抖动 ${idleStats.jitter.toFixed(1)}ms · 丢包 ${lossPct}%，会议/游戏易卡顿`;
+          } else if (idleStats.median < 90 && idleStats.jitter < 15) {
+            gradeRtc.textContent = '极佳 · 低抖动电竞级';
+            gradeRtcSub.textContent = `延迟 ${Math.round(idleStats.median)}ms · 抖动 ${idleStats.jitter.toFixed(1)}ms · 丢包 ${lossPct}%`;
+          } else {
+            gradeRtc.textContent = '良好 · 满足语音与开发';
+            gradeRtcSub.textContent = `延迟 ${Math.round(idleStats.median)}ms · 抖动 ${idleStats.jitter.toFixed(1)}ms · 丢包 ${lossPct}%`;
+          }
+        }
+
+        if (gradeTcp && gradeTcpSub) {
+          gradeTcp.textContent = edgeColo ? `Cloudflare ${edgeColo}${edgeCountry ? ` (${edgeCountry})` : ''}` : '已接入 Cloudflare';
+          gradeTcpSub.textContent = tcpMinRtt !== null
+            ? `边缘 TCP min_rtt ${tcpMinRtt.toFixed(1)}ms · 重传 ${tcpRetrans ?? 0} 包`
+            : `协议 ${edgeTls || 'TLSv1.3'} · 地区 ${edgeCountry || '-'}`;
+        }
+
+        if (progressFill) progressFill.style.width = '100%';
+        if (stageText) {
+          stageText.textContent = `测速完成（${mode === 'multi' ? '4x 多线并发' : '1x 单线程'}）：下载 ${formatMbps(dlMbps)} Mbps · 上传 ${formatMbps(ulMbps)} Mbps`;
+        }
+        if (liveRate) liveRate.textContent = `平均下载：${formatMbps(dlMbps)} Mbps`;
+
+        latestSpeedReport = [
+          `[tutunetwork.blog 专业全速测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'}]`,
+          `测速节点: Cloudflare ${edgeColo || '未知'} (${edgeCountry || '-'} | ${edgeTls || 'TLS'})`,
+          `下载带宽: ${formatMbps(dlMbps)} Mbps (${dlMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(dlPeakMbps)} Mbps)`,
+          `上传带宽: ${formatMbps(ulMbps)} Mbps (${ulMBs.toFixed(1)} MB/s | 峰值 ${formatMbps(ulPeakMbps)} Mbps)`,
+          `空载延迟: ${Math.round(idleStats.median)} ms (最小 ${Math.round(idleStats.min)} ms · P95 ${Math.round(idleStats.p95)} ms · 抖动 ${idleStats.jitter.toFixed(1)} ms · 丢包 ${lossPct}%)`,
+          `满载膨胀: ${Math.round(loadedMedian)} ms (+${Math.round(deltaMs)} ms · Bufferbloat ${bloatGrade} 级)`,
+          `实用评级: ${gradeStream?.textContent || '-'} | 1GB 耗时 ${gradeFile?.textContent || '-'} | 总流量 ${(totalBytesTransferred / (1024 * 1024)).toFixed(1)} MB`,
+        ].join('\n');
+
+        if (copyBtn) copyBtn.disabled = false;
+      } catch {
+        if (parentSignal.aborted) {
+          if (stageText) stageText.textContent = '已手动停止本次测速';
+          if (liveRate) liveRate.textContent = '瞬时：已中止';
+          if (progressFill) progressFill.style.width = '0%';
+        } else {
+          if (stageText) stageText.textContent = '测速过程受限或网络中断，请稍后重试';
+        }
+      } finally {
+        running = false;
+        runController = null;
+        setRunUiState(false);
+      }
+    };
+
+    runBtn.addEventListener('click', runSpeedTest);
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (!latestSpeedReport) return;
+        const span = copyBtn.querySelector('span');
+        try {
+          await navigator.clipboard.writeText(latestSpeedReport);
+          if (span) span.textContent = '已复制报告 ✓';
+          setTimeout(() => {
+            if (span) span.textContent = '复制测速报告';
+          }, 1800);
+        } catch {
+          if (span) span.textContent = '复制失败';
+        }
+      });
+    }
+  }
+
+  initSpeedTestTool();
+  document.addEventListener('astro:page-load', initSpeedTestTool);
+</script>
