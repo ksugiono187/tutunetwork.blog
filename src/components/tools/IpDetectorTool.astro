@@ -25,7 +25,7 @@ import {
         全栈 IP 出口、DNS 泄漏、广播比对与 WebRTC 检测
       </h2>
       <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-        覆盖 Cloudflare 边缘接入点（<code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">colo</code>）与 GeoIP 广播核验、真实上游 DNS 泄漏探测、IPv4/IPv6 双栈对比、ASN/PTR 属性参考与 WebRTC 本地探测；若检测显示广播绕路或高泄漏风险，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选具备原生双 ISP 的 IEPL/IPLC 专线服务。
+        集成 Cloudflare 边缘 PoP（<code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">colo</code>）、RIPEstat RIR 登记库（<strong class="font-semibold text-[var(--text-primary)]">原生 IP / 广播 IP</strong> 交叉核验）、<strong class="font-semibold text-[var(--text-primary)]">住宅家宽 / 机房 IDC / 代理风控</strong>标注、DNS 泄漏与 WebRTC 探测；若检出高风控机房或广播绕路节点，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>挑选具备原生双 ISP 的 IEPL/IPLC 专线服务。
       </p>
     </div>
 
@@ -112,11 +112,11 @@ import {
       </div>
     </article>
 
-    <!-- Card 2: IP Purity, rDNS PTR & Broadcast IP Check -->
+    <!-- Card 2: Native vs Broadcast IP & Residential vs Datacenter Tagging -->
     <article class="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
       <div class="min-w-0">
         <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-[var(--text-primary)]">02 · 属性识别与广播核验</span>
+          <span class="font-bold text-[var(--text-primary)]">02 · 原生/广播 · 住宅/机房标注</span>
           <span
             id="ip-type-badge"
             class="shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
@@ -124,14 +124,22 @@ import {
             待分析
           </span>
         </div>
-        <div id="ip-type-value" class="mt-2.5 text-sm font-extrabold text-[var(--text-primary)]">
-          等待交叉分析
+        <div id="ip-attr-pills" class="mt-2.5 flex flex-wrap gap-1.5" aria-live="polite">
+          <span class="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+            原生 / 广播：待核验
+          </span>
+          <span class="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+            住宅 / 机房：待识别
+          </span>
         </div>
-        <div id="ip-ptr-value" class="mt-1.5 break-all font-mono text-[11px] text-[var(--text-secondary)]">
+        <div id="ip-rir-value" class="mt-2 break-all font-mono text-[11px] text-[var(--text-secondary)]">
+          RIR 注册段：待比对登记国与物理国
+        </div>
+        <div id="ip-ptr-value" class="mt-1 break-all font-mono text-[11px] text-[var(--text-muted)]">
           rDNS PTR：待解析
         </div>
         <div id="ip-broadcast-note" class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-          对比 IP 登记国别与 Cloudflare 实际就近接入 PoP（colo），排查广播绕路节点。
+          交叉对比 RIPEstat RIR 登记国别、机房/代理风控库与 Cloudflare PoP，自动标注原生/广播及住宅/机房属性。
         </div>
       </div>
       <div id="ip-broadcast-status" class="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--text-muted)]">
@@ -289,7 +297,7 @@ import {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
         <Globe class="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-        <span>指定节点 IP 深度反查（核对 PTR、ASN、经纬度与属性参考）</span>
+        <span>指定节点 IP 深度反查（标注原生/广播、住宅/机房与风险属性）</span>
       </div>
 
       <div class="flex flex-1 gap-2 sm:max-w-md">
@@ -298,7 +306,7 @@ import {
           id="ip-lookup-input"
           type="text"
           inputmode="text"
-          placeholder="输入 IPv4/IPv6 地址，例如 1.1.1.1"
+          placeholder="输入节点 IPv4/IPv6，例如 1.1.1.1 或 VPS IP"
           class="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
         />
         <button
@@ -315,13 +323,16 @@ import {
     <div
       id="ip-lookup-result"
       class="mt-3 hidden break-words rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]"
-    ></div>
+    >
+      <div id="ip-lookup-pills" class="mb-2 hidden flex-wrap items-center gap-1.5"></div>
+      <div id="ip-lookup-text"></div>
+    </div>
   </div>
 
   <div class="mt-4 flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
     <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
     <span>
-      客观说明：在 Cloudflare Pages 线上环境将优先请求同源边缘接口 <code class="font-mono">/api/edge-ip</code> 获取精确接入 PoP 与 TLS 协议，并联合 <code class="font-mono">edns.ip-api.com</code>、<code class="font-mono">api.ipapi.is</code>、<code class="font-mono">ident.me</code>、<code class="font-mono">ip.sb</code>、<code class="font-mono">myip.ipip.net</code> 在您本机直接运算；IP 属性与健康分为公开字段客观归类参考，本站不留存任何查询日志。
+      客观说明：在 Cloudflare Pages 线上环境将优先请求同源接口 <code class="font-mono">/api/edge-ip</code>，并联合 RIPEstat（<code class="font-mono">stat.ripe.net</code> RIR 登记库）、<code class="font-mono">api.ipquery.io</code>（机房/代理风控特征）、<code class="font-mono">edns.ip-api.com</code>、<code class="font-mono">api.ipapi.is</code>、<code class="font-mono">ident.me</code>、<code class="font-mono">ip.sb</code>、<code class="font-mono">myip.ipip.net</code> 在您本机完成原生/广播与住宅/机房交叉判别；所有标注为基于公开库字段的客观参考，本站零日志零留存。
     </span>
   </div>
 </section>
@@ -419,6 +430,41 @@ import {
     };
   }
 
+  interface IpQueryRisk {
+    is_mobile?: boolean;
+    is_vpn?: boolean;
+    is_tor?: boolean;
+    is_proxy?: boolean;
+    is_datacenter?: boolean;
+    risk_score?: number;
+  }
+
+  interface IpQueryResponse {
+    ip?: string;
+    isp?: {
+      asn?: string;
+      org?: string;
+      isp?: string;
+    };
+    location?: {
+      country?: string;
+      country_code?: string;
+      city?: string;
+      state?: string;
+      timezone?: string;
+    };
+    risk?: IpQueryRisk;
+  }
+
+  interface RipeStatRirResponse {
+    data?: {
+      located_resources?: Array<{
+        resource?: string;
+        location?: string;
+      }>;
+    };
+  }
+
   const COLO_COUNTRY_MAP: Record<string, string> = {
     HKG: 'HK', MFM: 'MO', TPE: 'TW', KHH: 'TW',
     NRT: 'JP', KIX: 'JP', FUK: 'JP',
@@ -431,11 +477,28 @@ import {
     DXB: 'AE', BOM: 'IN', DEL: 'IN',
   };
 
+  const ANYCAST_KEYWORDS = [
+    'cloudflare', 'as13335', 'fastly', 'incapsula', 'sucuri', 'bunnycdn', 'cdn77',
+  ];
+
   const DATACENTER_KEYWORDS = [
-    'cloudflare', 'amazon', 'aws', 'google', 'microsoft', 'azure', 'digitalocean', 'linode', 'akamai',
-    'vultr', 'oracle', 'alibaba', 'aliyun', 'tencent', 'hetzner', 'ovh', 'leaseweb', 'm247', 'choopa',
-    'cogent', 'psychz', 'multacom', 'zenlayer', 'datacamp', 'xtom', 'gcore', 'dmit', 'bandwagon', 'hostwinds',
-    'server', 'hosting', 'cloud', 'datacenter', 'vps',
+    'amazon', 'aws', 'google cloud', 'microsoft', 'azure', 'digitalocean', 'linode', 'akamai connected',
+    'vultr', 'constant company', 'choopa', 'oracle', 'alibaba', 'aliyun', 'tencent', 'hetzner', 'ovh',
+    'leaseweb', 'm247', 'psychz', 'multacom', 'zenlayer', 'datacamp', 'xtom', 'gcore', 'dmit', 'bandwagon',
+    'it7', 'hostwinds', 'racknerd', 'light node', 'datacenter', 'data center', 'hosting', 'vps', 'cloud',
+    'server', 'colocation',
+  ];
+
+  const BACKBONE_KEYWORDS = [
+    'cogent', 'hurricane electric', 'he.net', 'lumen', 'level 3', 'telia', 'arelion', 'zayo', 'tata communications',
+  ];
+
+  const RESIDENTIAL_ISP_KEYWORDS = [
+    'telecom', 'unicom', 'chinanet', 'chinatelecom', 'chinamobile', 'comcast', 'verizon', 'charter',
+    'spectrum', 'at&t', 'cox', 'bt ', 'vodafone', 'orange', 'deutsche telekom', 'telefonica',
+    'softbank', 'kddi', 'docomo', 'ocn', 'chunghwa', 'hinet', 'taiwan mobile', 'fareastone',
+    'hkt', 'pccw', 'singtel', 'starhub', 'maxis', 'tm net', 'unifi', 'kt corp', 'sk broadband',
+    'lg uplus', 'rogers', 'bell canada', 'telus', 'broadband', 'fiber', 'ftth', 'cable', 'dsl', 'residential',
   ];
 
   const COUNTRY_PRIMARY_LANG_MAP: Record<string, string[]> = {
@@ -458,6 +521,8 @@ import {
     const lookupInput = document.getElementById('ip-lookup-input') as HTMLInputElement | null;
     const lookupBtn = document.getElementById('ip-lookup-btn') as HTMLButtonElement | null;
     const lookupResult = document.getElementById('ip-lookup-result');
+    const lookupPills = document.getElementById('ip-lookup-pills');
+    const lookupText = document.getElementById('ip-lookup-text');
 
     const scoreNumEl = document.getElementById('ip-score-number');
     const verdictText = document.getElementById('ip-verdict-text');
@@ -471,7 +536,8 @@ import {
     const v4Edge = document.getElementById('ip-v4-edge');
 
     const typeBadge = document.getElementById('ip-type-badge');
-    const typeVal = document.getElementById('ip-type-value');
+    const attrPillsEl = document.getElementById('ip-attr-pills');
+    const rirVal = document.getElementById('ip-rir-value');
     const ptrVal = document.getElementById('ip-ptr-value');
     const broadcastNote = document.getElementById('ip-broadcast-note');
     const broadcastStatus = document.getElementById('ip-broadcast-status');
@@ -508,24 +574,43 @@ import {
     let latestV4 = '';
     let latestReport = '';
 
-    const setBadge = (
-      el: HTMLElement | null,
-      text: string,
-      tone: 'neutral' | 'good' | 'warn' | 'info' | 'danger',
-    ) => {
+    type BadgeTone = 'neutral' | 'good' | 'warn' | 'info' | 'danger';
+    interface AttrPill {
+      text: string;
+      tone: BadgeTone;
+    }
+
+    const getToneBadgeClass = (tone: BadgeTone): string => {
+      if (tone === 'good') {
+        return 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300';
+      }
+      if (tone === 'warn') {
+        return 'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300';
+      }
+      if (tone === 'info') {
+        return 'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300';
+      }
+      if (tone === 'danger') {
+        return 'border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300';
+      }
+      return 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
+    };
+
+    const setBadge = (el: HTMLElement | null, text: string, tone: BadgeTone) => {
       if (!el) return;
       el.textContent = text;
-      const toneClass =
-        tone === 'good'
-          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-          : tone === 'warn'
-            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-            : tone === 'info'
-              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-              : tone === 'danger'
-                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]';
-      el.className = `shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${toneClass}`;
+      el.className = `shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getToneBadgeClass(tone)}`;
+    };
+
+    const renderAttrPills = (container: HTMLElement | null, pills: AttrPill[]) => {
+      if (!container) return;
+      const nodes = pills.map((pill) => {
+        const span = document.createElement('span');
+        span.textContent = pill.text;
+        span.className = `inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-bold ${getToneBadgeClass(pill.tone)}`;
+        return span;
+      });
+      container.replaceChildren(...nodes);
     };
 
     const timedJson = async <T,>(url: string, timeoutMs = 4500): Promise<{ data: T; rtt: number }> => {
@@ -678,44 +763,216 @@ import {
       });
     };
 
-    const classifyIpNature = (asnText: string, identType?: string, ptrHost?: string | null): {
-      label: string;
-      tone: 'good' | 'warn' | 'info';
-      note: string;
-    } => {
-      const lower = `${asnText} ${ptrHost || ''}`.toLowerCase();
-      if (lower.includes('cloudflare') || lower.includes('as13335')) {
-        return {
-          label: 'CDN Anycast / 边缘网络',
-          tone: 'info',
-          note: '属于 Cloudflare 等全球任播边缘节点段，通常为 CDN/WARP/代理中转特征。',
-        };
-      }
-      if (DATACENTER_KEYWORDS.some((kw) => lower.includes(kw)) || identType === 'hosting') {
-        return {
-          label: 'IDC 数据中心 / 云主机段',
-          tone: 'warn',
-          note: 'ASN 或主机名匹配云机房/IDC 特征；部分严格站点（如部分银行或高频 AI 注册）可能弹出人机校验。',
-        };
-      }
-      if (identType === 'cellular') {
-        return {
-          label: '运营商移动蜂窝宽带',
-          tone: 'good',
-          note: '匹配移动蜂窝 ISP 网络特征，真实民用自然流量属性较强。',
-        };
-      }
-      if (identType === 'isp' || lower.includes('broadband') || lower.includes('telecom') || lower.includes('unicom') || lower.includes('mobile') || lower.includes('fiber')) {
-        return {
-          label: '民用 / 商业宽带 ISP 特征',
-          tone: 'good',
-          note: 'ASN 与组织名偏向真实运营商 ISP 接入特征，流媒体与常规服务兼容度较好。',
-        };
-      }
+    interface IpEnrichment {
+      apiIs: IpApiIsResponse | null;
+      ipQuery: IpQueryResponse | null;
+      rirCountry: string;
+      rirPrefix: string;
+    }
+
+    const enrichIpIntelligence = async (ip: string): Promise<IpEnrichment> => {
+      const [apiIsRes, ipQueryRes, rirRes] = await Promise.allSettled([
+        timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, 4000),
+        timedJson<IpQueryResponse>(`https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`, 4000),
+        timedJson<RipeStatRirResponse>(
+          `https://stat.ripe.net/data/rir-stats-country/data.json?resource=${encodeURIComponent(ip)}`,
+          4200,
+        ),
+      ]);
+      const rirEntry =
+        rirRes.status === 'fulfilled' ? rirRes.value.data?.data?.located_resources?.[0] : undefined;
       return {
-        label: identType ? `网络类别：${identType}` : '常规公网 ASN',
-        tone: 'info',
-        note: '已完成 ASN 与 rDNS 核查；如跑高风控账号建议同步结合上方广播与 DNS 状态判断。',
+        apiIs: apiIsRes.status === 'fulfilled' ? apiIsRes.value.data : null,
+        ipQuery: ipQueryRes.status === 'fulfilled' ? ipQueryRes.value.data : null,
+        rirCountry: (rirEntry?.location || '').toUpperCase(),
+        rirPrefix: rirEntry?.resource || '',
+      };
+    };
+
+    interface IpProfileAnalysis {
+      originKind: 'native' | 'broadcast' | 'anycast' | 'unknown';
+      originLabel: string;
+      usageKind: 'anycast' | 'datacenter' | 'mobile' | 'residential' | 'backbone' | 'general';
+      usageLabel: string;
+      summaryBadge: string;
+      summaryTone: BadgeTone;
+      pills: AttrPill[];
+      rirSummary: string;
+      note: string;
+      isHighRisk: boolean;
+      isDatacenter: boolean;
+      isBroadcast: boolean;
+    }
+
+    const analyzeIpProfile = (params: {
+      geoCountryCode: string;
+      rirCountryCode: string;
+      rirPrefix: string;
+      asnOrgText: string;
+      identType?: string;
+      ptrHost?: string | null;
+      risk?: IpQueryRisk | null;
+    }): IpProfileAnalysis => {
+      const { geoCountryCode, rirCountryCode, rirPrefix, asnOrgText, identType, ptrHost, risk } = params;
+      const geoCc = geoCountryCode.toUpperCase();
+      const rirCc = rirCountryCode.toUpperCase();
+      const lower = `${asnOrgText} ${ptrHost || ''}`.toLowerCase();
+
+      const isAnycast = ANYCAST_KEYWORDS.some((kw) => lower.includes(kw));
+      const isDatacenter =
+        !isAnycast &&
+        (risk?.is_datacenter === true ||
+          identType === 'hosting' ||
+          DATACENTER_KEYWORDS.some((kw) => lower.includes(kw)));
+      const isBackbone = !isAnycast && !isDatacenter && BACKBONE_KEYWORDS.some((kw) => lower.includes(kw));
+      const isMobile = !isAnycast && !isDatacenter && (risk?.is_mobile === true || identType === 'cellular');
+      const isResidentialMatch =
+        !isAnycast &&
+        !isDatacenter &&
+        !isBackbone &&
+        !isMobile &&
+        (identType === 'isp' ||
+          RESIDENTIAL_ISP_KEYWORDS.some((kw) => lower.includes(kw)) ||
+          risk?.is_datacenter === false);
+
+      let originKind: IpProfileAnalysis['originKind'] = 'unknown';
+      let originLabel = 'RIR 待核验';
+      let originTone: BadgeTone = 'neutral';
+
+      if (isAnycast) {
+        originKind = 'anycast';
+        originLabel = 'CDN 任播';
+        originTone = 'info';
+      } else if (rirCc && geoCc) {
+        if (rirCc === geoCc) {
+          originKind = 'native';
+          originLabel = `原生 IP (${rirCc}=${geoCc})`;
+          originTone = 'good';
+        } else {
+          originKind = 'broadcast';
+          originLabel = `广播 IP (${rirCc}→${geoCc})`;
+          originTone = 'warn';
+        }
+      } else if (rirCc) {
+        originLabel = `RIR 登记 ${rirCc}`;
+      }
+
+      let usageKind: IpProfileAnalysis['usageKind'] = 'general';
+      let usageLabel = '常规公网 IP';
+      let usageTone: BadgeTone = 'info';
+
+      if (isAnycast) {
+        usageKind = 'anycast';
+        usageLabel = 'CDN 边缘 / 任播';
+        usageTone = 'info';
+      } else if (isDatacenter) {
+        usageKind = 'datacenter';
+        usageLabel = '机房 IP (IDC)';
+        usageTone = 'warn';
+      } else if (isMobile) {
+        usageKind = 'mobile';
+        usageLabel = '移动蜂窝 ISP';
+        usageTone = 'good';
+      } else if (isBackbone) {
+        usageKind = 'backbone';
+        usageLabel = '骨干网 / 商宽段';
+        usageTone = 'info';
+      } else if (isResidentialMatch) {
+        usageKind = 'residential';
+        usageLabel =
+          identType === 'isp' || RESIDENTIAL_ISP_KEYWORDS.some((kw) => lower.includes(kw))
+            ? '住宅 / 家宽 ISP'
+            : '非机房 ISP 特征';
+        usageTone = 'good';
+      }
+
+      const pills: AttrPill[] = [
+        { text: originLabel, tone: originTone },
+        { text: usageLabel, tone: usageTone },
+      ];
+
+      let riskScore: number | null = typeof risk?.risk_score === 'number' ? risk.risk_score : null;
+      const isProxyOrVpn = Boolean(risk?.is_vpn || risk?.is_proxy);
+      const isTor = Boolean(risk?.is_tor);
+      const isHighRisk = isTor || isProxyOrVpn || (riskScore !== null && riskScore >= 60);
+
+      if (isTor) {
+        pills.push({ text: 'Tor 出口', tone: 'danger' });
+      } else if (isProxyOrVpn) {
+        pills.push({ text: '代理 / VPN 标记', tone: 'danger' });
+      } else if (riskScore !== null) {
+        if (riskScore >= 60) pills.push({ text: `高风控 (${riskScore}分)`, tone: 'danger' });
+        else if (riskScore >= 25) pills.push({ text: `中风控 (${riskScore}分)`, tone: 'warn' });
+        else pills.push({ text: `低风控 (${riskScore}分)`, tone: 'good' });
+      }
+
+      let summaryBadge = '常规 ISP';
+      let summaryTone: BadgeTone = 'info';
+      if (isHighRisk) {
+        summaryBadge = isTor ? 'Tor 高危' : '高风险/代理';
+        summaryTone = 'danger';
+      } else if (usageKind === 'anycast') {
+        summaryBadge = 'CDN 任播';
+        summaryTone = 'info';
+      } else if (originKind === 'native') {
+        if (usageKind === 'datacenter') {
+          summaryBadge = '原生 · 机房';
+          summaryTone = 'warn';
+        } else if (usageKind === 'mobile') {
+          summaryBadge = '原生 · 移动';
+          summaryTone = 'good';
+        } else if (usageKind === 'residential') {
+          summaryBadge = '原生 · 家宽';
+          summaryTone = 'good';
+        } else {
+          summaryBadge = '原生 · 商宽';
+          summaryTone = 'info';
+        }
+      } else if (originKind === 'broadcast') {
+        summaryBadge = usageKind === 'datacenter' ? '广播 · 机房' : '广播 · 宽带';
+        summaryTone = 'warn';
+      } else if (usageKind === 'datacenter') {
+        summaryBadge = 'IDC 机房';
+        summaryTone = 'warn';
+      } else if (usageKind === 'mobile' || usageKind === 'residential') {
+        summaryBadge = usageKind === 'mobile' ? '移动蜂窝' : '住宅 ISP';
+        summaryTone = 'good';
+      }
+
+      const rirSummary = rirPrefix
+        ? `RIR 注册段：${rirPrefix} (登记: ${rirCc || '-'} · 物理: ${geoCc || '-'})`
+        : rirCc
+          ? `RIR 登记国：${rirCc} · 物理国：${geoCc || '-'}`
+          : `RIR 注册段：暂未获取（物理国: ${geoCc || '-'}）`;
+
+      let note = '';
+      if (usageKind === 'anycast') {
+        note = '全球任播 CDN 边缘段（非传统单线家用/独立 VPS），适合加速但部分严格服务可能弹验证。';
+      } else if (originKind === 'native' && (usageKind === 'residential' || usageKind === 'mobile')) {
+        note = `原生 ISP IP：RIR 登记国 (${rirCc}) 与实际使用地一致，且未命中机房/代理风控，流媒体与 AI 解锁兼容性强。`;
+      } else if (originKind === 'native' && usageKind === 'datacenter') {
+        note = `原生机房 IP：IP 登记与使用地同属 ${geoCc}，但隶属 IDC 数据中心段，高风控注册可能遇验证码。`;
+      } else if (originKind === 'broadcast') {
+        note = `广播 IP：段登记在 ${rirCc} 却跨区广播至 ${geoCc}${usageKind === 'datacenter' ? ' 机房' : ''}，少数平台可能按 ${rirCc} 识别归属。`;
+      } else if (usageKind === 'datacenter') {
+        note = '匹配云主机/IDC 机房特征，建议高风控站点搭配住宅/双 ISP 落地。';
+      } else {
+        note = '已完成 ASN、rDNS 与风控特征交叉分析；如需跑严格账号建议结合 DNS 与时区状态综合判断。';
+      }
+
+      return {
+        originKind,
+        originLabel,
+        usageKind,
+        usageLabel,
+        summaryBadge,
+        summaryTone,
+        pills,
+        rirSummary,
+        note,
+        isHighRisk,
+        isDatacenter,
+        isBroadcast: originKind === 'broadcast',
       };
     };
 
@@ -732,7 +989,9 @@ import {
       if (verdictText) verdictText.textContent = '正在并行抓取 6 项 IP 维度与 5 组目标实时握手 RTT...';
 
       if (v4Val) v4Val.textContent = '探测中...';
-      if (typeVal) typeVal.textContent = '分析中...';
+      setBadge(typeBadge, '分析中', 'info');
+      renderAttrPills(attrPillsEl, [{ text: '正在并发核验原生/广播与风控特征...', tone: 'neutral' }]);
+      if (rirVal) rirVal.textContent = 'RIR 注册段：比对中...';
       if (dnsVal) dnsVal.textContent = '探测中...';
       if (cnVal) cnVal.textContent = '探测中...';
       if (v6Val) v6Val.textContent = '探测中...';
@@ -861,43 +1120,52 @@ import {
           : 'Edge PoP：未响应';
       }
 
-      // 2. Deep enrichment on detected overIp (ipapi.is for rDNS PTR & broadcast verification)
+      // 2. Deep enrichment on detected overIp (RIPEstat RIR + ipquery risk + ipapi.is PTR)
       let ptrHost: string | null = null;
-      let broadcastFlag: 'match' | 'mismatch' | 'unknown' = 'unknown';
+      let coloMismatch = false;
+      let profile: IpProfileAnalysis | null = null;
 
       if (overIp) {
-        try {
-          const extra = await timedJson<IpApiIsResponse>(
-            `https://api.ipapi.is/?q=${encodeURIComponent(overIp)}`,
-            3500,
-          );
-          ptrHost = extra.data.hostname || null;
-          if (!overTz && extra.data.timezone) overTz = extra.data.timezone;
-          if (!overIsp && extra.data.asn) overIsp = extra.data.asn;
-        } catch {
-          // optional enrichment failure ignored gracefully
+        const intel = await enrichIpIntelligence(overIp);
+        ptrHost = intel.apiIs?.hostname || null;
+        if (!overTz && (intel.apiIs?.timezone || intel.ipQuery?.location?.timezone)) {
+          overTz = intel.apiIs?.timezone || intel.ipQuery?.location?.timezone || '';
         }
-      }
+        if (!overIsp && (intel.ipQuery?.isp?.isp || intel.apiIs?.asn)) {
+          overIsp = intel.ipQuery?.isp?.isp || intel.apiIs?.asn || '';
+        }
+        const effectiveCc = overCc || (intel.ipQuery?.location?.country_code || '').toUpperCase();
+        const combinedAsnOrg = [overIsp, intel.apiIs?.company, intel.ipQuery?.isp?.org, intel.ipQuery?.isp?.isp]
+          .filter(Boolean)
+          .join(' ');
 
-      const nature = classifyIpNature(overIsp, overIdentType, ptrHost);
-      if (overIp) {
-        if (typeVal) typeVal.textContent = nature.label;
-        setBadge(typeBadge, nature.tone === 'good' ? 'ISP 特征' : nature.tone === 'warn' ? 'IDC 机房' : '边缘/常规', nature.tone);
+        profile = analyzeIpProfile({
+          geoCountryCode: effectiveCc,
+          rirCountryCode: intel.rirCountry,
+          rirPrefix: intel.rirPrefix,
+          asnOrgText: combinedAsnOrg,
+          identType: overIdentType,
+          ptrHost,
+          risk: intel.ipQuery?.risk,
+        });
+
+        setBadge(typeBadge, profile.summaryBadge, profile.summaryTone);
+        renderAttrPills(attrPillsEl, profile.pills);
+        if (rirVal) rirVal.textContent = profile.rirSummary;
         if (ptrVal) ptrVal.textContent = `rDNS PTR：${ptrHost || '未配置反向域名解析 (无 PTR)'}`;
-        if (broadcastNote) broadcastNote.textContent = nature.note;
+        if (broadcastNote) broadcastNote.textContent = profile.note;
 
         const coloCountry = COLO_COUNTRY_MAP[coloCode];
-        if (coloCode && coloCountry && overCc) {
-          if (coloCountry === overCc) {
-            broadcastFlag = 'match';
+        if (coloCode && coloCountry && effectiveCc) {
+          if (coloCountry === effectiveCc) {
             if (broadcastStatus) {
-              broadcastStatus.textContent = `物理路由一致：IP 归属 ${overCc} 且就近接入 ${coloCode}`;
+              broadcastStatus.textContent = `物理路由一致：IP 归属 ${effectiveCc} 且就近接入 ${coloCode}`;
               broadcastStatus.className = 'mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
             }
           } else {
-            broadcastFlag = 'mismatch';
+            coloMismatch = true;
             if (broadcastStatus) {
-              broadcastStatus.textContent = `广播/跨区提示：IP 标示 ${overCc}，实际接入 ${coloCode} (${coloCountry})`;
+              broadcastStatus.textContent = `CF 接入跨区提示：IP 标示 ${effectiveCc}，实际接入 ${coloCode} (${coloCountry})`;
               broadcastStatus.className = 'mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400';
             }
           }
@@ -906,7 +1174,8 @@ import {
           broadcastStatus.className = 'mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--text-muted)]';
         }
       } else {
-        if (typeVal) typeVal.textContent = '未获取海外 IPv4';
+        renderAttrPills(attrPillsEl, [{ text: '未获取海外 IPv4', tone: 'danger' }]);
+        if (rirVal) rirVal.textContent = 'RIR 注册段：无法比对';
         setBadge(typeBadge, '无法判定', 'danger');
       }
 
@@ -1081,12 +1350,19 @@ import {
           score -= 20;
           warnings.push('WebRTC 返回不同于代理的公网 IP');
         }
-        if (broadcastFlag === 'mismatch') {
-          score -= 10;
-          warnings.push(`广播 IP (${overCc} -> ${coloCode})`);
-        }
-        if (nature.tone === 'warn') {
+        if (coloMismatch) {
           score -= 8;
+          warnings.push(`CF接入跨区 (${overCc}->${coloCode})`);
+        }
+        if (profile?.isBroadcast) {
+          score -= 7;
+          warnings.push(profile.originLabel);
+        }
+        if (profile?.isHighRisk) {
+          score -= 12;
+          warnings.push('高风控或代理标记');
+        } else if (profile?.isDatacenter) {
+          score -= 5;
         }
         if (!tzMatches) {
           score -= 5;
@@ -1117,12 +1393,12 @@ import {
               : '海外直通健康';
         setBadge(verdictBadge, splitLabel, splitStatus === 'rule' ? 'good' : 'info');
         if (verdictText) {
-          verdictText.textContent = `未发现 DNS、IPv6 或 WebRTC 明显泄漏；当前海外出口 ${overCountry} (${overIp})，物理接入 ${coloCode || 'Edge'}。`;
+          verdictText.textContent = `未发现泄漏；当前为「${profile?.summaryBadge || '常规'}」${overCountry} 出口 (${overIp})，物理接入 ${coloCode || 'Edge'}。`;
         }
       } else if (overIp) {
-        setBadge(verdictBadge, score >= 70 ? '存在轻度提示' : '发现泄漏风险', score >= 70 ? 'warn' : 'danger');
+        setBadge(verdictBadge, score >= 75 ? '存在轻度提示' : '发现泄漏/风控风险', score >= 75 ? 'warn' : 'danger');
         if (verdictText) {
-          verdictText.textContent = `检出 ${warnings.length} 项关注点：${warnings.join(' · ')}；建议对照下方卡片逐一修正规则或前往机场推荐更换双 ISP 节点。`;
+          verdictText.textContent = `检出 ${warnings.length} 项关注点：${warnings.join(' · ')}；建议结合下方标注按需优化规则或前往机场推荐更换原生双 ISP 节点。`;
         }
       } else {
         setBadge(verdictBadge, '外网不可达', 'danger');
@@ -1131,10 +1407,11 @@ import {
         }
       }
 
+      const reportPillsText = profile ? profile.pills.map((p) => p.text).join(' / ') : '无';
       latestReport = [
         `[tutunetwork.blog 专业版 IP 体检报告 · ${new Date().toLocaleString('zh-CN')} · 评分 ${score}/100]`,
         `01. 海外 IPv4: ${overIp || '超时'} (${overCountry}${overCity ? ' · ' + overCity : ''} | ${overIsp || '未知'} | RTT ${overMeasuredRtt ?? '-'}ms)`,
-        `02. 属性与接入: ${nature.label} | PTR: ${ptrHost || '无'} | Edge PoP: ${coloCode || '未知'} (${protoInfo})`,
+        `02. 属性标注: ${reportPillsText} | ${profile?.rirSummary || '无RIR'} | PTR: ${ptrHost || '无'} | Edge PoP: ${coloCode || '未知'} (${protoInfo})`,
         `03. DNS 泄漏: ${dnsIp || '未响应'} (${dnsGeoText || '未知'})`,
         `04. 国内分流基准: ${cnIp || '未响应'} (${cnDetailText || '未知'})`,
         `05. IPv6 出口: ${v6Ip || '无公网 IPv6 暴露'}`,
@@ -1172,7 +1449,7 @@ import {
           await navigator.clipboard.writeText(latestReport);
           if (span) span.textContent = '已复制报告 ✓';
           setTimeout(() => {
-            if (span) span.textContent = '复制报告';
+            if (span) span.textContent = '复制体检报告';
           }, 1800);
         } catch {
           if (span) span.textContent = '复制失败';
@@ -1180,51 +1457,94 @@ import {
       });
     }
 
-    if (lookupBtn && lookupInput && lookupResult) {
+    if (lookupBtn && lookupInput && lookupResult && lookupPills && lookupText) {
+      const clearLookupPills = () => {
+        lookupPills.classList.add('hidden');
+        lookupPills.classList.remove('flex');
+        lookupPills.replaceChildren();
+      };
+
       const doLookup = async () => {
         const raw = lookupInput.value.trim();
         const ipv4Re = /^(?:\d{1,3}\.){3}\d{1,3}$/;
         const ipv6Re = /^[0-9a-fA-F:]{3,39}$/;
         if (!raw || (!ipv4Re.test(raw) && !(raw.includes(':') && ipv6Re.test(raw)))) {
           lookupResult.classList.remove('hidden');
-          lookupResult.textContent = '请输入合法的 IPv4 或 IPv6 地址（例如 1.1.1.1 或 8.8.8.8）。';
+          clearLookupPills();
+          lookupText.textContent = '请输入合法的 IPv4 或 IPv6 地址（例如 1.1.1.1 或 8.8.8.8）。';
           return;
         }
 
         lookupBtn.disabled = true;
         lookupResult.classList.remove('hidden');
-        lookupResult.textContent = `正在并行查询 ${raw} 的 PTR、ASN 与地理属性...`;
+        clearLookupPills();
+        lookupText.textContent = `正在并行核验 ${raw} 的 RIR 原生/广播归属、住宅/机房属性、PTR 与风险评分...`;
 
         try {
-          const [whoRes, apiIsRes] = await Promise.allSettled([
-            timedJson<IpWhoIsResponse>(`https://ipwho.is/${encodeURIComponent(raw)}`, 4500),
-            timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(raw)}`, 4500),
+          const [whoRes, intel] = await Promise.all([
+            timedJson<IpWhoIsResponse>(`https://ipwho.is/${encodeURIComponent(raw)}`, 4500).then(
+              (v) => ({ status: 'fulfilled' as const, value: v }),
+              (e) => ({ status: 'rejected' as const, reason: e }),
+            ),
+            enrichIpIntelligence(raw),
           ]);
 
           const who = whoRes.status === 'fulfilled' ? whoRes.value.data : null;
-          const apiIs = apiIsRes.status === 'fulfilled' ? apiIsRes.value.data : null;
+          const apiIs = intel.apiIs;
+          const ipQuery = intel.ipQuery;
 
-          if (who && who.success === false && !apiIs?.country) {
-            lookupResult.textContent = `查询未能返回有效结果：${who.message || '请检查是否为合法公网 IP'}。`;
+          if (who && who.success === false && !apiIs?.country && !ipQuery?.location?.country) {
+            lookupText.textContent = `查询未能返回有效结果：${who.message || '请检查是否为合法公网 IP'}。`;
           } else {
+            const geoCc = (
+              who?.country_code ||
+              ipQuery?.location?.country_code ||
+              ''
+            ).toUpperCase();
             const area =
-              [who?.country || apiIs?.country, who?.region || apiIs?.region, who?.city || apiIs?.city]
+              [
+                who?.country || ipQuery?.location?.country || apiIs?.country,
+                who?.region || ipQuery?.location?.state || apiIs?.region,
+                who?.city || ipQuery?.location?.city || apiIs?.city,
+              ]
                 .filter(Boolean)
                 .join(' · ') || '未知地区';
-            const asn = who?.connection?.asn ? `AS${who.connection.asn}` : apiIs?.asn || '未知 ASN';
-            const isp = who?.connection?.isp || who?.connection?.org || apiIs?.company || '未知组织';
+            const asn = who?.connection?.asn
+              ? `AS${who.connection.asn}`
+              : ipQuery?.isp?.asn || apiIs?.asn || '未知 ASN';
+            const isp =
+              ipQuery?.isp?.isp ||
+              who?.connection?.isp ||
+              who?.connection?.org ||
+              apiIs?.company ||
+              '未知组织';
             const ptr = apiIs?.hostname || '无 PTR';
-            const tz = who?.timezone?.id || apiIs?.timezone || '未知时区';
+            const tz = who?.timezone?.id || ipQuery?.location?.timezone || apiIs?.timezone || '未知时区';
             const coord =
               typeof apiIs?.lat === 'number' && typeof apiIs?.lon === 'number'
                 ? `${apiIs.lat.toFixed(2)}, ${apiIs.lon.toFixed(2)}`
                 : '-';
-            const natureHint = classifyIpNature(`${asn} ${isp}`, undefined, ptr).label;
-            lookupResult.textContent =
-              `IP：${raw} ｜ 地区：${area} ｜ 所属：${asn} (${isp}) ｜ 属性参考：${natureHint} ｜ rDNS PTR：${ptr} ｜ 时区：${tz} ｜ 参考坐标：${coord}`;
+
+            const combinedAsn = [asn, isp, apiIs?.company, ipQuery?.isp?.org].filter(Boolean).join(' ');
+            const lookupProfile = analyzeIpProfile({
+              geoCountryCode: geoCc,
+              rirCountryCode: intel.rirCountry,
+              rirPrefix: intel.rirPrefix,
+              asnOrgText: combinedAsn,
+              ptrHost: ptr === '无 PTR' ? null : ptr,
+              risk: ipQuery?.risk,
+            });
+
+            renderAttrPills(lookupPills, lookupProfile.pills);
+            lookupPills.classList.remove('hidden');
+            lookupPills.classList.add('flex');
+
+            lookupText.textContent =
+              `IP：${raw} ｜ 地区：${area} ｜ 所属：${asn} (${isp}) ｜ ${lookupProfile.rirSummary} ｜ rDNS PTR：${ptr} ｜ 时区：${tz} ｜ 参考坐标：${coord}`;
           }
         } catch {
-          lookupResult.textContent = '查询超时或请求受限，请稍后重试。';
+          clearLookupPills();
+          lookupText.textContent = '查询超时或请求受限，请稍后重试。';
         } finally {
           lookupBtn.disabled = false;
         }
