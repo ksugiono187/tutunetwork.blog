@@ -679,7 +679,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         { label: '未知/待判', value: '2 条' },
       ],
       udpSummaryBody:
-        '全表 60 个测试节点中，42 条实测支持对语音、P2P 与联机友好的 FullCone（NAT1），16 条为 RestrictedCone，仅 2 条标示 Unknown，全组未见严格受限的对称型 NAT。',
+        '全表 60 个测试节点中，42 条实测支持对语音、P2P 与联机友好的 FullCone，16 条为 RestrictedCone，仅 2 条标示 Unknown，全组未见严格受限的对称型 NAT。',
       routingAdvice: '为日本 / 新加坡 / 台湾分组配置 url-test 自动择优，即可自动绕过偶发单节点并发波谷。',
       takeawaysTitle: '从晚高峰测速序列看懂隐形人 IEPL 专线的 3 个重点',
       takeaways: [

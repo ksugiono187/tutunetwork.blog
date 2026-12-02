@@ -328,7 +328,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         { label: 'Unknown', value: '2 条' },
       ],
       udpSummaryBody:
-        '全表 60 节点中，40 条实测支持 FullCone（NAT1）穿透、18 条为 RestrictedCone，仅 SG05/SG06 呈 Unknown 状态；协议以 Vless 与 AnyTLS 为主，全表未见对称型阻塞拥堵。',
+        '全表 60 节点中，40 条实测支持 FullCone穿透、18 条为 RestrictedCone，仅 SG05/SG06 呈 Unknown 状态；协议以 Vless 与 AnyTLS 为主，全表未见对称型阻塞拥堵。',
       routingAdvice: '开启新加坡（零慢点）作为兜底分组，美区与日港分组绑定 url-test 自动切换即可避开局部慢点。',
       takeawaysTitle: '从晚高峰 12 秒采样读懂暮光加速的 3 个要点',
       takeaways: [
@@ -1777,12 +1777,12 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         { label: 'Unknown', value: '3 条' },
       ],
       udpSummaryBody:
-        '全表 60 节点中多达 46 条实测支持 FullCone（NAT1）——香港 16/20、台湾 8/10、新加坡 8/10、日美各 7/10，对 P2P 下载、语音通话与实时多人游戏 NAT 类型判定极其友好；仅 4 条（6.7%）在当轮呈慢速波谷。',
+        '全表 60 节点中多达 46 条实测支持 FullCone——香港 16/20、台湾 8/10、新加坡 8/10、日美各 7/10，对 P2P 下载、语音通话与实时多人游戏 NAT 类型判定极其友好；仅 4 条（6.7%）在当轮呈慢速波谷。',
       routingAdvice: '开启港/新/美分组 url-test 自动剔除 HK17、SG01、US08/US09，即可畅享 93.3%+ 高速通道。',
       takeawaysTitle: '从晚高峰 20:27 实测看懂飞V 专线的 3 个优势特征',
       takeaways: [
         {
-          title: 'FullCone（NAT1）高达 76.7%，同批穿透率领先',
+          title: 'FullCone高达 76.7%，同批穿透率领先',
           detail:
             '46 / 60 条支持 FullCone，在香港（80%）、新加坡（80%）与台湾（80%）表现尤为突出，搭配不限设备规则更适合多主机及游戏/语音用户。',
         },
@@ -2168,7 +2168,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
           speedRange: '45.02–65.44 / 96.46 MB/s',
           udpAndStability: '10 条全 FullCone；仅 TW04 出现降速',
           analysis:
-            '台湾区 10 条节点实测全部支持 FullCone（NAT1）——9 条正常线 TLS 延迟集中于 42–61 ms（TW09 HTTPS 低至 61 ms），均速稳守 45.02–65.44 MB/s（TW01 峰值 96.46 MB/s），仅 TW04（15.76 MB/s）当轮慢速。',
+            '台湾区 10 条节点实测全部支持 FullCone——9 条正常线 TLS 延迟集中于 42–61 ms（TW09 HTTPS 低至 61 ms），均速稳守 45.02–65.44 MB/s（TW01 峰值 96.46 MB/s），仅 TW04（15.76 MB/s）当轮慢速。',
           recommendedFor: '台湾区游戏联机、语音通讯与港线替代通道',
           tone: 'rose',
         },
@@ -2193,7 +2193,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         {
           title: '台湾区全员 FullCone 与 SG04 141 MB/s 爆发力兼具',
           detail:
-            'TW01–TW10 全数具备 FullCone（NAT1）特性；新加坡 SG04 单线均速高达 94.91 MB/s、峰值 141.61 MB/s，东南亚高速拉取优势突出。',
+            'TW01–TW10 全数具备 FullCone特性；新加坡 SG04 单线均速高达 94.91 MB/s、峰值 141.61 MB/s，东南亚高速拉取优势突出。',
         },
         {
           title: '避开五区单点故障编号即可获得 91.7%+ 稳定池',
@@ -2494,7 +2494,7 @@ export const PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
           speedRange: '47.46–67.52 / 95.67 MB/s',
           udpAndStability: '10 条全 FullCone；US04/US10 降速',
           analysis:
-            '灵动云美区全数 10 条均实测支持 FullCone（NAT1），其中 8 条正常线均速跑在 47.46–67.52 MB/s（US06 AnyTLS 67.52 MB/s、US09 67.30 MB/s、US01 峰值 95.67 MB/s）；仅 US04（14.08）与 US10（17.63）出现晚高峰降速。',
+            '灵动云美区全数 10 条均实测支持 FullCone，其中 8 条正常线均速跑在 47.46–67.52 MB/s（US06 AnyTLS 67.52 MB/s、US09 67.30 MB/s、US01 峰值 95.67 MB/s）；仅 US04（14.08）与 US10（17.63）出现晚高峰降速。',
           recommendedFor: '北美 AI 接口调用、P2P/语音交互及美区视频播放',
           tone: 'amber',
         },

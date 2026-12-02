@@ -2,6 +2,7 @@
 title: 'macOS 科学上网指南：Mihomo Party / Clash Verge Rev 安装避坑与 TUN 模式配置'
 description: '专为 macOS Sonoma / Sequoia 用户编写的实用手册：解决“应用已损坏无法打开”系统校验提示、授权 Helper 启动 TUN 模式、规避 iCloud 专用代理冲突并优化终端代理体验。'
 pubDate: 2026-11-28T20:00:00+08:00
+updatedDate: 2026-12-02
 category: 'tools'
 series: 'client-tutorials'
 seriesOrder: 2
@@ -17,7 +18,7 @@ keyTakeaways:
   - '在 Apple Silicon (M 系列芯片) Mac 上应优先下载 arm64 原生安装包，避免 Rosetta 转译损耗续航与网络转发吞吐。'
   - '遇到 macOS 提示“无法验证开发者”或“文件已损坏”时，核心原因是缺少公证签名被隔离属性（com.apple.quarantine）拦截，按官方标准安全流程放行即可。'
   - '苹果生态内开启 iCloud+ 专用代理（Private Relay）容易与第三方分流客户端产生 DNS 与入口端口冲突，建议在使用专线机场时手动关闭当前 Wi-Fi 下的限制 IP 地址跟踪或专用代理。'
-  - '若还没选定支持 VLESS/AnyTLS 与 Mac 高速下载的线路，可先参考机场推荐页面对照 9 家品牌港日美测速数据。'
+  - '若还没选定支持 VLESS/AnyTLS 与 Mac 高速下载的线路，可先参考机场推荐页面对照当前收录品牌港日美测速数据。'
 ---
 
 苹果 Mac（MacBook Air/Pro、Mac mini、iMac）凭借出色的 Unix 终端环境与低功耗续航，是海外开发与日常高效率办公的主力桌面平台。但由于 macOS 对第三方未公证应用的权限控制（Gatekeeper）愈发严格，许多新手首次安装开源代理客户端时经常卡在弹窗授权与 DNS 失效上。
@@ -93,3 +94,11 @@ function proxy_off() {
 
 - 强烈建议使用前文所述的 **`.mrs` 二进制规则集**（或直接利用本站 [Clash 配置生成器](/projects/#clash-generator) 导出带现代 Rule-Provider 架构的精简模板），客户端待机内存即可稳稳控制在 **`35–65 MB`** 之间，CPU 占用近乎零存在感。
 - **Mac 端高生产力机场选型**：考虑到 Mac 端用户高度依赖 GitHub 开源拉取、Xcode/Homebrew 组件更新、Claude/ChatGPT API 以及高清会议传输，挑选专线时应当同时留意“**香港高下行（100+ MB/s、TLS 20–30 ms）**”与“**美国/新加坡稳态双 ISP（防 AI 封号与验证弹窗）**”。尚未敲定主力线路的开发者，建议对照 [机场推荐主页](/airports/) 评测数据（如港美 30 节点全稳且有官方核验的隐形人、晚高峰平均延迟最低的梯子云、以及主打双 ISP 纯净的微风网络与飞猫云），先用 7 折至 9 折优惠码月付试跑一周再定年付主力。
+
+## 七、更新失败、退出断网与网页打不开的专项步骤
+
+- 配置下载报错时，先看 [订阅更新失败排查](/blog/subscription-update-failed-troubleshooting/)，不要直接覆盖唯一可用配置。
+- 退出客户端后普通网页也打不开，按 [macOS 与 Windows 残留代理恢复指南](/blog/internet-not-working-after-closing-proxy/) 检查当前网络服务的代理与终端设置。
+- 节点有延迟但目标访问失败，按 [网页访问分层排查](/blog/proxy-latency-normal-websites-not-loading/) 核对实际请求路径。
+
+完成本地验证后，再结合 [精选机场推荐](/airports/) 比较适合当前网络与工作流的方案。

@@ -129,9 +129,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-fullcone-gaming-nat',
     category: 'brands',
-    question: '外服联机游戏、语音连麦或 P2P 传输看重 FullCone NAT（NAT1），14 家实测哪几家支持度更高？',
+    question: '外服联机游戏、语音连麦或 P2P 传输看重 FullCone NAT，14 家实测哪几家支持度更高？',
     answer:
-      '根据 14 家品牌 60 节点实测报告中的 UDP 类型统计，全数未见严格受限的对称型拥堵阻塞，其中 FullCone（NAT1）占比最高的前三名为：第一名「Firefly机场」（47/60 达 78.3%，港/日/新/台达 75%–80%）、第二名「飞V」（46/60 达 76.7%，港/新/台各 80%）、第三名「灵猫」（45/60 达 75.0%，日本 9/10 · 台湾 8/10）；其次是「梯子云 LadderCloud」（43/60 达 71.7%）以及并列 70.0%（42/60）的「隐形人」与「跨界云」（新加坡 9/10 · 香港 16/20）。',
+      '根据 14 家品牌 60 节点实测报告中的 UDP 类型统计，该批次记录不能代表家庭主机的最终 NAT 等级或长期表现；其中 FullCone 占比最高的前三名为：第一名「Firefly机场」（47/60 达 78.3%，港/日/新/台达 75%–80%）、第二名「飞V」（46/60 达 76.7%，港/新/台各 80%）、第三名「灵猫」（45/60 达 75.0%，日本 9/10 · 台湾 8/10）；其次是「梯子云 LadderCloud」（43/60 达 71.7%）以及并列 70.0%（42/60）的「隐形人」与「跨界云」（新加坡 9/10 · 香港 16/20）。',
     relatedLink: { label: '查看 Firefly 78.3% FullCone 测速报告', href: '/airports/firefly/#benchmark' },
     secondaryLink: { label: '查看飞V 76.7% FullCone 解析', href: '/airports/flyv/#benchmark' },
   },
@@ -246,6 +246,32 @@ export const FAQ_ITEMS: FaqItem[] = [
 
   // 5. 多端客户端与排错
   {
+    id: 'faq-subscription-update-failed',
+    category: 'clients',
+    question: '订阅更新出现 401、403、429、超时或证书错误，应该先检查什么？',
+    answer:
+      '先保留当前配置，区分下载失败、格式解析失败与节点连接失败。401 优先核对官方订阅地址和鉴权；403 核对权限与访问策略；429 暂停连续刷新并按服务端提示重试。超时检查下载路径，TLS 错误检查时间、域名与证书，不要跳过证书验证。HTTP 200 也可能返回登录页，更新成功后还需确认配置加载与实际应用访问。',
+    relatedLink: { label: '按错误类型排查订阅更新失败', href: '/blog/subscription-update-failed-troubleshooting/' },
+    secondaryLink: { label: '了解本地订阅体检的能力边界', href: '/blog/subscription-health-check-and-multiplier-audit/' },
+  },
+  {
+    id: 'faq-internet-after-proxy-exit',
+    category: 'clients',
+    question: '退出代理客户端后普通网页也打不开，怎样恢复 Windows 或 Mac 网络？',
+    answer:
+      '检查系统手动代理或 PAC 是否仍指向已经停止的本地客户端，只撤回自己添加的设置。Windows 在网络和 Internet 的代理页面检查，macOS 在当前网络服务的详细信息中检查代理。浏览器独立设置、终端环境变量与 TUN 需分别核对；先验证普通网页恢复，再逐项启用客户端，不要一开始就卸载网卡或清空全部网络配置。',
+    relatedLink: { label: '查看 Windows 与 macOS 网络恢复步骤', href: '/blog/internet-not-working-after-closing-proxy/' },
+  },
+  {
+    id: 'faq-latency-normal-pages-fail',
+    category: 'clients',
+    question: '节点延迟显示正常，但目标网页一直打不开，延迟数字能证明什么？',
+    answer:
+      '延迟只反映特定目标在测试时的结果。先确认本地代理端口和应用接管，再查看实际规则、节点、DNS、TLS 与 HTTP 响应。公开网页请求成功不能证明登录或业务可用；收到 403、429 与完全连接超时也不是同一问题。对照时保持目标与节点不变，每次只改一个设置。',
+    relatedLink: { label: '按请求层次定位网页打不开的问题', href: '/blog/proxy-latency-normal-websites-not-loading/' },
+    secondaryLink: { label: '查看 IP 与泄漏检测结果的边界', href: '/blog/professional-ip-purity-native-broadcast-leak-audit-guide/' },
+  },
+  {
     id: 'faq-client-downloads',
     category: 'clients',
     question: 'Windows、macOS 和 Android 推荐用什么客户端？能支持全部 14 家机场的 Vless / AnyTLS 节点吗？',
@@ -276,9 +302,9 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'clients',
     question: '连上高速节点后反而打开某些网页很慢、甚至国内网站变卡，应该怎么排查？',
     answer:
-      '常见原因是路由模式被误设成 Global（全局代理）或存在本地 DNS 泄漏。请确保客户端分流模式始终保持 Rule（规则模式），并启用符合 RFC 8484 的 DoH 加密分流 DNS 或 Fake-IP 机制，避免国内域名被误送往海外节点绕行。需精准定位慢在哪一跳，可使用本站网络工具箱生成的 dig / openssl / mtr 命令或实验室的延迟自检面板核查。',
-    relatedLink: { label: '前往网络排错工具箱与 DNS 清单', href: '/tools/' },
-    secondaryLink: { label: '用工具生成 Fake-IP 防泄漏配置', href: '/projects/#clash-generator' },
+      '先比较受影响的应用和目标，再检查实际命中的规则与节点。国内资源被错误代理、DNS 解析路径、目标服务负载、本地网络与接管冲突都可能造成变慢；Rule、DoH 或 Fake-IP 单个设置不能保证修复。结合客户端日志与相同目标的请求对照逐步定位，不要仅凭浏览器耗时或中间跳丢包断言线路故障。',
+    relatedLink: { label: '查看网页访问分层排查步骤', href: '/blog/proxy-latency-normal-websites-not-loading/' },
+    secondaryLink: { label: '打开网络排错工具箱', href: '/tools/' },
   },
 
   // 6. 使用规范与售后说明

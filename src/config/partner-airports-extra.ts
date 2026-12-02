@@ -298,7 +298,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
           speedRange: '9 稳均速 46.21–76.52 MB/s · 峰值 117.12 MB/s',
           udpAndStability: 'FullCone 8/10 · Restricted 2/10（含 2 条 AnyTLS）',
           analysis:
-            '新加坡除 SG01 波动至 17.89 MB/s 外，其余 9 条均速保持 46.21–76.52 MB/s；SG10 均速 76.52 MB/s（峰值 117.12 MB/s）、SG08 均速 72.64 MB/s（峰值 108.05 MB/s），且 80% 为 FullCone NAT1。',
+            '新加坡除 SG01 波动至 17.89 MB/s 外，其余 9 条均速保持 46.21–76.52 MB/s；SG10 均速 76.52 MB/s（峰值 117.12 MB/s）、SG08 均速 72.64 MB/s（峰值 108.05 MB/s），且 80% 为 FullCone。',
           recommendedFor: 'AI 对话桌面客户端、TikTok 东南亚站与亚太外服联机',
           tone: 'amber',
         },
@@ -341,7 +341,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
       takeawaysTitle: 'Firefly机场核心实测洞察',
       takeaways: [
         {
-          title: '全站 14 品牌最高 FullCone NAT1 覆盖率',
+          title: '全站 14 品牌最高 FullCone 覆盖率',
           detail:
             '47 / 60 节点（78.3%）为 FullCone，超越飞V（76.7%）成为目前全站 NAT1 穿透率最高的实测专线。',
         },
@@ -741,7 +741,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
           speedRange: '9 稳均速 54.33–74.59 MB/s · 峰值 112.98 MB/s',
           udpAndStability: 'FullCone 9/10 · Restricted 1/10',
           analysis:
-            '仅 JP东京专线01 处于 10.91 MB/s 慢点状态，其余 9 条全部稳定在 54–75 MB/s 均速区间；JP日本03 仅 50 ms TLS，JP05 峰值达 112.98 MB/s，且 90% 为 FullCone NAT1。',
+            '仅 JP东京专线01 处于 10.91 MB/s 慢点状态，其余 9 条全部稳定在 54–75 MB/s 均速区间；JP日本03 仅 50 ms TLS，JP05 峰值达 112.98 MB/s，且 90% 为 FullCone。',
           recommendedFor: '日区流媒体解锁、外服语音组队与东京开发源码下载',
           tone: 'teal',
         },
@@ -1563,7 +1563,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
           speedRange: '全区均速 53.14–73.18 MB/s · 峰值 109.31 MB/s',
           udpAndStability: 'FullCone 7/10 · Restricted 3/10（全区零慢点）',
           analysis:
-            '新加坡同样交出 10/10 零慢点全稳表现，SG03 延迟压至 63 ms，SG10 均速 73.18 MB/s，SG05 均速 71.69 MB/s 并冲出 109.31 MB/s 峰值；且 70% 为 FullCone NAT1，兼顾多地区稳态。',
+            '新加坡同样交出 10/10 零慢点全稳表现，SG03 延迟压至 63 ms，SG10 均速 73.18 MB/s，SG05 均速 71.69 MB/s 并冲出 109.31 MB/s 峰值；且 70% 为 FullCone，兼顾多地区稳态。',
           recommendedFor: 'AI 对话工具、东南亚跨境店铺及高可用新加坡备用池',
           tone: 'amber',
         },
@@ -1912,7 +1912,7 @@ export const EXTRA_PARTNER_AIRPORT_BRANDS: AirportBrandItem[] = [
         '2026-11-30 21:28:44（晚高峰） · Clash Verge Rev v1.5.x / Speedtest.net · 12s 连续采样',
       title: '跨界云 60 节点晚高峰实测深度解析',
       subtitle:
-        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）稳态运行且港日合共 30 条主力节点全数零慢点，平均 TLS 延迟 71.7 ms，单节点峰值冲上 152.02 MB/s，新加坡更实现 90% FullCone NAT1。',
+        '实测样本覆盖香港 20 条、日本 10 条、新加坡 10 条、美国 10 条与台湾 10 条 Vless / AnyTLS 节点。全表 56 / 60（93.3%）稳态运行且港日合共 30 条主力节点全数零慢点，平均 TLS 延迟 71.7 ms，单节点峰值冲上 152.02 MB/s，新加坡更实现 90% FullCone。',
       summaryStats: [
         {
           label: '晚高峰健康节点率',

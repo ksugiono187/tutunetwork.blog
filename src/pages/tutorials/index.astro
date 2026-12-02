@@ -31,6 +31,12 @@ const networkPosts = allPosts.filter(
     post.data.series === 'airport-selection-guide',
 );
 
+const troubleshootingPosts = allPosts.filter((post) => [
+  'subscription-update-failed-troubleshooting',
+  'internet-not-working-after-closing-proxy',
+  'proxy-latency-normal-websites-not-loading',
+].includes(post.id));
+
 const nextinQuickSteps = [
   { step: 'STEP 01', title: '切换外区 App Store', desc: '仅在 App Store 右上角头像处下滑退出登录，换登外区 Apple ID。' },
   { step: 'STEP 02', title: '搜索下载 Nextin', desc: '搜索「nextin」（NEXTIN INC 出品），点击获取并安装打开。' },
@@ -345,6 +351,18 @@ const tutorialsSchema = [
             </a>
           );
         })}
+      </div>
+    </section>
+
+    <section class="mb-12" aria-labelledby="troubleshooting-heading">
+      <h2 id="troubleshooting-heading" class="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+        遇到问题，先按现象排查
+      </h2>
+      <p class="mt-2 mb-5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
+        订阅更新失败、关闭客户端后断网和节点有延迟却打不开网页，检查方向各不相同。先按对应步骤恢复连接；确认线路不适合需求后，再结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>比较替代方案。
+      </p>
+      <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {troubleshootingPosts.map((post) => <PostCard post={post} variant="compact" />)}
       </div>
     </section>
 

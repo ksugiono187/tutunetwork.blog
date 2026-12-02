@@ -51,6 +51,10 @@ const benchmark = brand.speedBenchmark;
         </p>
       </div>
 
+      <p class="mb-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+        以下为所标时段与测试条件下的样本，不能代替本地运营商和目标应用复测。FullCone 标记不等于主机 NAT 等级或成功联机概率；比较前可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>了解其他方案，并参照<a href="/blog/gaming-fullcone-nat1-and-low-jitter-guide/" class="font-semibold text-[var(--accent)] hover:underline">游戏与 UDP 排错指南</a>核对完整链路。
+      </p>
+
       {/* Top Benchmark KPI Strip */}
       <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {benchmark.summaryStats.map((stat) => (

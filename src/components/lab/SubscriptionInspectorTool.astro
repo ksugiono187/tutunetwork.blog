@@ -17,7 +17,7 @@ import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
         订阅文本 & 节点列表本地体检工具
       </h2>
       <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-        粘贴 Base64 订阅内容、代理 URI（<code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vless://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">ss://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">trojan://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vmess://</code>）或 Clash <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">proxies</code> 片段，本地秒算地区数量、协议与高倍率节点警告。
+        粘贴 Base64 订阅内容、代理 URI（<code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vless://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">ss://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">trojan://</code> / <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">vmess://</code>）或 Clash <code class="rounded bg-[var(--bg-subtle)] px-1 font-mono text-xs">proxies</code> 片段，本地统计可识别的名称地区、协议前缀与显式倍率标记；不连接节点，不验证真实位置、实际扣费或完整 YAML 语法。
       </p>
     </div>
 
@@ -73,13 +73,13 @@ import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
             <div id="sub-stat-protos" class="mt-1 font-mono text-xl font-extrabold text-[var(--accent)]">0</div>
           </div>
           <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
-            <div class="text-[11px] text-[var(--text-muted)]">高倍率节点</div>
+            <div class="text-[11px] text-[var(--text-muted)]">高倍率名称标记</div>
             <div id="sub-stat-mult" class="mt-1 font-mono text-xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
           </div>
         </div>
 
         <div>
-          <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">地区分布统计</div>
+          <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">名称推测地区</div>
           <div id="sub-regions-box" class="flex flex-wrap gap-1.5 text-xs text-[var(--text-muted)]">
             <span>等待输入或点击「载入演示样本」...</span>
           </div>
@@ -95,13 +95,13 @@ import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
         <div>
           <div class="mb-1.5 text-xs font-bold text-[var(--text-primary)]">高倍率提醒（&gt; 1.0x）</div>
           <div id="sub-mult-box" class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs text-[var(--text-secondary)]">
-            暂未检测到非 1x 高倍率标记；若当前机场主力节点存在 2x–5x 消耗放大，也可对比<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单中全系 1.0x 不放大线路。
+            等待输入后检查名称中的倍率标记；未发现标记不代表 1x 计费。比较套餐时可参考<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>，实际倍率以服务方规则和账单为准。
           </div>
         </div>
       </div>
 
       <div id="sub-decode-hint" class="text-[11px] text-[var(--text-muted)]">
-        支持自动识别纯 URI 行、URL-Safe Base64 密文及 Clash YAML `name:` 行。
+        支持自动识别纯 URI 行、URL-Safe Base64 编码文本及 Clash YAML `name:` 行。
       </div>
     </div>
   </div>
@@ -166,9 +166,9 @@ import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
         if (protosBox) protosBox.innerHTML = '<span>—</span>';
         if (multBox) {
           multBox.innerHTML =
-            '暂未检测到非 1x 高倍率标记；若当前机场主力节点存在 2x–5x 消耗放大，也可对比<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>榜单中全系 1.0x 不放大线路。';
+            '等待输入后检查名称中的倍率标记；未发现标记不代表 1x 计费。比较套餐时可参考<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>，实际倍率以服务方规则和账单为准。';
         }
-        if (decodeHint) decodeHint.textContent = '支持自动识别纯 URI 行、URL-Safe Base64 密文及 Clash YAML `name:` 行。';
+        if (decodeHint) decodeHint.textContent = '支持自动识别纯 URI 行、URL-Safe Base64 编码文本及 Clash YAML `name:` 行。';
         return;
       }
 
@@ -279,11 +279,11 @@ import { Search, ShieldCheck, Sparkles, X } from '@lucide/astro';
       if (multBox) {
         multBox.innerHTML =
           highMultipliers.length > 0
-            ? `<div class="font-semibold text-amber-700 dark:text-amber-300">发现 ${highMultipliers.length} 个标注非 1x 高倍率节点（流量将按倍率加速扣减）：</div><div class="mt-1.5 flex flex-wrap gap-1.5">${highMultipliers
+            ? `<div class="font-semibold text-amber-700 dark:text-amber-300">发现 ${highMultipliers.length} 个名称含高倍率标记的条目（实际计费需向服务方核实）：</div><div class="mt-1.5 flex flex-wrap gap-1.5">${highMultipliers
                 .slice(0, 8)
                 .map((x) => `<span class="rounded bg-amber-50 px-2 py-0.5 font-mono text-[11px] text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">${escapeHtml(x.name)}</span>`)
                 .join('')}</div>`
-            : '未检测到显式 >1.0x 高倍率节点标签；在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>收录的 9 大品牌中也以 1.0x 真实计费为主。';
+            : '未检测到显式 >1.0x 名称标记，不代表实际按 1x 计费；可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>比较套餐，并核对服务方当前规则。';
       }
     };
 

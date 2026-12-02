@@ -2,6 +2,7 @@
 title: 'Windows 科学上网实战：Clash Verge Rev 安装、服务模式 TUN 接管与 UWP 解锁全攻略'
 description: '手把手解决 Windows 10/11 客户端安装与权限排错：详细拆解 Clash Verge Rev 订阅导入、Service Mode 服务模式开启、TUN 虚拟网卡接管、WSL2 / UWP 本地回环解除及开机静默自启。'
 pubDate: 2026-11-28T20:05:00+08:00
+updatedDate: 2026-12-02
 category: 'tools'
 series: 'client-tutorials'
 seriesOrder: 1
@@ -22,7 +23,7 @@ keyTakeaways:
 
 在 Windows 10 和 Windows 11 环境下，**Clash Verge Rev** 是目前兼容 VLESS、AnyTLS、Trojan 等现代传输协议最完善的开源桌面客户端之一。很多用户第一次使用时常常遇到「浏览器能打开，但 VS Code Copilot 报错」「游戏加速客户端不走流量」或者「关闭软件后忘记取消系统代理导致上不了网」等问题。
 
-在安装好客户端之前，如果您还没有准备一条晚高峰不卡顿且兼容现代协议的主力线路，可以先前往本站核心栏目 [机场推荐](/airports/) 对比 9 大 IEPL/IPLC 专线服务商与专属优惠码；已有可用订阅的用户，则可按下面四步一次配好长期省心环境。
+在安装好客户端之前，如果您还没有准备一条晚高峰不卡顿且兼容现代协议的主力线路，可以先前往本站核心栏目 [机场推荐](/airports/) 对比当前收录的 IEPL/IPLC 专线服务商与专属优惠码；已有可用订阅的用户，则可按下面四步一次配好长期省心环境。
 
 ## 一、官方安全下载与初次导入订阅
 
@@ -87,4 +88,14 @@ keyTakeaways:
 
 记住两条铁律：第一，新装系统或双系统重启切换回 Windows 后，立即右键任务栏时间进入【调整日期和时间 → 立即同步】，保证本地时间偏差在几秒之内；第二，切勿使用默认裸明文 `114.114.114.114` 跑全网海外查询，建议采用 [Clash 规则生成工具](/projects/#clash-generator) 输出带有阿里/腾讯国内 DoH + Cloudflare/Google 境外 DoH 分域模板 (`nameserver-policy`) 叠加 `Fake-IP`，能直接省掉几百毫秒首屏加载等待。
 
-当你跑通了这套稳定、无漏、开箱自动后台静默工作的 Windows 桌面端流水线后，如果发现手头老节点晚高峰依然有跳 Ping、拥塞或者高倍率暗算问题，立刻前往 [机场推荐排行榜](/airports/) 对比 9 大 IEPL/IPLC 品牌的 60 节点连续下载曲线，搭配独家 7 折至 9 折优惠码平滑升级至高健康度物理专线。
+当你跑通了这套稳定、无漏、开箱自动后台静默工作的 Windows 桌面端流水线后，如果发现手头老节点晚高峰依然有跳 Ping、拥塞或者高倍率暗算问题，立刻前往 [机场推荐排行榜](/airports/) 对比当前收录的 IEPL/IPLC 品牌的 60 节点连续下载曲线，搭配独家 7 折至 9 折优惠码平滑升级至高健康度物理专线。
+
+## 六、按故障现象继续排查
+
+如果安装完成后仍遇到问题，先按现象进入对应步骤，而不是反复重装客户端：
+
+- [订阅更新失败](/blog/subscription-update-failed-troubleshooting/)：区分鉴权、超时、证书与格式错误。
+- [关闭客户端后无法上网](/blog/internet-not-working-after-closing-proxy/)：核对残留系统代理、PAC、终端设置与 TUN 状态。
+- [节点延迟正常但网页打不开](/blog/proxy-latency-normal-websites-not-loading/)：从本地端口到目标响应逐层定位。
+
+确认本地配置恢复后，可结合 [机场推荐页面](/airports/) 与目标应用的实际测试决定是否调整线路。
