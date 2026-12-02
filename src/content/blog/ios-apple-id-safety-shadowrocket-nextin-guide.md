@@ -51,7 +51,7 @@ keyTakeaways:
 | **机场配置难度** | **极简（支持站点识别码 `yxr` 直登隐形人）**，省去复制长订阅链接麻烦 | 标准模式：需在浏览器官网点「一键导入 Shadowrocket」或复制订阅地址 |
 | **日常测速排错** | 右上角「⚡ 闪电图标」测出绿色 ms 延迟，优先配 `Url-Test` 自动挑选 | 支持 URL 测试与连通性测试，可开启全局规则/按需连接 |
 
-如果你希望省去在手机浏览器来回登录复制订阅地址的步骤，可以查阅本站实拍截图版的 [iOS 客户端 Nextin 8 步保姆级图文教程](/blog/ios-nextin-yinxingren-guide/)，搭配 [隐形人官方认证专线专页](/airports/yinxingren/)（官方唯一认证官网 `yinxingren.blog` + 专属 8 折不限次优惠码 `tutunetwork888`）一分钟即可开箱连网。
+如果你希望省去在手机浏览器来回登录复制订阅地址的步骤，可以查阅本站实拍截图版的 [iOS 客户端 Nextin 8 步保姆级图文教程](/blog/ios-nextin-yinxingren-guide/)，搭配 [隐形人官方认证专线专页](/airports/yinxingren/)（官方收录域名 `yinxingren.blog` + 专属 8 折不限次优惠码 `tutunetwork888`）一分钟即可开箱连网。
 
 ## 四、常见连接提示：VPN 权限与节点列表 `Failed` 处理
 

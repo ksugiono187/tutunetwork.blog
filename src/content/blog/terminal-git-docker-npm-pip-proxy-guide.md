@@ -18,6 +18,8 @@ keyTakeaways:
   - 'Git 走 HTTPS 时建议临时配置域名定向代理，避免影响 Gitee 或内网 GitLab；走 SSH 拉代码遭遇端口阻断时可使用 GitHub 官方 443 端口通道。'
   - '大体积 Docker 镜像（数 GB CUDA / Node / Rust 基础层）与 Hugging Face 权重拉取极其考验晚高峰连续带宽，选择主力路线可先看机场推荐中的 12 秒连续速率表现。'
   - '遇到命令行连不上问题时，亦可对照本站常见故障文档检查本地代理端口（默认通常为 7897 / 7890）是否开启 Allow LAN 与对应协议监听。'
+reviewEvidence: historical-unverified
+updatedDate: 2026-12-02
 ---
 
 做全栈研发、AI 微调或开源项目贡献时，最让人抓狂的一幕往往不是网页打不开，而是明明浏览器顺畅得飞起，一回到终端敲下 `git clone`、`docker pull`、`npm install` 或 `pip install` 却直接卡在 `Connection timed out`——这是因为命令行工具默认并不读取浏览器的「系统代理」。

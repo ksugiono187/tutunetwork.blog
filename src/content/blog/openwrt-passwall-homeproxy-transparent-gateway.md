@@ -18,6 +18,8 @@ keyTakeaways:
   - '使用单臂旁路由架构时最核心的稳定技巧是：不要改动主路由默认 DHCP，只让需要科学上网的特定设备手动指定旁路由为网关和 DNS，彻底规避家人刷视频受影响及路由器宕机全屋断网风险。'
   - '游戏主机联机极大依赖 UDP FullCone NAT（NAT 类型 A / NAT1），选线时建议前往机场推荐页优先挑选实测 FullCone 占比 68%–76.7% 以上的专线品牌。'
   - '新版 OpenWrt 23.05+ 推荐优先考量官方原生包架构的 HomeProxy (sing-box 内核) 或 PassWall2，兼容性远优于早期已停止维护的老旧内核插件。'
+reviewEvidence: historical-unverified
+updatedDate: 2026-12-02
 ---
 
 随着 Apple TV 4K、PlayStation 5、Nintendo Switch 以及各类 AI 智能家居终端普及，仅靠手机和电脑装客户端已经满足不了全屋需求。在家庭局域网引入一台轻量级的 **OpenWrt 路由器（或低功耗旁路由小主机）**，不仅能把全家人要看的 4K 流媒体集中接管，更能一次性解决游戏主机跨服联机丢包问题。

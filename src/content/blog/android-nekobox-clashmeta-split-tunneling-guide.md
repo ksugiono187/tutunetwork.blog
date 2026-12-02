@@ -18,6 +18,8 @@ keyTakeaways:
   - '国产定制 UI（MIUI/HyperOS、ColorOS、OriginOS、HarmonyOS）默认会在锁屏后杀掉后台 VPN 进程，必须手动关闭对应客户端的电池优化并在多任务窗口上锁。'
   - '部分地区移动/电信 5G 基站会强制下发公网 IPv6 地址，建议在安卓客户端内明确设置是否代理或过滤 IPv6 以避免 DNS 暴露或部分节点不兼容。'
   - '下载前若需要挑选同时兼容 VLESS 与 AnyTLS 的低延迟机场，请参考机场推荐页查看各品牌真实 FullCone 与晚高峰吞吐对比。'
+reviewEvidence: historical-unverified
+updatedDate: 2026-12-02
 ---
 
 相比电脑桌面端可以轻松开启“规则模式（Rule Mode）”，安卓手机上装了几十个常用金融、支付、外卖与网约车应用，如果把全部 App 一股脑丢进海外代理通道里，很容易触发手机银行闪退或国内视频加载变卡。熟练掌握安卓端的 **分应用代理（Per-App Split Tunneling）** 与 **后台保活机制**，才能真正实现「丝滑无感」的全天候体验。

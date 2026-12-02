@@ -83,11 +83,11 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-yinxingren-official-site',
     category: 'brands',
-    question: '「隐形人」的唯一官方认证官网是哪个网址？如何防止误入山寨仿冒站点并使用 tutunetwork888？',
+    question: '本站收录的隐形人域名是什么？推广入口和优惠码如何核对？',
     answer:
-      '隐形人的唯一官方认证官网为 yinxingren.blog（官方发布与防假冒核验主站），切勿轻信搜索引擎广告中的高仿域名。开户购买时，推荐直接从本站隐形人卡片或专页的「立即前往 隐形人 官网」专属通道进入（该通道指向官方多线入口 varnexa.invisibleaff.com/#/?code=0OBCs4tt 并自动带入邀请码），结账填入 tutunetwork888 即可享受无次数限制的 8 折优惠。',
+      '本站收录域名为 yinxingren.blog，当前未随站点公开可确认品牌授权或唯一性关系的材料。本站部分入口含推广参数，例如 varnexa.invisibleaff.com/#/?code=0OBCs4tt；访问前请独立核对服务方来源。优惠码 tutunetwork888 和折扣为历史收录信息，是否有效、适用次数与实际金额以结算页为准。',
     copyChip: { label: '复制隐形人 8 折码', value: 'tutunetwork888' },
-    relatedLink: { label: '进入隐形人认证与九档详情专页', href: '/airports/yinxingren/' },
+    relatedLink: { label: '查看隐形人资料与九档方案', href: '/airports/yinxingren/' },
     defaultOpen: true,
   },
   {
@@ -194,7 +194,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'coupon',
     question: '隐形人专属 8 折优惠码 tutunetwork888 怎么使用？有使用次数限制吗？',
     answer:
-      '隐形人专属优惠码 tutunetwork888 可享受 8 折优惠，并且无使用次数限制（首单购买、加购或后续再次续费下单均可无限次复用）。点击本站卡片「复制优惠码」保存后，通过专属链接（varnexa.invisibleaff.com/#/?code=0OBCs4tt）进入官方控制台结算页输入粘贴并核验，确认 8 折折扣生效后再付款即可；唯一官方认证官网为 yinxingren.blog。',
+      '隐形人专属优惠码 tutunetwork888 可享受 8 折优惠，并且无使用次数限制（首单购买、加购或后续再次续费下单均可无限次复用）。点击本站卡片「复制优惠码」保存后，通过专属链接（varnexa.invisibleaff.com/#/?code=0OBCs4tt）进入官方控制台结算页输入粘贴并核验，确认 8 折折扣生效后再付款即可；收录域名（请独立核验）为 yinxingren.blog。',
     copyChip: { label: '复制 8 折不限次码', value: 'tutunetwork888' },
     relatedLink: { label: '查看隐形人三步注册开通步骤', href: '/airports/yinxingren/' },
   },

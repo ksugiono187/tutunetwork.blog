@@ -12,6 +12,7 @@ const blog = defineCollection({
     description: z.string().min(1, '文章摘要不能为空'),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    reviewEvidence: z.literal('historical-unverified').optional(),
     category: z.string().default('engineering'),
     tags: z.array(z.string()).default([]),
     series: z.string().optional(),

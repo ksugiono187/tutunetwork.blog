@@ -18,6 +18,8 @@ keyTakeaways:
   - '全站 9 家主流品牌均设有高性价比年付保活套餐，入门门槛最低仅 ¥84/年（飞猫云 50GB/月），其余梯子云（¥89）、大佬云（¥96 还能用 dly88 七折）、灵动云/飞V（¥99）、隐形人（¥109）均可稳定覆盖全学年检索需求。'
   - '如果半年才用一次或专门为了备考抢考位应急，不限时买断轻量包（如灵动云 200GB ¥168、梯子云 120GB ¥169）比长期按月续费更划算。'
   - '选购前建议统一在机场推荐主榜单与单 GB 比价计算器中核实最新优惠码与设备数规则。'
+reviewEvidence: historical-unverified
+updatedDate: 2026-12-02
 ---
 
 对于在校本科生、硕博研究生或备考海外留学语言测试（TOEFL/IELTS/GRE）的用户来说，网络核心需求往往**不是**天天看 4K 电视剧，而是每天查 [Google Scholar 学术检索](https://scholar.google.com/)、下载 [arXiv 预印本论文](https://arxiv.org/)、使用 [DOI 文献解析枢纽](https://www.doi.org/) 跳库阅读 [IEEE Xplore](https://ieeexplore.ieee.org/) 文献、编辑 Overleaf 公式以及向 ChatGPT/Claude 核对论文润色表述。

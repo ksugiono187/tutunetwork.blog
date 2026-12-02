@@ -19,6 +19,7 @@ keyTakeaways:
   - '部分 AppContainer 应用访问本机代理端口时可能需要回环豁免；应只对确有需要的应用设置，并先核对实际错误。'
   - '下载安装包务必认准 GitHub 官方发行页，导入多地区专线前可到机场推荐页挑选晚高峰延迟低且支持 FullCone 的服务商。'
   - '如果某些节点晚高峰偶发波动，建议开启 url-test 自动测速组而非全局锁定单一节点。'
+reviewEvidence: historical-unverified
 ---
 
 在 Windows 10 和 Windows 11 环境下，**Clash Verge Rev** 是目前兼容 VLESS、AnyTLS、Trojan 等现代传输协议最完善的开源桌面客户端之一。很多用户第一次使用时常常遇到「浏览器能打开，但 VS Code Copilot 报错」「游戏加速客户端不走流量」或者「关闭软件后忘记取消系统代理导致上不了网」等问题。

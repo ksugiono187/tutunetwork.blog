@@ -19,6 +19,7 @@ keyTakeaways:
   - '无法验证开发者与文件已损坏可能涉及不同原因；先核对来源、签名与下载完整性，不默认移除隔离标记。'
   - 'Private Relay、系统代理与客户端可能影响不同请求；只有在复测明确相关时，才暂时改变设置并记录恢复方式。'
   - '若还没选定支持 VLESS/AnyTLS 与 Mac 高速下载的线路，可先参考机场推荐页面对照当前收录品牌港日美测速数据。'
+reviewEvidence: historical-unverified
 ---
 
 苹果 Mac（MacBook Air/Pro、Mac mini、iMac）凭借出色的 Unix 终端环境与低功耗续航，是海外开发与日常高效率办公的主力桌面平台。但由于 macOS 对第三方未公证应用的权限控制（Gatekeeper）愈发严格，许多新手首次安装开源代理客户端时经常卡在弹窗授权与 DNS 失效上。

@@ -1,4 +1,5 @@
 ---
+import EvidenceNotice from '@/components/airports/EvidenceNotice.astro';
 import {
   ArrowRight,
   ChevronDown,
@@ -28,7 +29,7 @@ const categoryCounts: Record<'all' | FaqCategoryKey, number> = {
 const pageUrl = `${SITE_CONFIG.url}/faq/`;
 const pageTitle = '常见问题解答 (FAQ) · 14 家机场横评、优惠码、实测对比与接入指南';
 const pageDescription =
-  '菟菟博客全站高频常见问题百科：涵盖隐形人（官方认证 yinxingren.blog / 8折码 tutunetwork888）、暮光、微风、飞猫、大佬云、飞V、浪网、灵动云、梯子云、Firefly机场、灵猫、闪跃、无忧链接与跨界云 14 家机场的年付入门、大流量比价、60 节点晚高峰测速对比、全站优惠码、iOS Nextin (yxr) 与分流排错指南。';
+  '菟菟博客全站高频常见问题百科：涵盖隐形人（收录域名 yinxingren.blog / 8折码 tutunetwork888）、暮光、微风、飞猫、大佬云、飞V、浪网、灵动云、梯子云、Firefly机场、灵猫、闪跃、无忧链接与跨界云 14 家机场的年付入门、大流量比价、60 节点晚高峰测速对比、全站优惠码、iOS Nextin (yxr) 与分流排错指南。';
 const pageKeywords =
   '常见问题,FAQ,机场推荐FAQ,隐形人官网,yinxingren.blog,tutunetwork888,dly88,Nextin,识别码yxr,机场优惠码,晚高峰测速,FullCone';
 
@@ -156,6 +157,7 @@ const faqSchema = [
         </div>
       </div>
     </header>
+    <EvidenceNotice />
 
     {/* Interactive Filter & Accordion Container */}
     <section id="faq-directory" class="mb-12 scroll-mt-24 min-w-0" data-faq-root>

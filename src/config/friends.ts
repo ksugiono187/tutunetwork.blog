@@ -10,7 +10,7 @@ export const FRIENDS_LIST: FriendItem[] = [
   {
     name: '隐形人官网认证主站',
     url: 'https://yinxingren.blog',
-    description: '本站 TOP 1 主推主力机场「隐形人」唯一官方认证发布与防假冒主站，全 IEPL 专线覆盖与 iOS Nextin (yxr) 生态支持。',
+    description: '本站 TOP 1 主推主力机场「隐形人」站内域名收录发布与防假冒主站，全 IEPL 专线覆盖与 iOS Nextin (yxr) 生态支持。',
     tag: '官方认证',
   },
   {

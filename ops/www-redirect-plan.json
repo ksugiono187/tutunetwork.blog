@@ -1,0 +1,27 @@
+{
+  "provider": "Cloudflare Bulk Redirects",
+  "status": "pending-account-configuration",
+  "description": "Redirect only the www host to the existing canonical apex; preserve paths and query strings.",
+  "redirect": {
+    "source_url": "www.tutunetwork.blog",
+    "target_url": "https://tutunetwork.blog",
+    "status_code": 301,
+    "include_subdomains": false,
+    "subpath_matching": true,
+    "preserve_path_suffix": true,
+    "preserve_query_string": true
+  },
+  "verification_paths": [
+    "/",
+    "/airports/",
+    "/tools/?utm_source=canonical-check&next=%2Fairports%2F"
+  ],
+  "notes": [
+    "This plan is documentation, not a deployed Pages redirect rule.",
+    "Cloudflare Pages _redirects does not support hostname-based redirects.",
+    "Create or update the account-level redirect rule after checking for an existing matching rule.",
+    "Keep existing DNS and Pages domain bindings unless account inspection proves a change is required.",
+    "Verify 301/308 with the exact Location, then verify the apex returns 200 without another redirect."
+  ],
+  "source": "https://developers.cloudflare.com/pages/how-to/www-redirect/"
+}

@@ -166,17 +166,17 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
     name: '隐形人',
     logo: '/images/airports/yinxingren-logo.png',
     badge: '主力机场推荐',
-    tagline: '菟菟博客主推主力机场品牌 · 唯一官方认证官网 yinxingren.blog',
+    tagline: '菟菟博客主推主力机场品牌 · 收录域名（请独立核验） yinxingren.blog',
     description:
-      '据说是 Clash 的独家合作机场品牌，唯一官方认证官网为 yinxingren.blog（官方发布与防假冒认证主站）。作为本站重点推荐的主力机场品牌，现已完整收录九档官方配套：覆盖 ¥109/年 入门年付、¥24~¥185/月 个人与团队周期档、¥680/月 独立带宽商业定制档，以及 160GB~1.0TB 一次性不限时买断包；点击专属直达通道前往官网下单可使用 8 折优惠码 tutunetwork888（无使用次数限制）。',
+      '收录域名（请独立核验）为 yinxingren.blog（站内收录入口）。作为本站重点推荐的主力机场品牌，现已完整收录九档官方配套：覆盖 ¥109/年 入门年付、¥24~¥185/月 个人与团队周期档、¥680/月 独立带宽商业定制档，以及 160GB~1.0TB 一次性不限时买断包；点击专属直达通道前往官网下单可使用 8 折优惠码 tutunetwork888（无使用次数限制）。',
     url: 'https://varnexa.invisibleaff.com/#/?code=0OBCs4tt',
     officialUrl: 'https://yinxingren.blog',
     officialDomain: 'yinxingren.blog',
-    officialLabel: '唯一官方认证官网',
+    officialLabel: '收录域名（请独立核验）',
     couponCode: 'tutunetwork888',
     couponLabel: '专属8折优惠码 · 无次数限制',
     highlights: [
-      '认准唯一官方认证官网 yinxingren.blog，配合本站专属直达通道防假冒失联',
+      '收录域名 yinxingren.blog；域名身份及推广入口请独立核对',
       '完整收录九档官方方案：年/月周期、商业独享与不限时买断全覆盖',
       '官网下单支持本站专属 8 折优惠码 tutunetwork888，不限使用次数',
     ],
@@ -536,15 +536,15 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
     detail: {
       seoTitle: '隐形人机场详情、九档套餐框架与 8 折优惠码使用指南',
       seoDescription:
-        '菟菟博客主推主力机场品牌「隐形人」专页：据说是 Clash 独家合作机场品牌，完整收录年/月周期（星耀风暴至钻石穹顶）、王者定制版及 3 款一次性不限时买断包共九档套餐规格对比，含 8 折不限次数优惠码 tutunetwork888 使用指引。',
+        '菟菟博客主推主力机场品牌「隐形人」专页：完整收录年/月周期（星耀风暴至钻石穹顶）、王者定制版及 3 款一次性不限时买断包共九档套餐规格对比，含 8 折不限次数优惠码 tutunetwork888 使用指引。',
       seoKeywords:
         '隐形人,隐形人机场,隐形人套餐,星耀风暴,白银纪元,黄金序列,铂金至臻,钻石穹顶,王者定制版,一次性流量包,tutunetwork888,机场推荐',
       whyChooseHeading: '为什么选择隐形人机场？',
       overview:
-        '「隐形人」据说是 Clash 的独家合作机场品牌（唯一官方认证官网：yinxingren.blog），在 Clash / Mihomo 等主流客户端规则分流与稳定调度上拥有出色口碑，也是菟菟博客当前主推的主力机场品牌。本专页为您系统整理官方全部九档配套（涵盖年付轻量、个人及团队周期档、商业独立带宽与不限时买断专区），配合本站直达注册通道与专属 8 折优惠码 tutunetwork888（无使用次数限制），兼顾日常稳连与多场景弹性选型；实际延迟会因本地宽带运营商有所差异，最终状态以官网控制台为准。',
+        '「隐形人」站内收录的机场品牌（收录域名：yinxingren.blog），客户端兼容性与实际表现请自行复测，也是菟菟博客当前主推的主力机场品牌。本专页为您系统整理官方全部九档配套（涵盖年付轻量、个人及团队周期档、商业独立带宽与不限时买断专区），配合本站直达注册通道与专属 8 折优惠码 tutunetwork888（无使用次数限制），兼顾日常稳连与多场景弹性选型；实际延迟会因本地宽带运营商有所差异，最终状态以官网控制台为准。',
       specs: [
         {
-          label: '唯一官方认证官网',
+          label: '收录域名（请独立核验）',
           value: '（隐形人 TOP 1 主推 · 防假冒官方主站）',
           href: 'https://yinxingren.blog',
           linkText: 'yinxingren.blog',
@@ -564,9 +564,9 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
         {
           step: 'STEP 02',
-          title: '核对唯一认证官网 yinxingren.blog 并进入注册',
+          title: '核对收录域名 yinxingren.blog 并进入注册',
           detail:
-            '认准唯一官方认证官网 yinxingren.blog，点击本页「复制优惠码」保存 tutunetwork888（享 8 折且无次数限制），再通过「立即前往 隐形人 官网」专属直达通道自动带入邀请码完成注册。',
+            '认准收录域名（请独立核验） yinxingren.blog，点击本页「复制优惠码」保存 tutunetwork888（享 8 折且无次数限制），再通过「立即前往 隐形人 官网」专属直达通道自动带入邀请码完成注册。',
         },
         {
           step: 'STEP 03',
@@ -576,7 +576,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         },
       ],
       usageTips: [
-        '请认准隐形人唯一官方认证官网 yinxingren.blog 防范山寨仿冒站点；同时建议直接通过本页「立即前往 隐形人 官网」专属邀请直达链接开户，结账配合 tutunetwork888 享 8 折不限次优惠。',
+        '本站收录隐形人域名 yinxingren.blog，相关身份与服务条件请独立核对；同时建议直接通过本页「立即前往 隐形人 官网」专属邀请直达链接开户，结账配合 tutunetwork888 享 8 折不限次优惠。',
         '轻量新手与长期备用可看第一排的「星耀风暴 365天不熄」（¥109/年、每月 80GB）；重度传输与商业业务可看「铂金至臻」（750GB）、「钻石穹顶」（1.6TB）与「王者定制版」（¥680/月、500GB）。',
         '无固定月消耗或出差备用建议查看第三排 3 款一次性不限时买断包（160GB / 420GB / 1.0TB），并留意官方规则对买断专区分别限 1 台、2 台、3 台同时在线设备的规定。',
       ],
