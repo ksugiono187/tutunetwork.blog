@@ -100,3 +100,5 @@ keyTakeaways:
 如果问题表现为小页面正常、较大传输持续停滞，再结合 [MTU、MSS 与路径黑洞排查](/blog/large-download-stalls-mtu-mss-pmtud-guide/) 收集大小包和配置对照证据；浏览器测速本身不能确认路径 MTU。
 
 准备比较两家服务或不同节点时，可以采用 [晚高峰线路对比的完整记录流程](/blog/reproducible-evening-airport-comparison-guide/)，统一模式、交错测试顺序并保留失败记录，再结合真实应用作出带条件的判断。
+
+若同一节点在 Wi-Fi 与网线下差异明显，先用 [本地无线、局域网与公网分层排查](/blog/wifi-ethernet-slow-speed-local-network-diagnosis/) 核对接入条件，再比较服务；一次互联网测速无法独自定位本地无线瓶颈。
