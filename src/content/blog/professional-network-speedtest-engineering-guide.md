@@ -98,3 +98,5 @@ keyTakeaways:
 若测速取得了有效吞吐，但实际视频仍转圈或掉帧，可以按 [测速很快但视频卡顿的排查步骤](/blog/fast-speedtest-but-video-buffering-troubleshooting/) 对照播放器缓冲、掉帧增量与目标路径，不把测试资源的速率直接当作视频体验。
 
 如果问题表现为小页面正常、较大传输持续停滞，再结合 [MTU、MSS 与路径黑洞排查](/blog/large-download-stalls-mtu-mss-pmtud-guide/) 收集大小包和配置对照证据；浏览器测速本身不能确认路径 MTU。
+
+准备比较两家服务或不同节点时，可以采用 [晚高峰线路对比的完整记录流程](/blog/reproducible-evening-airport-comparison-guide/)，统一模式、交错测试顺序并保留失败记录，再结合真实应用作出带条件的判断。
