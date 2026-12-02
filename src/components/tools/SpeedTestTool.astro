@@ -372,6 +372,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 </section>
 
 <script>
+  import { privacyEnabled, privateReport, privacyTokens, redactReportText } from '@/utils/reportPrivacy';
   import { MEASUREMENT_VERSION, acquireMeasurementSession, latencyStats, latencyInflation, compareCdnResults, createByteBudget, createMeasurementPhase, readBoundedBody } from '@/utils/measurement';
   import {
     type BadgeTone,
@@ -766,6 +767,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       setRunUiState(true);
       setActionButtonsDisabled(true);
       latestTelemetry = null;
+      document.dispatchEvent(new CustomEvent('speed-result', { detail: null }));
 
       const isEndurance = durationMode === 'endurance';
       const runTimer = setTimeout(() => runController?.abort('run-time-limit'), isEndurance ? 120000 : 90000);
@@ -1228,6 +1230,11 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
         if (stageText) stageText.textContent = `已完成 · 实际 ${(latestTelemetry.durationMs / 1000).toFixed(1)} 秒${qualityNotes.length ? ' · 部分结果需复测' : ''}`;
         latestSpeedReport += `\n方法版本 ${MEASUREMENT_VERSION} · 实际 ${(latestTelemetry.durationMs / 1000).toFixed(1)} 秒 · 空载/下负载/上负载样本 ${idleRtts.length}/${dlLoadedRtts.length}/${ulLoadedRtts.length}\n${qualityNotes.join('；')}\n已计数载荷不含协议开销、失败上传与在途数据，不等于运营商账单。`;
+        document.dispatchEvent(new CustomEvent('speed-result', { detail: {
+          id: crypto.randomUUID(), timestamp: latestTelemetry.timestamp, label: '', measurementVersion: latestTelemetry.measurementVersion,
+          mode: latestTelemetry.mode, durationMode: latestTelemetry.durationMode, downloadMbps: latestTelemetry.download.mbps, uploadMbps: latestTelemetry.upload.mbps,
+          idleMs: latestTelemetry.latency.idleMedianMs, jitterMs: latestTelemetry.latency.jitterMs, inflationMs: latestTelemetry.latency.bloatDeltaMs, qualityNotes: latestTelemetry.qualityNotes,
+        } }));
         setActionButtonsDisabled(false);
       } catch {
         if (parentSignal.aborted) {
@@ -1241,6 +1248,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
           if (stageText) stageText.textContent = '测速过程受限或网络中断，请稍后重试';
         }
       } finally {
+        if (!latestTelemetry) document.dispatchEvent(new CustomEvent('speed-result', { detail: { cancelled: true } }));
         runCleanups.forEach((cleanup) => cleanup());
         runController?.abort('finished');
         running = false;
@@ -1252,7 +1260,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 
     const exportPngScorecard = () => {
       if (!latestTelemetry) return;
-      const t = latestTelemetry;
+      const t = privacyEnabled() ? privateReport(latestTelemetry) : latestTelemetry;
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 680;
@@ -1271,7 +1279,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       ctx.fillText('TUTUNETWORK.BLOG · PRO NETWORK SPEED BENCHMARK', 48, 54);
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('专业代理与链路全速测速成绩单', 48, 96);
+      ctx.fillText(privacyEnabled() ? '浏览器测速成绩单 · 隐私模式' : '专业代理与链路全速测速成绩单', 48, 96);
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '16px monospace';
@@ -1369,7 +1377,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
         if (!latestSpeedReport) return;
         const span = copyBtn.querySelector('span');
         try {
-          await navigator.clipboard.writeText(latestSpeedReport);
+          await navigator.clipboard.writeText(privacyEnabled() ? '[隐私模式：地址与位置已隐藏]\n' + redactReportText(latestSpeedReport, privacyTokens(latestTelemetry)) : latestSpeedReport);
           if (span) span.textContent = '已复制 ✓';
           setTimeout(() => {
             if (span) span.textContent = '复制文本';
@@ -1387,7 +1395,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
     if (exportJsonBtn) {
       exportJsonBtn.addEventListener('click', () => {
         if (!latestTelemetry) return;
-        const blob = new Blob([JSON.stringify(latestTelemetry, null, 2)], { type: 'application/json;charset=utf-8' });
+        const blob = new Blob([JSON.stringify(privacyEnabled() ? privateReport(latestTelemetry) : { ...latestTelemetry, privacyMode: false }, null, 2)], { type: 'application/json;charset=utf-8' });
         triggerBlobDownload(blob, `tutunetwork-speedtest-${formatTimestampSlug()}.json`);
       });
     }

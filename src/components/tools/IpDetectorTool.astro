@@ -65,7 +65,7 @@ import {
             </span>
           </div>
           <p id="ip-verdict-text" class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-            点击右上角「开始全面 IP 检测」主按钮后，将汇总出口、登记、名单与泄漏探测，分别展示已观察、待复核和未知项目；完成度只表示检查覆盖，不代表安全或平台解锁评分。
+            点击右上角「开始全面 IP 检测」主按钮后，将汇总出口、登记、名单与泄漏探测，分别展示已观察、待复核和未知项目；完成度只表示检查覆盖，不代表安全或平台解锁评分。检测总时限 20 秒，可手动停止；切到后台或离开页面时自动取消。
           </p>
         </div>
       </div>
@@ -376,6 +376,7 @@ import {
 </section>
 
 <script>
+  import { privacyEnabled, privateReport, privacyTokens, redactReportText } from '@/utils/reportPrivacy';
   import { MEASUREMENT_VERSION, acquireMeasurementSession, summarizeEvidence, ipv6Prefix64, isNonPublicAddress, type ProbeEvidence } from '@/utils/measurement';
   import { classifyDnsblResponse, compareRegistrationCountry } from '@/utils/ipDiagnostics';
   import {
@@ -385,6 +386,7 @@ import {
     getToneBadgeClass,
     setStatusBadge,
     timedJson,
+    linkAbort,
     timedText,
     triggerBlobDownload,
   } from '@/utils/networkTools';
@@ -680,6 +682,7 @@ import {
       latencyMatrixMs: Record<string, number | null>;
     }
 
+    let runController: AbortController | null = null;
     let latestV4 = '';
     let latestReport = '';
     let latestIpTelemetry: IpReportPayload | null = null;
@@ -714,21 +717,21 @@ import {
       container.replaceChildren(...nodes);
     };
 
-    const probeConnectivityRtt = async (key: string, url: string, sameOrigin: boolean): Promise<number | null> => {
+    const probeConnectivityRtt = async (key: string, url: string, sameOrigin: boolean, parent?: AbortSignal): Promise<number | null> => {
       const el = document.querySelector<HTMLElement>(`[data-ip-rtt-card="${key}"] [data-rtt-val]`);
       if (el) {
         el.textContent = '测速...';
         el.className = 'shrink-0 font-mono text-xs font-bold text-[var(--accent)]';
       }
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3800);
+      const linked = linkAbort(parent, 3800);
       const start = performance.now();
       try {
         const response = await fetch(`${url}?t=${Date.now()}`, {
           mode: sameOrigin ? 'same-origin' : 'no-cors',
           cache: 'no-store',
-          signal: controller.signal,
+          signal: linked.signal,
         });
+        parent?.throwIfAborted();
         if (sameOrigin && !response.ok) throw new Error(`HTTP ${response.status}`);
         const rtt = Math.round(performance.now() - start);
         if (el) {
@@ -742,18 +745,18 @@ import {
         }
         return rtt;
       } catch {
-        if (el) {
+        if (el && !parent?.aborted) {
           el.textContent = '超时';
           el.className = 'shrink-0 font-mono text-xs font-bold text-rose-600 dark:text-rose-400';
         }
         return null;
       } finally {
-        clearTimeout(timer);
+        linked.cleanup();
       }
     };
 
-    const probeWebRTC = async (): Promise<{
-      outcome: 'complete' | 'timeout' | 'error' | 'unsupported';
+    const probeWebRTC = async (parent?: AbortSignal): Promise<{
+      outcome: 'complete' | 'timeout' | 'error' | 'unsupported' | 'cancelled';
       supported: boolean;
       hostPublicIps: string[];
       srflxPublicIps: string[];
@@ -782,9 +785,10 @@ import {
 
       return await new Promise((resolve) => {
         let finished = false;
-        const finish = (outcome: 'complete' | 'timeout' | 'error' = 'complete') => {
+        const finish = (outcome: 'complete' | 'timeout' | 'error' | 'cancelled' = 'complete') => {
           if (finished) return;
           finished = true;
+          parent?.removeEventListener('abort', onAbort);
           clearTimeout(timer);
           try {
             pc.close();
@@ -801,7 +805,10 @@ import {
           });
         };
 
+        const onAbort = () => finish('cancelled');
         const timer = setTimeout(() => finish('timeout'), 2800);
+        if (parent?.aborted) { finish('cancelled'); return; }
+        parent?.addEventListener('abort', onAbort, { once: true });
 
         pc.onicecandidate = (ev) => {
           if (!ev.candidate) {
@@ -868,15 +875,15 @@ import {
       return { netname, descr, country };
     };
 
-    const queryDoH = (name: string, type: 'PTR' | 'A') =>
+    const queryDoH = (name: string, type: 'PTR' | 'A', parent?: AbortSignal) =>
       timedJson<DoHJsonResponse>(
         `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
         3200,
-        undefined,
+        parent,
         { accept: 'application/dns-json' },
       );
 
-    const enrichIpIntelligence = async (ip: string): Promise<IpEnrichment> => {
+    const enrichIpIntelligence = async (ip: string, parent?: AbortSignal): Promise<IpEnrichment> => {
       const isIpv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip);
       const revV4 = isIpv4 ? ip.split('.').reverse().join('.') : '';
 
@@ -888,19 +895,21 @@ import {
         : [];
 
       const [apiIsRes, ipQueryRes, rirRes, whoisRes, ipInfoRes, dohPtrRes, ...blResults] = await Promise.allSettled([
-        timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, 4000),
-        timedJson<IpQueryResponse>(`https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`, 4000),
+        timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, 4000, parent),
+        timedJson<IpQueryResponse>(`https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`, 4000, parent),
         timedJson<RipeStatRirResponse>(
           `https://stat.ripe.net/data/rir-stats-country/data.json?resource=${encodeURIComponent(ip)}`,
           4200,
+          parent,
         ),
         timedJson<RipeWhoisResponse>(
           `https://stat.ripe.net/data/whois/data.json?resource=${encodeURIComponent(ip)}`,
           4200,
+          parent,
         ),
-        timedJson<IpInfoResponse>(`https://ipinfo.io/${encodeURIComponent(ip)}/json`, 3600),
-        revV4 ? queryDoH(`${revV4}.in-addr.arpa`, 'PTR') : Promise.reject(new Error('not-v4')),
-        ...dnsblZones.map((z) => queryDoH(`${revV4}.${z.zone}`, 'A')),
+        timedJson<IpInfoResponse>(`https://ipinfo.io/${encodeURIComponent(ip)}/json`, 3600, parent),
+        revV4 ? queryDoH(`${revV4}.in-addr.arpa`, 'PTR', parent) : Promise.reject(new Error('not-v4')),
+        ...dnsblZones.map((z) => queryDoH(`${revV4}.${z.zone}`, 'A', parent)),
       ]);
 
       const rirEntry =
@@ -1166,6 +1175,7 @@ import {
     };
 
     const runAllChecks = async () => {
+      if (runController) { runController.abort('user-stop'); return; }
       if (document.querySelector('[data-speed-running="true"]')) {
         if (verdictText) verdictText.textContent = '请等待测速完成后再进行 IP 检测，避免相互干扰';
         return;
@@ -1175,15 +1185,24 @@ import {
         if (verdictText) verdictText.textContent = '另一个网络检测正在进行，请稍后重试';
         return;
       }
+      const controller = new AbortController();
+      runController = controller;
+      const signal = controller.signal;
+      const timer = setTimeout(() => controller.abort('total-timeout'), 20000);
+      const onHidden = () => { if (document.hidden) controller.abort('page-hidden'); };
+      const onLeave = () => controller.abort('navigation');
+      document.addEventListener('visibilitychange', onHidden);
+      document.addEventListener('astro:before-swap', onLeave);
       runBtn.dataset.ipRunning = 'true';
       const btnText = runBtn.querySelector('span');
       try {
-      runBtn.disabled = true;
-      if (btnText) btnText.textContent = '全面探测中...';
+      if (btnText) btnText.textContent = '停止 IP 检测';
       setActionButtonsDisabled(true);
       if (copyV4Btn) copyV4Btn.disabled = true;
       latestV4 = '';
       latestIpTelemetry = null;
+      latestReport = '';
+      document.getElementById('ip-evidence-details')?.replaceChildren();
 
       if (scoreNumEl) scoreNumEl.textContent = '..';
       setBadge(verdictBadge, '诊断中', 'info');
@@ -1216,21 +1235,22 @@ import {
         rttGoogleRes,
         rttYtRes,
       ] = await Promise.allSettled([
-        isProdEdge ? timedJson<EdgeIpResponse>('/api/edge-ip', 2500) : Promise.reject(new Error('local-preview')),
-        timedJson<IdentMeResponse>('https://v4.ident.me/json', 4500),
-        timedJson<IpSbResponse>('https://api-ipv4.ip.sb/geoip', 4500),
-        timedText('https://1.1.1.1/cdn-cgi/trace', 4000),
-        timedJson<EdnsResponse>('https://edns.ip-api.com/json', 4500),
-        timedJson<IpipNetResponse>('https://myip.ipip.net/json', 4500),
-        timedJson<IdentMeResponse>('https://v6.ident.me/json', 3200),
-        probeWebRTC(),
-        probeConnectivityRtt('local', '/favicon.png', true),
-        probeConnectivityRtt('cf', 'https://www.cloudflare.com/favicon.ico', false),
-        probeConnectivityRtt('gh', 'https://github.com/favicon.ico', false),
-        probeConnectivityRtt('google', 'https://www.google.com/favicon.ico', false),
-        probeConnectivityRtt('yt', 'https://www.youtube.com/favicon.ico', false),
+        isProdEdge ? timedJson<EdgeIpResponse>('/api/edge-ip', 2500, signal) : Promise.reject(new Error('local-preview')),
+        timedJson<IdentMeResponse>('https://v4.ident.me/json', 4500, signal),
+        timedJson<IpSbResponse>('https://api-ipv4.ip.sb/geoip', 4500, signal),
+        timedText('https://1.1.1.1/cdn-cgi/trace', 4000, signal),
+        timedJson<EdnsResponse>('https://edns.ip-api.com/json', 4500, signal),
+        timedJson<IpipNetResponse>('https://myip.ipip.net/json', 4500, signal),
+        timedJson<IdentMeResponse>('https://v6.ident.me/json', 3200, signal),
+        probeWebRTC(signal),
+        probeConnectivityRtt('local', '/favicon.png', true, signal),
+        probeConnectivityRtt('cf', 'https://www.cloudflare.com/favicon.ico', false, signal),
+        probeConnectivityRtt('gh', 'https://github.com/favicon.ico', false, signal),
+        probeConnectivityRtt('google', 'https://www.google.com/favicon.ico', false, signal),
+        probeConnectivityRtt('yt', 'https://www.youtube.com/favicon.ico', false, signal),
       ]);
 
+      signal.throwIfAborted();
       const latencyMatrixMs: Record<string, number | null> = {
         tutunetwork: rttLocalRes.status === 'fulfilled' ? rttLocalRes.value : null,
         cloudflare: rttCfRes.status === 'fulfilled' ? rttCfRes.value : null,
@@ -1339,7 +1359,8 @@ import {
       let enrichment: IpEnrichment | null = null;
 
       if (overIp) {
-        const intel = await enrichIpIntelligence(overIp);
+        const intel = await enrichIpIntelligence(overIp, signal);
+        signal.throwIfAborted();
         enrichment = intel;
         ptrHost = intel.apiIs?.hostname || intel.dohPtr || null;
         whoisNetname = intel.whoisNetname;
@@ -1509,6 +1530,7 @@ import {
           const v6RirRes = await timedJson<RipeStatRirResponse>(
             `https://stat.ripe.net/data/rir-stats-country/data.json?resource=${encodeURIComponent(v6Ip)}`,
             2600,
+            signal,
           );
           const rec = v6RirRes.data?.data?.located_resources?.[0];
           if (rec?.resource) {
@@ -1535,6 +1557,7 @@ import {
         setBadge(v6Badge, '无法判断', 'warn');
       }
 
+      signal.throwIfAborted();
       // 6. Dual-STUN WebRTC (host vs srflx, dual-stack IPv4 + IPv6 /64 matching) + Language / Timezone
       let webrtcRealIpLeak = false;
       let rtcHostPub: string[] = [];
@@ -1669,8 +1692,23 @@ import {
       runBtn.disabled = false;
       } catch {
         setBadge(verdictBadge, '检测未完成', 'warn');
-        if (verdictText) verdictText.textContent = '部分处理失败，请重试；未生成完整报告。';
+        const reason = signal.reason;
+        if (verdictText) verdictText.textContent = signal.aborted ? reason === 'total-timeout' ? '达到 20 秒总时限，检测已停止；未生成完整报告。' : reason === 'page-hidden' ? '页面进入后台，IP 检测已停止；请在前台重新检测。' : 'IP 检测已停止；未生成完整报告。' : '部分处理失败，请重试；未生成完整报告。';
+        if (scoreNumEl) scoreNumEl.textContent = '--';
+        setActionButtonsDisabled(true);
+        if (copyV4Btn) copyV4Btn.disabled = true;
+        latestIpTelemetry = null;
+        latestReport = '';
+        [typeBadge, dnsBadge, cnBadge, v6Badge, rtcBadge].forEach((el) => setBadge(el, '未完成', 'neutral'));
+        renderAttrPills(attrPillsEl, [{ text: '本次未完成', tone: 'neutral' }]);
+        document.querySelectorAll<HTMLElement>('[data-ip-rtt-card] [data-rtt-val]').forEach((el) => { if (el.textContent === '测速...') el.textContent = '已停止'; });
+        [v4Val, dnsVal, cnVal, v6Val, rtcVal].forEach((el) => { if (el) el.textContent = '本次未完成'; });
       } finally {
+        controller.abort('finished');
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onHidden);
+        document.removeEventListener('astro:before-swap', onLeave);
+        runController = null;
         releaseSession();
         delete runBtn.dataset.ipRunning;
         runBtn.disabled = false;
@@ -1680,7 +1718,7 @@ import {
 
     const exportIpPngScorecard = () => {
       if (!latestIpTelemetry) return;
-      const t = latestIpTelemetry;
+      const t = privacyEnabled() ? privateReport(latestIpTelemetry) : latestIpTelemetry;
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 700;
@@ -1699,7 +1737,7 @@ import {
       ctx.fillText('TUTUNETWORK.BLOG · IP OBSERVATION / COVERAGE', 48, 54);
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 30px system-ui, sans-serif';
-      ctx.fillText('IP 登记信息、名单记录与泄漏排查报告', 48, 96);
+      ctx.fillText(privacyEnabled() ? 'IP 出口观察报告 · 隐私模式' : 'IP 登记信息、名单记录与泄漏排查报告', 48, 96);
 
       // Score circle / box top-right
       drawRoundRect(ctx, 972, 34, 180, 92, 16);
@@ -1784,15 +1822,21 @@ import {
 
         ctx.fillStyle = c.accent;
         ctx.font = 'bold 24px monospace';
-        ctx.fillText(c.main, bx + 20, by + 72);
+        const fitText = (text: string) => {
+          if (ctx.measureText(text).width <= 316) return text;
+          let fitted = text;
+          while (fitted.length && ctx.measureText(fitted + '…').width > 316) fitted = fitted.slice(0, -1);
+          return fitted + '…';
+        };
+        ctx.fillText(fitText(c.main), bx + 20, by + 72);
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '14px system-ui, sans-serif';
-        ctx.fillText(c.line1, bx + 20, by + 112);
+        ctx.fillText(fitText(c.line1), bx + 20, by + 112);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = '13px monospace';
-        ctx.fillText(c.line2, bx + 20, by + 144);
+        ctx.fillText(fitText(c.line2), bx + 20, by + 144);
       });
 
       // Bottom RTT strip
@@ -1841,7 +1885,7 @@ import {
         if (!latestReport) return;
         const span = summaryCopyBtn.querySelector('span');
         try {
-          await navigator.clipboard.writeText(latestReport);
+          await navigator.clipboard.writeText(privacyEnabled() ? '[隐私模式：地址与位置已隐藏]\n' + redactReportText(latestReport, privacyTokens(latestIpTelemetry)) : latestReport);
           if (span) span.textContent = '已复制 ✓';
           setTimeout(() => {
             if (span) span.textContent = '复制文本';
@@ -1859,7 +1903,7 @@ import {
     if (exportJsonBtn) {
       exportJsonBtn.addEventListener('click', () => {
         if (!latestIpTelemetry) return;
-        const blob = new Blob([JSON.stringify(latestIpTelemetry, null, 2)], { type: 'application/json;charset=utf-8' });
+        const blob = new Blob([JSON.stringify(privacyEnabled() ? privateReport(latestIpTelemetry) : { ...latestIpTelemetry, privacyMode: false }, null, 2)], { type: 'application/json;charset=utf-8' });
         triggerBlobDownload(blob, `tutunetwork-ip-audit-${formatTimestampSlug()}.json`);
       });
     }

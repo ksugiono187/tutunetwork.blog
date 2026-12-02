@@ -3,6 +3,7 @@ import { ChevronRight, Wrench, Terminal, ArrowRight, ArrowUpRight, Copy } from '
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import IpDetectorTool from '@/components/tools/IpDetectorTool.astro';
 import SpeedTestTool from '@/components/tools/SpeedTestTool.astro';
+import SpeedHistoryTool from '@/components/tools/SpeedHistoryTool.astro';
 import { PROJECTS_LIST } from '@/config/projects';
 import { SITE_CONFIG } from '@/config/site';
 ---
@@ -71,11 +72,17 @@ import { SITE_CONFIG } from '@/config/site';
       </div>
     </header>
 
+    <aside class="mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <label class="flex items-center gap-3 text-base font-semibold"><input id="network-report-privacy" type="checkbox" checked class="h-4 w-4 accent-[var(--accent)]" />分享隐私模式（默认开启）</label>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">复制报告、保存图片和导出 JSON 时隐藏完整 IP、IPv6、城市、接入点及环境时区；页面检测结果仍完整显示。关闭后导出完整报告，请自行核对分享内容。此开关不改变联网检测请求。</p>
+    </aside>
+
     <!-- Multi-route IP & Split-Routing Detector -->
     <IpDetectorTool />
 
     <!-- Pro Cloudflare Edge Bandwidth & Bufferbloat Speed Test -->
     <SpeedTestTool />
+    <SpeedHistoryTool />
 
     <!-- Interactive Utilities (100% Client-side, Zero Data Upload) -->
     <div class="mb-12 grid gap-6 lg:grid-cols-2">

@@ -1,0 +1,88 @@
+<section id="speed-history" class="my-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7" aria-labelledby="speed-history-heading">
+  <h2 id="speed-history-heading" class="text-xl font-bold text-[var(--text-primary)]">本机测速历史与对比</h2>
+  <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">完成测速后可手动保存最近 20 条指标；只存当前浏览器，不自动保存 IP、城市或完整报告，也不会上传历史。记录名称请勿填写敏感信息。清理浏览器数据会删除记录。同一设备与相同测试条件更便于比较；选择线路时也可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>复测。</p>
+  <div class="mt-4 flex flex-wrap items-end gap-3">
+    <label class="grid gap-1 text-sm">记录名称（可选）<input id="speed-history-label" maxlength="40" placeholder="如：晚高峰 · 线路 A" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2" /></label>
+    <button id="speed-history-save" type="button" disabled class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">保存本次测速</button>
+    <button id="speed-history-clear" type="button" class="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-sm">清空本机记录</button>
+  </div>
+  <p id="speed-history-status" role="status" class="mt-3 text-sm text-[var(--text-muted)]">完成一次测速后即可保存。未保存的结果不会写入历史。</p>
+  <ul id="speed-history-list" class="mt-4 grid gap-2 text-sm"></ul>
+  <div class="mt-5 grid gap-3 sm:grid-cols-2">
+    <label class="grid gap-1 text-sm">基准记录 A<select id="speed-history-a" class="min-w-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2"><option value="">暂无记录</option></select></label>
+    <label class="grid gap-1 text-sm">对比记录 B<select id="speed-history-b" class="min-w-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2"><option value="">暂无记录</option></select></label>
+  </div>
+  <div id="speed-history-comparison" class="mt-4 text-sm" aria-live="polite">保存至少两条记录后，可查看 B 相对 A 的变化。</div>
+</section>
+
+<script>
+  import { HISTORY_KEY, HISTORY_LIMIT, parseHistory, metricDifference, comparisonWarnings, type SpeedHistoryRecord } from '@/utils/speedHistory';
+  function initHistory() {
+    const root = document.getElementById('speed-history');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = 'true';
+    const save = document.getElementById('speed-history-save') as HTMLButtonElement;
+    const label = document.getElementById('speed-history-label') as HTMLInputElement;
+    const status = document.getElementById('speed-history-status')!;
+    const list = document.getElementById('speed-history-list')!;
+    const a = document.getElementById('speed-history-a') as HTMLSelectElement;
+    const b = document.getElementById('speed-history-b') as HTMLSelectElement;
+    const output = document.getElementById('speed-history-comparison')!;
+    let records: SpeedHistoryRecord[] = [];
+    let current: SpeedHistoryRecord | null = null;
+    const fmt = (v: number | null) => v === null ? '未知' : v.toFixed(1);
+    const title = (r: SpeedHistoryRecord) => `${r.label || '未命名'} · ${new Date(r.timestamp).toLocaleString('zh-CN')} · ${r.mode === 'multi' ? '多线' : '单线'} / ${r.durationMode === 'endurance' ? '耐力' : '标准'}`;
+    const compare = () => {
+      output.replaceChildren();
+      const left = records.find((r) => r.id === a.value), right = records.find((r) => r.id === b.value);
+      if (!left || !right || left.id === right.id) { output.textContent = '请选择两条不同记录，查看 B 相对 A 的变化。'; return; }
+      const note = document.createElement('p');
+      const warnings = comparisonWarnings(left, right);
+      note.textContent = warnings.length ? `比较条件提醒：${warnings.join('；')}。` : '模式与方法版本一致；设备、网络和其他条件仍需自行保持一致。';
+      note.className = 'mb-3 text-[var(--text-secondary)]';
+      output.append(note);
+      const wrap = document.createElement('div'); wrap.className = 'overflow-x-auto';
+      const table = document.createElement('table'); table.className = 'w-full min-w-[420px] text-left';
+      const caption = document.createElement('caption'); caption.className = 'sr-only'; caption.textContent = '测速记录 B 相对 A 的指标变化'; table.append(caption);
+      const head = document.createElement('thead'); const hr = document.createElement('tr');
+      for (const text of ['指标', 'A', 'B', 'B − A']) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = text; th.className = 'p-2'; hr.append(th); } head.append(hr); table.append(head);
+      const body = document.createElement('tbody');
+      for (const [name, key, unit] of [['下载', 'downloadMbps', 'Mbps'], ['上传', 'uploadMbps', 'Mbps'], ['空载延迟', 'idleMs', 'ms'], ['抖动', 'jitterMs', 'ms'], ['负载增量', 'inflationMs', 'ms']] as const) {
+        const before = left[key], after = right[key], diff = metricDifference(before, after);
+        const row = document.createElement('tr');
+        const change = diff ? `${diff.absolute >= 0 ? '+' : ''}${diff.absolute.toFixed(1)} ${unit}${diff.percent === null ? '（基准为零，无百分比）' : ` (${diff.percent >= 0 ? '+' : ''}${diff.percent.toFixed(1)}%)`}` : '未知';
+        [name, `${fmt(before)} ${unit}`, `${fmt(after)} ${unit}`, change].forEach((text, index) => { const cell = document.createElement(index === 0 ? 'th' : 'td'); if (index === 0) cell.setAttribute('scope', 'row'); cell.textContent = text; cell.className = 'border-t border-[var(--border-subtle)] p-2'; row.append(cell); }); body.append(row);
+      }
+      table.append(body); wrap.append(table); output.append(wrap);
+      for (const r of [left, right]) if (r.qualityNotes.length) { const p = document.createElement('p'); p.className = 'mt-2 text-[var(--text-muted)]'; p.textContent = `${r.id === left.id ? 'A' : 'B'}：${r.qualityNotes.join('；')}`; output.append(p); }
+    };
+    const render = () => {
+      list.replaceChildren();
+      if (!records.length) { const li = document.createElement('li'); li.textContent = '暂无已保存记录。'; list.append(li); }
+      records.forEach((r) => {
+        const li = document.createElement('li'); li.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] p-3';
+        const text = document.createElement('span'); text.textContent = `${title(r)} · 下 ${fmt(r.downloadMbps)} / 上 ${fmt(r.uploadMbps)} Mbps`;
+        const del = document.createElement('button'); del.type = 'button'; del.textContent = '删除'; del.className = 'shrink-0 px-2 py-1 underline'; del.setAttribute('aria-label', `删除 ${title(r)}`);
+        del.addEventListener('click', () => persist(records.filter((item) => item.id !== r.id), '已删除记录。'));
+        li.append(text, del); list.append(li);
+      });
+      [a, b].forEach((select, index) => { const old = select.value; select.replaceChildren(); records.forEach((r) => { const option = document.createElement('option'); option.value = r.id; option.textContent = title(r); select.append(option); }); if (records.some((r) => r.id === old)) select.value = old; else if (records.length) select.value = records[Math.min(index, records.length - 1)].id; });
+      if (records.length > 1 && a.value === b.value) b.value = records.find((r) => r.id !== a.value)!.id;
+      compare();
+    };
+    const persist = (next: SpeedHistoryRecord[], message: string) => {
+      try { const cleaned = parseHistory(JSON.stringify(next)); localStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned)); records = cleaned; status.textContent = message; render(); return true; }
+      catch { status.textContent = '浏览器未允许保存或空间不足，历史记录未更改；仍可导出本次报告。'; return false; }
+    };
+    try { records = parseHistory(localStorage.getItem(HISTORY_KEY)); } catch { status.textContent = '当前浏览器无法读取本机历史，仍可运行测速。'; }
+    render();
+    save.addEventListener('click', () => { if (!current) return; const entry = { ...current, label: label.value.trim().slice(0, 40) }; if (persist([entry, ...records.filter((r) => r.id !== entry.id)].slice(0, HISTORY_LIMIT), `已保存，当前 ${Math.min(records.length + (records.some((r) => r.id === entry.id) ? 0 : 1), HISTORY_LIMIT)} 条。`)) save.disabled = true; });
+    document.getElementById('speed-history-clear')!.addEventListener('click', () => { if (!records.length) return; if (window.confirm('清空当前浏览器保存的全部测速记录？此操作无法恢复。')) persist([], '本机测速记录已清空。'); });
+    a.addEventListener('change', compare); b.addEventListener('change', compare);
+    const onResult = (event: Event) => { current = parseHistory(JSON.stringify([(event as CustomEvent).detail]))[0] ?? null; save.disabled = !current; status.textContent = current ? '本次测速已完成，可手动保存；尚未写入本机历史。' : (event as CustomEvent).detail?.cancelled ? '本次测速未完成，未保存历史；请重新测速。' : '正在测速；请等待本次完成后保存。'; };
+    const onStorage = (event: StorageEvent) => { if (event.key === HISTORY_KEY || event.key === null) { try { records = parseHistory(localStorage.getItem(HISTORY_KEY)); render(); } catch { status.textContent = '读取历史失败。'; } } };
+    document.addEventListener('speed-result', onResult); window.addEventListener('storage', onStorage);
+    document.addEventListener('astro:before-swap', () => { document.removeEventListener('speed-result', onResult); window.removeEventListener('storage', onStorage); }, { once: true });
+  }
+  initHistory(); document.addEventListener('astro:page-load', initHistory);
+</script>
