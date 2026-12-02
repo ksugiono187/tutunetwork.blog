@@ -1,7 +1,7 @@
 /**
  * Cloudflare Pages Function: /api/edge-ip
  * Extracts real client edge IP, ASN, geolocation, Cloudflare PoP (colo), HTTP protocol,
- * TLS cipher, and transparent proxy header leak diagnostics with zero logging or storage.
+ * TLS cipher, and forwarding-header observations. This handler does not persist results; platform logs are separate.
  */
 export async function onRequestGet(context) {
   const { request } = context;
@@ -18,7 +18,7 @@ export async function onRequestGet(context) {
   const viaHeader = headers.get('via') || null;
   const forwardedHeader = headers.get('forwarded') || null;
   const trueClientIp = headers.get('true-client-ip') || null;
-  const hasProxyLeak = Boolean(
+  const hasForwardingHeaders = Boolean(
     viaHeader ||
       forwardedHeader ||
       extraForwardedIps.length > 0 ||
@@ -42,7 +42,7 @@ export async function onRequestGet(context) {
     tlsCipher: cf.tlsCipher || null,
     acceptLanguage: headers.get('accept-language') || null,
     proxyHeaders: {
-      hasLeak: hasProxyLeak,
+      hasForwardingHeaders,
       via: viaHeader,
       forwarded: forwardedHeader,
       extraHops: extraForwardedIps.slice(0, 4),
