@@ -1,0 +1,12 @@
+---
+interface Props { prefix: string; title: string }
+const { prefix, title } = Astro.props;
+---
+<section id={`${prefix}-quality-card`} class="my-5 hidden rounded-2xl border border-sky-200/80 bg-[var(--bg-surface)] p-5 dark:border-sky-800/70" aria-labelledby={`${prefix}-quality-heading`}>
+  <h3 id={`${prefix}-quality-heading`} class="text-lg font-bold text-[var(--text-primary)]">{title}</h3>
+  <p id={`${prefix}-quality-summary`} class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]" role="status"></p>
+  <ul id={`${prefix}-quality-notes`} class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]"></ul>
+  {prefix === 'ip' && <button id="ip-quality-review" type="button" class="mt-3 rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm font-semibold text-[var(--accent)]">查看依据与单项重试</button>}
+  <h4 class="mt-4 font-semibold text-[var(--text-primary)]">接下来可以这样排查</h4>
+  <ul id={`${prefix}-quality-guides`} class="mt-2 grid gap-3 sm:grid-cols-2"></ul>
+</section>

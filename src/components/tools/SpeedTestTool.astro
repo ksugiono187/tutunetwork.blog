@@ -1,4 +1,5 @@
 ---
+import DiagnosticQualityCard from './DiagnosticQualityCard.astro';
 import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wifi, Zap } from '@lucide/astro';
 ---
 
@@ -165,6 +166,8 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       </div>
     </div>
   </div>
+
+  <DiagnosticQualityCard prefix="speed" title="测速样本质量与复测建议" />
 
   <!-- 4 Core Speed Metrics -->
   <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -372,6 +375,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
 </section>
 
 <script>
+  import { speedQualityNotes, speedGuides, renderGuides } from '@/utils/diagnosticResults';
   import { privacyEnabled, privateReport, privacyTokens, redactReportText } from '@/utils/reportPrivacy';
   import { MEASUREMENT_VERSION, acquireMeasurementSession, latencyStats, latencyInflation, compareCdnResults, createByteBudget, createMeasurementPhase, readBoundedBody } from '@/utils/measurement';
   import {
@@ -767,6 +771,7 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
       setRunUiState(true);
       setActionButtonsDisabled(true);
       latestTelemetry = null;
+      document.getElementById('speed-quality-card')?.classList.add('hidden');
       document.dispatchEvent(new CustomEvent('speed-result', { detail: null }));
 
       const isEndurance = durationMode === 'endurance';
@@ -1216,6 +1221,18 @@ import { Activity, Copy, FileCode, Gauge, Globe, Image, Play, Square, Timer, Wif
           verdicts: { stream: gradeStream?.textContent || '-', file1Gb: gradeFile?.textContent || '-', rtc: gradeRtc?.textContent || '-' },
           totalMegabytes: totalMbNum,
         };
+
+        latestTelemetry.qualityNotes = speedQualityNotes(latestTelemetry);
+        qualityNotes.splice(0, qualityNotes.length, ...latestTelemetry.qualityNotes);
+        document.getElementById('speed-quality-card')?.classList.remove('hidden');
+        const qualitySummary = document.getElementById('speed-quality-summary');
+        const t = latestTelemetry;
+        const phaseText = Object.entries(t.phases).map(([name, phase]) => `${name === 'download' ? '下载' : '上传'}阶段 ${(phase.durationMs / 1000).toFixed(1)} 秒`).join('；');
+        if (qualitySummary) qualitySummary.textContent = `实际 ${(t.durationMs / 1000).toFixed(1)} 秒；${phaseText}。有效 HTTP 延迟样本：空载 ${t.latency.idleSamplesMs.length}、下载负载 ${t.latency.downloadLoadedSamplesMs.length}、上传负载 ${t.latency.uploadLoadedSamplesMs.length}。负载参考要求空载与每方向至少 3 个样本。`;
+        const qualityList = document.getElementById('speed-quality-notes');
+        const displayNotes = qualityNotes.length ? qualityNotes : ['本次未触发已设置的样本质量提示，仍不能保证其他目标或应用具有相同表现。'];
+        qualityList?.replaceChildren(...displayNotes.map((message) => { const li = document.createElement('li'); li.textContent = message; return li; }));
+        renderGuides(document.getElementById('speed-quality-guides'), speedGuides(t));
 
         latestSpeedReport = [
           `[tutunetwork.blog 浏览器网络测速报告 · ${new Date().toLocaleString('zh-CN')} · ${mode === 'multi' ? '4x并发' : '1x单线'} · ${isEndurance ? '耐力模式' : '标准模式'}]`,

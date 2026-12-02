@@ -1,4 +1,5 @@
 ---
+import DiagnosticQualityCard from './DiagnosticQualityCard.astro';
 import {
   Activity,
   Copy,
@@ -289,6 +290,8 @@ import {
     </article>
   </div>
 
+  <DiagnosticQualityCard prefix="ip" title="IP 检测覆盖与复测建议" />
+
   <details class="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
     <summary class="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">检测依据、数据来源与未知项目</summary>
     <ul id="ip-evidence-details" class="mt-3 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]" aria-live="polite">
@@ -376,6 +379,7 @@ import {
 </section>
 
 <script>
+  import { createProbeCache, ipGuides, renderGuides } from '@/utils/diagnosticResults';
   import { privacyEnabled, privateReport, privacyTokens, redactReportText } from '@/utils/reportPrivacy';
   import { MEASUREMENT_VERSION, acquireMeasurementSession, summarizeEvidence, ipv6Prefix64, isNonPublicAddress, type ProbeEvidence } from '@/utils/measurement';
   import { classifyDnsblResponse, compareRegistrationCountry } from '@/utils/ipDiagnostics';
@@ -664,6 +668,8 @@ import {
 
     interface IpReportPayload {
       timestamp: string;
+      collectionStartedAt: string;
+      retriedCheck?: string;
       schemaVersion: 2;
       measurementVersion: string;
       completionPct: number;
@@ -682,6 +688,8 @@ import {
       latencyMatrixMs: Record<string, number | null>;
     }
 
+    const probeCache = createProbeCache();
+    let collectionStartedAt = new Date().toISOString();
     let runController: AbortController | null = null;
     let latestV4 = '';
     let latestReport = '';
@@ -883,7 +891,8 @@ import {
         { accept: 'application/dns-json' },
       );
 
-    const enrichIpIntelligence = async (ip: string, parent?: AbortSignal): Promise<IpEnrichment> => {
+    const enrichIpIntelligence = async (ip: string, parent?: AbortSignal, selected?: string, useCache = false): Promise<IpEnrichment> => {
+      const query = <T,>(key: string, group: string, task: () => Promise<T>) => useCache ? probeCache.run(key, group, selected, task) : task();
       const isIpv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip);
       const revV4 = isIpv4 ? ip.split('.').reverse().join('.') : '';
 
@@ -895,21 +904,21 @@ import {
         : [];
 
       const [apiIsRes, ipQueryRes, rirRes, whoisRes, ipInfoRes, dohPtrRes, ...blResults] = await Promise.allSettled([
-        timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, 4000, parent),
-        timedJson<IpQueryResponse>(`https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`, 4000, parent),
-        timedJson<RipeStatRirResponse>(
+        query('apiIs', 'enrichment', () => timedJson<IpApiIsResponse>(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, 4000, parent)),
+        query('ipQuery', 'enrichment', () => timedJson<IpQueryResponse>(`https://api.ipquery.io/${encodeURIComponent(ip)}?format=json`, 4000, parent)),
+        query('rir', 'registration', () => timedJson<RipeStatRirResponse>(
           `https://stat.ripe.net/data/rir-stats-country/data.json?resource=${encodeURIComponent(ip)}`,
           4200,
           parent,
-        ),
-        timedJson<RipeWhoisResponse>(
+        )),
+        query('whois', 'registration', () => timedJson<RipeWhoisResponse>(
           `https://stat.ripe.net/data/whois/data.json?resource=${encodeURIComponent(ip)}`,
           4200,
           parent,
-        ),
-        timedJson<IpInfoResponse>(`https://ipinfo.io/${encodeURIComponent(ip)}/json`, 3600, parent),
-        revV4 ? queryDoH(`${revV4}.in-addr.arpa`, 'PTR', parent) : Promise.reject(new Error('not-v4')),
-        ...dnsblZones.map((z) => queryDoH(`${revV4}.${z.zone}`, 'A', parent)),
+        )),
+        query('ipInfo', 'enrichment', () => timedJson<IpInfoResponse>(`https://ipinfo.io/${encodeURIComponent(ip)}/json`, 3600, parent)),
+        revV4 ? query('ptr', 'enrichment', () => queryDoH(`${revV4}.in-addr.arpa`, 'PTR', parent)) : Promise.reject(new Error('not-v4')),
+        ...dnsblZones.map((z) => query(z.label, 'dnsbl', () => queryDoH(`${revV4}.${z.zone}`, 'A', parent))),
       ]);
 
       const rirEntry =
@@ -1174,7 +1183,24 @@ import {
       };
     };
 
-    const runAllChecks = async () => {
+    const renderIpQuality = (checks: ProbeEvidence[], selected?: string) => {
+      const coverage = summarizeEvidence(checks);
+      document.getElementById('ip-quality-card')?.classList.remove('hidden');
+      const summary = document.getElementById('ip-quality-summary');
+      if (summary) summary.textContent = `已完整取得 ${coverage.completed}/${coverage.total} 项；待复核 ${coverage.attentionCount} 项；未知或不可用 ${coverage.unknownCount} 项。${selected ? '本次仅重试一项，其他结果沿用先前观察时间。' : '各项观察时间见检测依据。'}切换网络或节点后，请重新全面检测。`;
+      const notes = document.getElementById('ip-quality-notes');
+      const unknown = checks.filter((c) => c.state === 'unknown' || c.state === 'unavailable' || c.complete === false);
+      const messages = unknown.map((c) => `${c.label}：${c.complete === false ? '结果不完整' : c.state === 'unavailable' ? '当前环境不可用' : '未取得有效结果'}，不能作为通过。${['ipv4', 'headers'].includes(c.id) ? '出口和边缘信息涉及其他检查，请重新全面检测。' : '可展开检测依据，仅重试此项。'}`);
+      if (!messages.length) messages.push('本次各项已返回结果，完成度只表示覆盖，不是安全或解锁评分。');
+      notes?.replaceChildren(...messages.map((message) => { const li = document.createElement('li'); li.textContent = message; return li; }));
+      renderGuides(document.getElementById('ip-quality-guides'), ipGuides(checks));
+    };
+    document.getElementById('ip-quality-review')?.addEventListener('click', () => {
+      const details = document.getElementById('ip-evidence-details')?.closest('details');
+      if (details) { details.open = true; details.scrollIntoView({ block: 'nearest' }); }
+    });
+
+    const runAllChecks = async (selected?: string) => {
       if (runController) { runController.abort('user-stop'); return; }
       if (document.querySelector('[data-speed-running="true"]')) {
         if (verdictText) verdictText.textContent = '请等待测速完成后再进行 IP 检测，避免相互干扰';
@@ -1185,6 +1211,8 @@ import {
         if (verdictText) verdictText.textContent = '另一个网络检测正在进行，请稍后重试';
         return;
       }
+      if (selected && !latestIpTelemetry) return;
+      if (!selected) { probeCache.clear(); collectionStartedAt = new Date().toISOString(); }
       const controller = new AbortController();
       runController = controller;
       const signal = controller.signal;
@@ -1197,6 +1225,7 @@ import {
       const btnText = runBtn.querySelector('span');
       try {
       if (btnText) btnText.textContent = '停止 IP 检测';
+      document.getElementById('ip-quality-card')?.classList.add('hidden');
       setActionButtonsDisabled(true);
       if (copyV4Btn) copyV4Btn.disabled = true;
       latestV4 = '';
@@ -1206,7 +1235,7 @@ import {
 
       if (scoreNumEl) scoreNumEl.textContent = '..';
       setBadge(verdictBadge, '诊断中', 'info');
-      if (verdictText) verdictText.textContent = '正在并行抓取 6 项 IP 维度、DNSBL 黑名单与 5 组目标请求耗时...';
+      if (verdictText) verdictText.textContent = selected ? '正在单项重试；其他结果沿用先前观察。切换网络或节点后请重新全面检测。' : '正在并行抓取 6 项 IP 维度、DNSBL 黑名单与 5 组目标请求耗时...';
 
       if (v4Val) v4Val.textContent = '探测中...';
       setBadge(typeBadge, '分析中', 'info');
@@ -1235,19 +1264,19 @@ import {
         rttGoogleRes,
         rttYtRes,
       ] = await Promise.allSettled([
-        isProdEdge ? timedJson<EdgeIpResponse>('/api/edge-ip', 2500, signal) : Promise.reject(new Error('local-preview')),
-        timedJson<IdentMeResponse>('https://v4.ident.me/json', 4500, signal),
-        timedJson<IpSbResponse>('https://api-ipv4.ip.sb/geoip', 4500, signal),
-        timedText('https://1.1.1.1/cdn-cgi/trace', 4000, signal),
-        timedJson<EdnsResponse>('https://edns.ip-api.com/json', 4500, signal),
-        timedJson<IpipNetResponse>('https://myip.ipip.net/json', 4500, signal),
-        timedJson<IdentMeResponse>('https://v6.ident.me/json', 3200, signal),
-        probeWebRTC(signal),
-        probeConnectivityRtt('local', '/favicon.png', true, signal),
-        probeConnectivityRtt('cf', 'https://www.cloudflare.com/favicon.ico', false, signal),
-        probeConnectivityRtt('gh', 'https://github.com/favicon.ico', false, signal),
-        probeConnectivityRtt('google', 'https://www.google.com/favicon.ico', false, signal),
-        probeConnectivityRtt('yt', 'https://www.youtube.com/favicon.ico', false, signal),
+        probeCache.run('primary-0', 'headers', selected, () => isProdEdge ? timedJson<EdgeIpResponse>('/api/edge-ip', 2500, signal) : Promise.reject(new Error('local-preview'))),
+        probeCache.run('primary-1', 'ipv4', selected, () => timedJson<IdentMeResponse>('https://v4.ident.me/json', 4500, signal)),
+        probeCache.run('primary-2', 'ipv4', selected, () => timedJson<IpSbResponse>('https://api-ipv4.ip.sb/geoip', 4500, signal)),
+        probeCache.run('primary-3', 'trace', selected, () => timedText('https://1.1.1.1/cdn-cgi/trace', 4000, signal)),
+        probeCache.run('primary-4', 'dns', selected, () => timedJson<EdnsResponse>('https://edns.ip-api.com/json', 4500, signal)),
+        probeCache.run('primary-5', 'baseline', selected, () => timedJson<IpipNetResponse>('https://myip.ipip.net/json', 4500, signal)),
+        probeCache.run('primary-6', 'ipv6', selected, () => timedJson<IdentMeResponse>('https://v6.ident.me/json', 3200, signal)),
+        probeCache.run('primary-7', 'webrtc', selected, () => probeWebRTC(signal)),
+        probeCache.run('primary-8', 'connectivity', selected, () => probeConnectivityRtt('local', '/favicon.png', true, signal)),
+        probeCache.run('primary-9', 'connectivity', selected, () => probeConnectivityRtt('cf', 'https://www.cloudflare.com/favicon.ico', false, signal)),
+        probeCache.run('primary-10', 'connectivity', selected, () => probeConnectivityRtt('gh', 'https://github.com/favicon.ico', false, signal)),
+        probeCache.run('primary-11', 'connectivity', selected, () => probeConnectivityRtt('google', 'https://www.google.com/favicon.ico', false, signal)),
+        probeCache.run('primary-12', 'connectivity', selected, () => probeConnectivityRtt('yt', 'https://www.youtube.com/favicon.ico', false, signal)),
       ]);
 
       signal.throwIfAborted();
@@ -1359,7 +1388,7 @@ import {
       let enrichment: IpEnrichment | null = null;
 
       if (overIp) {
-        const intel = await enrichIpIntelligence(overIp, signal);
+        const intel = await enrichIpIntelligence(overIp, signal, selected, true);
         signal.throwIfAborted();
         enrichment = intel;
         ptrHost = intel.apiIs?.hostname || intel.dohPtr || null;
@@ -1527,11 +1556,11 @@ import {
         const v6Cc = (v6IdentRes.value.data.cc || '').toUpperCase();
         let v6RirTxt = '';
         try {
-          const v6RirRes = await timedJson<RipeStatRirResponse>(
+          const v6RirRes = await probeCache.run('v6rir', 'ipv6', selected, () => timedJson<RipeStatRirResponse>(
             `https://stat.ripe.net/data/rir-stats-country/data.json?resource=${encodeURIComponent(v6Ip)}`,
             2600,
             signal,
-          );
+          ));
           const rec = v6RirRes.data?.data?.located_resources?.[0];
           if (rec?.resource) {
             v6RirSummary = `${rec.resource} (RIR: ${rec.location || v6Cc})`;
@@ -1633,7 +1662,7 @@ import {
       const rtcOutcome = rtcRes.status === 'fulfilled' ? rtcRes.value.outcome : 'error';
       const checks: ProbeEvidence[] = [
         { id: 'ipv4', label: 'IPv4 出口', state: !overIp ? 'unknown' : sourceDifference ? 'attention' : 'observed', source: 'ident.me / ip.sb / 本站边缘', detail: !overIp ? '未取得有效地址' : sourceDifference ? '不同探针返回不同 IP，可能涉及分流或多出口，请复核' : `观察到 ${overIp}` },
-        { id: 'registration', label: '登记信息', state: enrichment?.rirCountry || enrichment?.whoisCountry ? 'observed' : 'unknown', source: 'RIPEstat RIR / WHOIS', detail: profile?.rirSummary || '未取得登记信息，不能推断原生或物理位置' },
+        { id: 'registration', label: '登记信息', complete: Boolean(enrichment?.rirCountry && enrichment?.whoisCountry), state: enrichment?.rirCountry || enrichment?.whoisCountry ? 'observed' : 'unknown', source: 'RIPEstat RIR / WHOIS', detail: profile?.rirSummary || '未取得登记信息，不能推断原生或物理位置' },
         { id: 'dnsbl', label: '名单查询', state: dnsblHits.length ? 'attention' : !enrichment?.dnsblCheckedCount || enrichment.dnsblUnknownCount ? 'unknown' : 'observed', complete: Boolean(enrichment?.dnsblCheckedCount && !enrichment.dnsblUnknownCount), source: 'SpamCop / Dan Tor Exit，经 Cloudflare DoH', detail: `有效回答 ${enrichment?.dnsblCheckedCount ?? 0} 项；无法判断 ${enrichment?.dnsblUnknownCount ?? 0} 项；命中 ${dnsblHits.join(' / ') || '未观察到'}。只代表所查名单。` },
         { id: 'dns', label: 'DNS 探针', state: !dnsIp ? 'unknown' : dnsLeakedToCn ? 'attention' : 'observed', source: 'edns.ip-api.com', detail: dnsIp ? `${dnsIp} / ${dnsGeoText}；仅代表该探针` : '未返回解析器信息' },
         { id: 'baseline', label: '出口对照', state: cnIp && overIp ? 'observed' : 'unknown', source: 'myip.ipip.net + IPv4 探针', detail: cnNote?.textContent || '对照样本不足' },
@@ -1641,12 +1670,19 @@ import {
         { id: 'webrtc', label: 'WebRTC 候选', complete: rtcOutcome === 'complete' && Boolean(rtcHostPub.length || rtcSrflxPub.length), state: rtcOutcome === 'unsupported' ? 'unavailable' : webrtcRealIpLeak ? 'attention' : rtcOutcome !== 'complete' || !rtcHostPub.length && !rtcSrflxPub.length ? 'unknown' : 'observed', source: '浏览器 ICE + Cloudflare/Google STUN', detail: `采集状态 ${rtcOutcome}；host ${rtcHostPub.length} / srflx ${rtcSrflxPub.length} / mDNS ${rtcMdnsLen}。未返回不等于安全。` },
         { id: 'headers', label: '边缘转发头', state: !edgeData ? 'unknown' : forwardingHeaderSignal ? 'attention' : 'observed', source: '本站 /api/edge-ip', detail: !edgeData ? '边缘接口未返回' : forwardingHeaderSignal ? '观察到转发头，可能由代理、网关或 CDN 添加，不等于已证明身份泄漏' : '未观察到所查转发头，不等于没有代理' },
       ];
+      checks.forEach((check) => { check.checkedAt = probeCache.checkedAt(check.id); });
       const coverage = summarizeEvidence(checks);
       const evidenceList = document.getElementById('ip-evidence-details');
       if (evidenceList) evidenceList.replaceChildren(...checks.map((check) => {
         const row = document.createElement('li');
-        const status = { observed: '已观察', attention: '待复核', unknown: '未知', unavailable: '不可用' }[check.state] + (check.complete === false && check.state === 'attention' ? '（部分结果未知）' : '');
+        const status = { observed: '已观察', attention: '待复核', unknown: '未知', unavailable: '不可用' }[check.state] + (check.complete === false ? '（部分结果未知）' : '');
         row.textContent = `${check.label} · ${status} | ${check.detail} | 来源：${check.source}`;
+        if ((check.state === 'unknown' || check.state === 'unavailable' || check.complete === false) && ['registration', 'dnsbl', 'dns', 'baseline', 'ipv6', 'webrtc'].includes(check.id) && (!['registration', 'dnsbl'].includes(check.id) || Boolean(overIp))) {
+          const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = '仅重试此项';
+          retry.setAttribute('aria-label', `仅重试${check.label}`); retry.className = 'ml-2 rounded-lg border border-[var(--border-subtle)] px-3 py-1 text-sm font-semibold text-[var(--accent)]';
+          retry.addEventListener('click', () => { if (!runController) void runAllChecks(check.id); }); row.append(retry);
+        }
+        if (check.checkedAt) { const time = document.createElement('span'); time.className = 'ml-2 text-[var(--text-muted)]'; time.textContent = `观察于 ${new Date(check.checkedAt).toLocaleTimeString('zh-CN')}`; row.append(time); }
         return row;
       }));
       if (scoreNumEl) {
@@ -1659,6 +1695,8 @@ import {
       const reportPillsText = profile ? profile.pills.map((p) => p.text).join(' / ') : '无';
       latestIpTelemetry = {
         timestamp: new Date().toISOString(),
+        collectionStartedAt,
+        retriedCheck: selected,
         schemaVersion: 2,
         measurementVersion: MEASUREMENT_VERSION,
         completionPct: coverage.completionPct,
@@ -1685,8 +1723,10 @@ import {
         `04. 国内分流: ${cnIp || '未响应'} (${cnDetailText || '未知'})`,
         `05. IPv6 出口: ${v6Ip || '未知'} (${v6RirSummary})`,
         `06. WebRTC / 指纹: ${rtcVal?.textContent || '-'} | 时区 ${browserTz} / 语言 ${browserLang}`,
-      ].join('\n') + `\n方法版本 ${MEASUREMENT_VERSION}\n` + checks.map((check) => `${check.label}: ${check.state} | ${check.source} | ${check.detail}`).join('\n');
+      ].join('\n') + `\n方法版本 ${MEASUREMENT_VERSION}\n` + checks.map((check) => `${check.label}: ${check.state} | ${check.source} | ${check.detail} | 观察于 ${check.checkedAt || '未知'}`).join('\n');
 
+      if (selected) latestReport += '\n本次含单项重试，其他项目沿用先前观察；切换网络后请全面重测。';
+      renderIpQuality(checks, selected);
       setActionButtonsDisabled(false);
       if (btnText) btnText.textContent = '重新全面检测';
       runBtn.disabled = false;
@@ -1855,14 +1895,14 @@ import {
 
       ctx.fillStyle = '#64748b';
       ctx.font = '13px monospace';
-      ctx.fillText(`RIR/WHOIS: ${t.attributes.rir}   ·   https://tutunetwork.blog/tools/   ·   ${t.timestamp}`, 70, 626);
+      ctx.fillText(t.retriedCheck ? '本报告含单项重试；各项观察时间见 JSON。   ·   https://tutunetwork.blog/tools/' : `RIR/WHOIS: ${t.attributes.rir}   ·   https://tutunetwork.blog/tools/   ·   ${t.timestamp}`, 70, 626);
 
       canvas.toBlob((blob) => {
         if (blob) triggerBlobDownload(blob, `tutunetwork-ip-audit-${formatTimestampSlug()}.png`);
       }, 'image/png');
     };
 
-    runBtn.addEventListener('click', runAllChecks);
+    runBtn.addEventListener('click', () => { void runAllChecks(); });
 
     if (copyV4Btn) {
       copyV4Btn.addEventListener('click', async () => {

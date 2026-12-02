@@ -100,7 +100,7 @@ export async function readBoundedBody(response: Response, maximum: number, signa
 }
 
 export type EvidenceState = 'observed' | 'attention' | 'unknown' | 'unavailable';
-export interface ProbeEvidence { id: string; label: string; state: EvidenceState; source: string; detail: string; complete?: boolean }
+export interface ProbeEvidence { id: string; label: string; state: EvidenceState; source: string; detail: string; checkedAt?: string; complete?: boolean }
 
 export function summarizeEvidence(checks: ProbeEvidence[]) {
   const completed = checks.filter((check) => check.complete !== false && (check.state === 'observed' || check.state === 'attention')).length;
