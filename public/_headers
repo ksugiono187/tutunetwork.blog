@@ -1,0 +1,12 @@
+/build-info.json
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/sitemap-0.xml
+  Cache-Control: no-cache
+
+/sitemap-index.xml
+  Cache-Control: no-cache
+
+/sitemap.xml
+  Cache-Control: no-cache

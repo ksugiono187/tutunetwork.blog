@@ -76,3 +76,31 @@ pnpm preview
 2. **自定义导航与页脚**：编辑 `src/config/navigation.ts`。
 3. **新增文章**：在 `src/content/blog/` 下新增 `.md` 或 `.mdx` 文件（可先删掉示例文章，或参考它们编写）。
 4. **开启评论**：在 `src/config/site.ts` 的 `comments` 中填入你的 GitHub Discussions / Giscus 参数并将 `enabled` 设为 `true`。
+
+## 内容检查与发布验证
+
+项目固定使用 Node.js 24 和 `package.json` 指定的 pnpm 版本。安装时使用 `pnpm install --frozen-lockfile`。
+
+- `pnpm test`：运行检测逻辑、正文内链检查器、站点地图日期与发布验证的回归测试，不向 IndexNow 发请求。
+- `pnpm check:content`：构建前检查文章正文的 `/airports/` 上下文文字链接，代码示例、注释和孤立链接不计入。
+- `pnpm build`：依次执行正文检查、Astro 类型检查、静态构建和生成页面检查。缺少正文核心内链、失效站内链接/图片/锚点、重复标题、缺少描述或 H1 数量异常都会导致命令失败。
+- `pnpm check:site`：单独检查已有 `dist/`；它不能代替重新构建。
+- `pnpm indexnow:dry`：仅预览本地站点地图对应的提交内容，不访问收录接口。
+
+这些检查只能验证可自动识别的结构，正文语义、图片真实性与测评数据仍需人工审校。HTML 链接检查不验证第三方网站或所有运行时网络接口。
+
+站点地图只为博客文章使用 frontmatter 中记录的 `updatedDate` 或 `pubDate`。修改文章正文后应更新 `updatedDate`；没有可靠内容日期的栏目页省略 `lastmod`，不使用构建时间充当内容更新时间。`/sitemap.xml` 保留为指向标准分片的兼容索引。
+
+GitHub 的 **Validate site** 工作流在推送和拉取请求中执行测试与完整构建。Cloudflare Pages 的构建命令也应为 `pnpm build`，确保相同检查在发布前执行；GitHub 检查本身不会自动更改分支保护或托管平台设置。
+
+IndexNow 自动流程在主分支的 **Validate site** 推送检查成功后启动，检出该次检查的确切提交，再构建期望站点地图。提交前同时核对生产域名的公开验证文件、`/build-info.json` 提交号，以及站点地图的 URL 与记录日期。最多等待十分钟；版本未匹配、文件被拦截或站点地图仍旧时，流程失败并停止提交。显式指定 URL 也不会跳过线上验证。
+
+`/build-info.json` 只包含公开 Git 提交号，优先读取 Cloudflare Pages 的 `CF_PAGES_COMMIT_SHA`，其次使用构建检出的 Git HEAD；不可确定时返回 null，不假定部署成功。该端点不进入站点地图。静态缓存规则放在 `public/_headers` 中。
+
+需要手工验证某次发布时，在构建该提交后运行：
+
+```bash
+node scripts/submit-indexnow.mjs --from-live --expected-commit=<完整40位提交号> --expected-sitemap=dist/sitemap-0.xml --wait-seconds=600
+```
+
+直接运行 `pnpm indexnow` 是人工提交模式，仅校验线上验证文件和站点地图可读性，不证明线上是当前本地提交；需要版本保证时使用上面的显式参数或 GitHub 发布验证流程。IndexNow 接受通知也不代表搜索引擎保证收录。

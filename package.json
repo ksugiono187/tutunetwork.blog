@@ -7,12 +7,15 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "node scripts/check-content.mjs && astro check && astro build && node scripts/check-site.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
     "indexnow": "node scripts/submit-indexnow.mjs --from-live",
-    "indexnow:dry": "node scripts/submit-indexnow.mjs --from-dist --dry-run"
+    "indexnow:dry": "node scripts/submit-indexnow.mjs --from-dist --dry-run",
+    "test": "node --test scripts/test-*.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -27,6 +30,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "parse5": "^8.1.1",
     "typescript": "^6.0.3"
-  }
+  },
+  "packageManager": "pnpm@11.23.0"
 }

@@ -15,8 +15,8 @@ featured: true
 draft: false
 toc: true
 keyTakeaways:
-  - 'Windows 日常浏览网页使用「系统代理」即可；当需要让终端 Git、Docker、WSL2、Copilot 插件或部分游戏客户端走代理时，必须安装 Service Mode 并开启 TUN 虚拟网卡模式。'
-  - '微软系统自带 UWP 应用（Microsoft Store、Edge 插件部分组件、Xbox 应用）默认受 AppContainer 网络隔离限制，需使用回环免除开关解除限制。'
+  - 'Windows 日常浏览网页使用「系统代理」即可；终端与应用可以使用自身代理设置或按需使用 TUN；Docker、WSL2 和 UDP 的实际接管需要分别验证。'
+  - '部分 AppContainer 应用访问本机代理端口时可能需要回环豁免；应只对确有需要的应用设置，并先核对实际错误。'
   - '下载安装包务必认准 GitHub 官方发行页，导入多地区专线前可到机场推荐页挑选晚高峰延迟低且支持 FullCone 的服务商。'
   - '如果某些节点晚高峰偶发波动，建议开启 url-test 自动测速组而非全局锁定单一节点。'
 ---
@@ -46,7 +46,7 @@ keyTakeaways:
 | 接管方式 | 原理层级 | 适用场景 | 优缺点对照 |
 | :--- | :--- | :--- | :--- |
 | **仅开系统代理（System Proxy）** | 应用层 HTTP/SOCKS | 平时仅使用 Chrome / Edge / Firefox 上网 | 零权限弹窗、省电低开销；**缺点**：终端命令行、部分独立游戏与 Python/Git 默认无视 |
-| **服务模式 + TUN 模式** | 系统三层虚拟网卡（Wintun） | 开发终端、WSL2、Steam/Discord、桌面 Copilot、系统全局 UDP 转发 | 全机接管、支持真实 ICMP / UDP FullCone 穿透；**注意**：需提权安装系统服务 |
+| **服务模式 + TUN 模式** | 系统三层虚拟网卡（Wintun） | 开发终端、WSL2、Steam/Discord、桌面 Copilot、系统全局 UDP 转发 | 接管范围取决于路由、排除规则与应用；UDP 还需服务端支持，不能保证 FullCone；**注意**：按客户端要求授权 |
 
 ### 正确开启 Service Mode + TUN 的 3 个步骤
 
@@ -58,8 +58,8 @@ keyTakeaways:
 
 如果你在使用 **Microsoft Store（微软商店）、Xbox App、系统天气、或是 Windows 下的 WSL2 Linux 子系统**，常会发现哪怕代理开启了依然无法联网：
 
-- **UWP 本地回环豁免**：由于 [Microsoft AppContainer 网络隔离策略](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/appcontainer-isolation)，UWP 应用默认禁止访问本机 `127.0.0.1` 回环端口。在 Clash Verge Rev 的 **【设置】→【UWP 工具】** 中点击开启「全部豁免」或仅勾选需要出海的微软商店应用即可立即恢复。
-- **WSL2 网络接管**：在开启 **TUN 模式** 且确保 `Windows Defender` 防火墙未拦截 `Meta/Mihomo` 内核入站后，WSL2 镜像模式或 NAT 模式均可通过宿主机虚拟网卡自动完成透明分流。
+- **UWP 本地回环豁免**：由于 [Microsoft AppContainer 网络隔离策略](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/appcontainer-isolation)，UWP 应用默认禁止访问本机 `127.0.0.1` 回环端口。仅在确认某个应用需要访问本地代理且受到回环限制时，按当前客户端文档为该应用设置豁免；不要默认全部豁免，也不能保证它解决所有商店或 Xbox 联网错误。
+- **WSL2 网络接管**：WSL2 的 NAT 与镜像模式在宿主机地址、localhost 和代理继承方面有区别。按 [Microsoft WSL 网络说明](https://learn.microsoft.com/en-us/windows/wsl/networking) 核对当前模式，再从 WSL 内验证请求，不能仅凭宿主机 TUN 已开启判断成功。
 
 ## 四、晚高峰防卡顿必备：`url-test` 与规则生成
 
@@ -81,12 +81,12 @@ keyTakeaways:
 ### 5.2 杀毒软件、微软 Defender 与防火墙干扰端口/虚拟网卡（Wintun）
 
 如果在点击【开启 TUN 模式】或【服务模式】时弹窗报错 `Failed to start service` 或虚拟网卡无法建立：
-1. 检查是否安装了某款强制管控网络过滤驱动的第三方杀毒安全套件，将 `Clash Verge.exe` 与内核 `verge-mihomo.exe`（位于软件安装目录下 `resources` 或内置内核目录）加入信任/白名单，并禁用杀软自带的“HTTPS 加密连接扫描”（详见 [三大隐蔽故障排查专题](/blog/ipv6-webrtc-leak-and-system-clock-tls-troubleshooting/)）；
-2. 若之前装过遗留代理工具或公司 VPN，使用命令提示符核查是否有陈旧的 `Wintun` / `OpenVPN TAP` 网卡在占用路由跃点；在 Clash Verge Rev【服务模式】面板点击卸载再重新安装服务即可干净覆盖注册表服务条目。
+1. 检查是否安装了某款强制管控网络过滤驱动的第三方杀毒安全套件，先核对软件是否记录了拦截事件、程序来源和数字签名；只有确认具体规则造成故障时，才按其官方文档做最小范围调整，不默认关闭 HTTPS 检查或添加整套白名单（详见 [三大隐蔽故障排查专题](/blog/ipv6-webrtc-leak-and-system-clock-tls-troubleshooting/)）；
+2. 若之前装过遗留代理工具或公司 VPN，使用命令提示符核查是否有陈旧的 `Wintun` / `OpenVPN TAP` 网卡在占用路由跃点；先核对客户端服务、物理出口网卡与其他 VPN 是否冲突；需要修复服务时按当前客户端文档操作，不随意删除虚拟网卡，也不把重装服务当成通用修复。
 
 ### 5.3 微软自带时间错位与本地 DNS 污染连环冲突
 
-记住两条铁律：第一，新装系统或双系统重启切换回 Windows 后，立即右键任务栏时间进入【调整日期和时间 → 立即同步】，保证本地时间偏差在几秒之内；第二，切勿使用默认裸明文 `114.114.114.114` 跑全网海外查询，建议采用 [Clash 规则生成工具](/projects/#clash-generator) 输出带有阿里/腾讯国内 DoH + Cloudflare/Google 境外 DoH 分域模板 (`nameserver-policy`) 叠加 `Fake-IP`，能直接省掉几百毫秒首屏加载等待。
+先检查系统日期与同步状态，再按应用、系统与代理内核分别核对 DNS 路径。[Clash 规则生成工具](/projects/#clash-generator) 提供的是辅助片段，必须确认依赖、规则组和版本兼容后再应用；DoH 与 Fake-IP 不保证固定的加速幅度或完全无泄漏。
 
 当你跑通了这套稳定、无漏、开箱自动后台静默工作的 Windows 桌面端流水线后，如果发现手头老节点晚高峰依然有跳 Ping、拥塞或者高倍率暗算问题，立刻前往 [机场推荐排行榜](/airports/) 对比当前收录的 IEPL/IPLC 品牌的 60 节点连续下载曲线，搭配独家 7 折至 9 折优惠码平滑升级至高健康度物理专线。
 

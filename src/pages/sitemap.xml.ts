@@ -7,12 +7,10 @@ import { SITE_CONFIG } from '@/config/site';
  */
 export const GET: APIRoute = () => {
   const siteBase = SITE_CONFIG.url.replace(/\/+$/, '');
-  const nowIso = new Date().toISOString();
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${siteBase}/sitemap-0.xml</loc>
-    <lastmod>${nowIso}</lastmod>
   </sitemap>
 </sitemapindex>
 `;

@@ -5,33 +5,9 @@ import mdx from '@astrojs/mdx';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-/**
- * 扫描博客源文章 frontmatter 的 pubDate / updatedDate / featured，
- * 用于在生成站点地图时为每篇文章注入精确的 <lastmod> 与优先级权重。
- */
-function loadBlogSitemapMeta() {
-  const map = new Map();
-  const blogDir = path.resolve('./src/content/blog');
-  if (!fs.existsSync(blogDir)) return map;
+import { verifiedBlogMetadata, withVerifiedLastmod } from './scripts/lib/content.mjs';
 
-  for (const file of fs.readdirSync(blogDir)) {
-    if (!/\.(md|mdx)$/i.test(file)) continue;
-    const slug = file.replace(/\.(md|mdx)$/i, '');
-    const raw = fs.readFileSync(path.join(blogDir, file), 'utf8');
-    const updatedMatch = raw.match(/^updatedDate:\s*['"]?([^\r\n'"]+)['"]?\r?$/m);
-    const pubMatch = raw.match(/^pubDate:\s*['"]?([^\r\n'"]+)['"]?\r?$/m);
-    const featured = /^featured:\s*true\r?$/m.test(raw);
-    const rawDate = updatedMatch?.[1] ?? pubMatch?.[1];
-    const parsed = rawDate ? new Date(rawDate) : null;
-    const lastmod = parsed && !Number.isNaN(parsed.valueOf()) ? parsed.toISOString() : undefined;
-    map.set(slug, { lastmod, featured });
-  }
-  return map;
-}
-
-const blogSitemapMeta = loadBlogSitemapMeta();
-const buildTimeDate = new Date();
-const buildTimeIso = buildTimeDate.toISOString();
+const blogSitemapMeta = verifiedBlogMetadata();
 
 /**
  * `@astrojs/sitemap` 仅在 `astro build` 时输出 `dist/sitemap-index.xml` 与 `dist/sitemap-0.xml`；
@@ -64,44 +40,44 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      lastmod: buildTimeDate,
       namespaces: {
         news: false,
         xhtml: false,
         image: false,
         video: false,
       },
-      filter: (page) => !page.endsWith('/search/'),
+      filter: (page) => !page.endsWith('/search/') && !page.endsWith('/build-info.json'),
       serialize(item) {
         const pathname = new URL(item.url).pathname;
+        const datedItem = withVerifiedLastmod(item, blogSitemapMeta);
 
         // 1. 全站最高权重基石页面（Cornerstone Pillar Page）
         if (pathname === '/airports/') {
-          return { ...item, priority: 1.0, changefreq: ChangeFreqEnum.DAILY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 1.0, changefreq: ChangeFreqEnum.DAILY };
         }
         if (pathname === '/') {
-          return { ...item, priority: 0.9, changefreq: ChangeFreqEnum.DAILY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.9, changefreq: ChangeFreqEnum.DAILY };
         }
 
         // 2. 主推品牌与核心对比专页
         if (pathname === '/airports/yinxingren/' || pathname === '/airports/compare/') {
-          return { ...item, priority: 0.9, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.9, changefreq: ChangeFreqEnum.WEEKLY };
         }
         if (pathname.startsWith('/airports/')) {
-          return { ...item, priority: 0.8, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.8, changefreq: ChangeFreqEnum.WEEKLY };
         }
 
         // 3. 高价值核心栏目与实用交互实验室
         if (['/reviews/', '/faq/', '/projects/', '/tutorials/', '/apple-id/', '/tools/'].includes(pathname)) {
-          return { ...item, priority: 0.8, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.8, changefreq: ChangeFreqEnum.WEEKLY };
         }
 
         // 4. 博客归档枢纽与分页
         if (pathname === '/blog/' || pathname === '/series/') {
-          return { ...item, priority: 0.8, changefreq: ChangeFreqEnum.DAILY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.8, changefreq: ChangeFreqEnum.DAILY };
         }
         if (pathname.startsWith('/blog/page/')) {
-          return { ...item, priority: 0.6, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.6, changefreq: ChangeFreqEnum.WEEKLY };
         }
 
         // 5. 独立博客正文：写入每篇真实 pubDate/updatedDate
@@ -109,28 +85,27 @@ export default defineConfig({
           const slug = pathname.replace(/^\/blog\//, '').replace(/\/$/, '');
           const meta = blogSitemapMeta.get(slug);
           return {
-            ...item,
+            ...datedItem,
             priority: meta?.featured ? 0.8 : 0.7,
             changefreq: ChangeFreqEnum.MONTHLY,
-            lastmod: meta?.lastmod ?? buildTimeIso,
           };
         }
 
         // 6. 专栏详情与目录聚合
         if (pathname.startsWith('/series/')) {
-          return { ...item, priority: 0.7, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.7, changefreq: ChangeFreqEnum.WEEKLY };
         }
         if (['/categories/', '/tags/', '/archives/', '/sitemap/'].includes(pathname)) {
-          return { ...item, priority: 0.7, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.7, changefreq: ChangeFreqEnum.WEEKLY };
         }
         if (pathname.startsWith('/categories/')) {
-          return { ...item, priority: 0.6, changefreq: ChangeFreqEnum.WEEKLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.6, changefreq: ChangeFreqEnum.WEEKLY };
         }
         if (pathname.startsWith('/tags/')) {
-          return { ...item, priority: 0.5, changefreq: ChangeFreqEnum.MONTHLY, lastmod: buildTimeIso };
+          return { ...datedItem, priority: 0.5, changefreq: ChangeFreqEnum.MONTHLY };
         }
 
-        return { ...item, priority: 0.5, changefreq: ChangeFreqEnum.MONTHLY, lastmod: buildTimeIso };
+        return { ...datedItem, priority: 0.5, changefreq: ChangeFreqEnum.MONTHLY };
       },
     }),
   ],
