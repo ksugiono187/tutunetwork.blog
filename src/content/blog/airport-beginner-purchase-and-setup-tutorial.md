@@ -9,8 +9,8 @@ tags:
   - IPLC专线
   - Clash
   - 优惠码
-series: airport-selection-guide
-seriesOrder: 6
+series: 'airport-selection-guide'
+seriesOrder: 1
 featured: true
 toc: true
 keyTakeaways:

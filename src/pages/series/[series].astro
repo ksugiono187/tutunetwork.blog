@@ -9,15 +9,19 @@ export async function getStaticPaths() {
   const seriesList = getAllSeries(posts);
   return seriesList.map((series) => ({
     params: { series: series.meta.slug },
-    props: { series },
+    props: {
+      series,
+      relatedSeries: seriesList.filter((candidate) => series.meta.related?.includes(candidate.meta.slug)),
+    },
   }));
 }
 
 interface Props {
   series: SeriesSummary;
+  relatedSeries: SeriesSummary[];
 }
 
-const { series } = Astro.props;
+const { series, relatedSeries } = Astro.props;
 const { meta, posts, count } = series;
 ---
 
@@ -46,8 +50,21 @@ const { meta, posts, count } = series;
         </div>
       </div>
       <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-        {meta.description}（共 {count} 篇，按推荐阅读顺序排列；配套高速线路选购可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>参考榜单）。
+        {meta.description} 共 {count} 篇，按推荐阅读顺序排列。需要比较服务时，可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">精选机场推荐</a>核对资料，再以自己的接入网络与实际应用复测。
       </p>
+      {meta.readingGuide && (
+        <p class="mt-4 rounded-xl bg-[var(--bg-subtle)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <strong class="text-[var(--text-primary)]">从哪里开始：</strong>{meta.readingGuide}
+        </p>
+      )}
+      {relatedSeries.length > 0 && (
+        <nav aria-label="相关专栏" class="mt-5 flex flex-wrap items-center gap-3 text-sm">
+          <span class="text-[var(--text-muted)]">相关阅读：</span>
+          {relatedSeries.map(({ meta: related }) => (
+            <a href={`/series/${related.slug}/`} class="font-semibold text-[var(--accent)] hover:underline">{related.title}</a>
+          ))}
+        </nav>
+      )}
     </header>
 
     <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

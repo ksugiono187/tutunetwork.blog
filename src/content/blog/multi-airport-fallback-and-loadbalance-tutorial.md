@@ -9,7 +9,7 @@ tags:
   - 永久流量包
   - 性价比机场
   - 规则分流
-series: airport-selection-guide
+series: 'airport-selection-guide'
 seriesOrder: 9
 featured: false
 toc: true

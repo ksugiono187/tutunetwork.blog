@@ -8,8 +8,8 @@ tags:
   - '可观测性'
   - 'TUN模式'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 20
+series: 'network-troubleshooting'
+seriesOrder: 7
 featured: false
 draft: false
 toc: true

@@ -171,7 +171,9 @@ export function getAllSeries(posts: BlogPost[]): SeriesSummary[] {
     });
   }
 
-  return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  return Array.from(map.values()).sort(
+    (a, b) => (a.meta.order ?? 99) - (b.meta.order ?? 99) || b.count - a.count,
+  );
 }
 
 export function getAdjacentPosts(posts: BlogPost[], currentId: string): {

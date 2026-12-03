@@ -8,8 +8,8 @@ tags:
   - 'TUN模式'
   - 'IPv6'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 18
+series: 'network-troubleshooting'
+seriesOrder: 8
 featured: false
 draft: false
 toc: true

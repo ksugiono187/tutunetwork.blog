@@ -8,8 +8,8 @@ tags:
   - '晚高峰测速'
   - '客户端教程'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 23
+series: 'speedtest-and-line-diagnostics'
+seriesOrder: 2
 featured: false
 draft: false
 toc: true

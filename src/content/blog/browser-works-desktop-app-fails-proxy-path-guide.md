@@ -9,8 +9,8 @@ tags:
   - 'DNS'
   - '客户端教程'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 19
+series: 'network-troubleshooting'
+seriesOrder: 4
 featured: false
 draft: false
 toc: true

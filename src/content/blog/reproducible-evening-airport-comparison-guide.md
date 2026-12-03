@@ -8,8 +8,8 @@ tags:
   - '晚高峰测速'
   - '可观测性'
   - '网络架构'
-series: 'network-handbook'
-seriesOrder: 21
+series: 'speedtest-and-line-diagnostics'
+seriesOrder: 3
 featured: false
 draft: false
 toc: true

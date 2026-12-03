@@ -4,7 +4,7 @@ description: '深度解答苹果设备切换外区 App Store 账号的所有风�
 pubDate: 2026-11-28T19:50:00+08:00
 category: 'notes'
 series: 'client-tutorials'
-seriesOrder: 4
+seriesOrder: 5
 tags:
   - 'iOS教程'
   - '苹果共享账号'

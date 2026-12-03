@@ -4,8 +4,8 @@ description: '正确区分系统时间与证书错误、IPv6 的预期分流和�
 pubDate: 2026-09-25T20:00:00+08:00
 updatedDate: 2026-12-03
 category: 'network'
-series: 'network-handbook'
-seriesOrder: 9
+series: 'dns-and-privacy'
+seriesOrder: 2
 tags:
   - 'IPv6'
   - 'WebRTC'

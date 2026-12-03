@@ -4,8 +4,8 @@ description: '区分 DNS 缓存、HTTP 缓存、连接池、代理策略和应�
 pubDate: 2026-12-03
 category: 'network'
 tags: ['DNS', 'Clash', '网络架构', '可观测性', '机场推荐']
-series: 'network-handbook'
-seriesOrder: 27
+series: 'network-troubleshooting'
+seriesOrder: 10
 featured: false
 draft: false
 toc: true

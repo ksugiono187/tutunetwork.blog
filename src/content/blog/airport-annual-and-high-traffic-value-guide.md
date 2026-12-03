@@ -8,8 +8,8 @@ tags:
   - 性价比机场
   - 优惠码
   - 永久流量包
-series: airport-selection-guide
-seriesOrder: 3
+series: 'airport-selection-guide'
+seriesOrder: 5
 keyTakeaways:
   - '年付保活最低门槛低至 ¥84/年（飞猫云），主流 60–100GB/月年付分布在 ¥89~¥137 之间且全支持优惠码。'
   - '叠加 7 折码 dly88 后，大佬云月付 100GB 折后低至 ¥13.99/月；超大流量需求中浪网 2.0TB 用 lw888 折后单 GB 仅 ¥0.080。'

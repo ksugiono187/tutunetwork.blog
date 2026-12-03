@@ -4,8 +4,8 @@ description: '沿订阅源、节点集合、客户端合成配置和内核运行
 pubDate: 2026-12-03
 category: 'network'
 tags: ['Clash', '客户端教程', '网络架构', '可观测性', '机场推荐']
-series: 'network-handbook'
-seriesOrder: 26
+series: 'client-tutorials'
+seriesOrder: 9
 featured: false
 draft: false
 toc: true

@@ -10,8 +10,8 @@ tags:
   - 'TUN模式'
   - '网络架构'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 16
+series: 'network-troubleshooting'
+seriesOrder: 3
 featured: false
 draft: false
 toc: true

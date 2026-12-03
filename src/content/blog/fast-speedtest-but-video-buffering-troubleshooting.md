@@ -8,8 +8,8 @@ tags:
   - '流媒体解锁'
   - '可观测性'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 17
+series: 'network-troubleshooting'
+seriesOrder: 5
 featured: false
 draft: false
 toc: true

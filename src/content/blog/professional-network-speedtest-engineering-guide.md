@@ -10,8 +10,8 @@ tags:
   - '可观测性'
   - '科学上网'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 12
+series: 'speedtest-and-line-diagnostics'
+seriesOrder: 1
 featured: false
 draft: false
 toc: true

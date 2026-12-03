@@ -9,8 +9,8 @@ tags:
   - '可观测性'
   - '客户端教程'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 22
+series: 'network-troubleshooting'
+seriesOrder: 6
 featured: false
 draft: false
 toc: true

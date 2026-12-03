@@ -10,8 +10,8 @@ tags:
   - 可观测性
   - 科学上网
   - 机场推荐
-series: network-handbook
-seriesOrder: 4
+series: 'dns-and-privacy'
+seriesOrder: 1
 featured: false
 keyTakeaways:
   - 'DoH/DoT 保护到解析器之间的传输，不保证匿名、加速或解决所有访问失败。'

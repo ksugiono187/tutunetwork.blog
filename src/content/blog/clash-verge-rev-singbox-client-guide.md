@@ -9,8 +9,8 @@ tags:
   - Clash
   - 客户端教程
   - 机场推荐
-series: network-handbook
-seriesOrder: 3
+series: 'client-tutorials'
+seriesOrder: 1
 featured: true
 keyTakeaways:
   - '超过半数客户端安全事件源于通过搜索引擎下载来源不明的“绿色汉化版”：所有开源与商业代理客户端必须严格从 GitHub 官方发行页或 Apple App Store 下载。'

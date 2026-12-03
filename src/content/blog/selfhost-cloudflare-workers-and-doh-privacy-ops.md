@@ -4,7 +4,7 @@ description: '面向个人博客站长与开发者的实战运维笔记：解析
 pubDate: 2026-09-12T15:30:00+08:00
 category: 'selfhost'
 series: 'blog-architecture'
-seriesOrder: 3
+seriesOrder: 4
 tags:
   - 'Cloudflare-Pages'
   - 'DNS'

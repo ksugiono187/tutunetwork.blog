@@ -9,8 +9,8 @@ tags:
   - DNS
   - 科学上网
   - 机场推荐
-series: network-handbook
-seriesOrder: 2
+series: 'network-handbook'
+seriesOrder: 1
 featured: true
 keyTakeaways:
   - '完整跨境链路由本地调度客户端、远程配置文件（订阅 URL）以及境外/专线代理服务器集群三大角色协同运作。'

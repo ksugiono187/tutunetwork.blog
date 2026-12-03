@@ -4,8 +4,8 @@ description: '解释为何 FullCone 不能直接等同 NAT1、Switch Type A 或 
 pubDate: 2026-11-28T19:35:00+08:00
 updatedDate: 2026-12-02
 category: 'network'
-series: 'network-handbook'
-seriesOrder: 8
+series: 'speedtest-and-line-diagnostics'
+seriesOrder: 4
 tags:
   - '游戏加速'
   - 'FullCone'

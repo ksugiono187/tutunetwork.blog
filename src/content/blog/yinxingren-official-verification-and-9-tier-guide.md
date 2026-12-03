@@ -5,7 +5,7 @@ pubDate: 2026-11-28T19:00:00+08:00
 updatedDate: 2026-11-30
 category: 'network'
 series: 'airport-selection-guide'
-seriesOrder: 2
+seriesOrder: 4
 tags:
   - '机场推荐'
   - '隐形人'

@@ -10,7 +10,7 @@ tags:
   - FullCone
   - 优惠码
   - 性价比机场
-series: airport-selection-guide
+series: 'airport-selection-guide'
 seriesOrder: 7
 featured: true
 toc: true

@@ -9,8 +9,8 @@ tags:
   - 'Clash'
   - 'TUN模式'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 15
+series: 'network-troubleshooting'
+seriesOrder: 2
 featured: false
 draft: false
 toc: true

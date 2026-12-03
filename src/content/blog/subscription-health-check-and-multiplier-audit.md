@@ -4,8 +4,8 @@ description: '在浏览器本地解析 Base64、代理 URI 和部分 Clash YAML 
 pubDate: 2026-10-22T20:30:00+08:00
 updatedDate: 2026-12-02
 category: 'tools'
-series: 'developer-crossborder-ops'
-seriesOrder: 5
+series: 'client-tutorials'
+seriesOrder: 10
 tags:
   - '订阅体检'
   - '高倍率排查'

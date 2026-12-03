@@ -9,8 +9,8 @@ tags:
   - AnyTLS
   - TLS1.3
   - 机场推荐
-series: network-handbook
-seriesOrder: 6
+series: 'network-handbook'
+seriesOrder: 2
 keyTakeaways:
   - '当下主流高性能 IEPL 专线已普遍转向 VLESS 与 AnyTLS 协议生态，避免早期复杂封装的重复加解密开销。'
   - '实测样本表明：搭配 IEPL 专线的 AnyTLS 节点在香港与日本节点上同样跑出 100–162 MB/s 连续高吞吐。'

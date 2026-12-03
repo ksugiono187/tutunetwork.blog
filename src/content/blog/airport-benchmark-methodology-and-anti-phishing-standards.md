@@ -5,7 +5,7 @@ pubDate: 2026-11-28T16:30:00+08:00
 updatedDate: 2026-12-02
 category: 'notes'
 series: 'airport-selection-guide'
-seriesOrder: 5
+seriesOrder: 2
 tags:
   - '机场推荐'
   - '晚高峰测速'

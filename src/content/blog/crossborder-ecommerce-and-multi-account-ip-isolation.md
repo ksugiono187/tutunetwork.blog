@@ -4,7 +4,7 @@ description: '面向亚马逊、Shopify、TikTok Shop、PayPal 与海外自媒�
 pubDate: 2026-11-28T19:40:00+08:00
 category: 'notes'
 series: 'developer-crossborder-ops'
-seriesOrder: 2
+seriesOrder: 3
 tags:
   - '外贸电商'
   - '独立IP'

@@ -4,8 +4,8 @@ description: '从地址解析、连接竞争、代理入口与节点出口拆解
 pubDate: 2026-12-03
 category: 'network'
 tags: ['IPv6', 'DNS', '网络架构', '客户端教程', '机场推荐']
-series: 'network-handbook'
-seriesOrder: 24
+series: 'dns-and-privacy'
+seriesOrder: 4
 featured: false
 draft: false
 toc: true

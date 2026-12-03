@@ -4,7 +4,7 @@ description: '详细拆解港区 YouTube 4K 极速与台/新/日区 Netflix 全�
 pubDate: 2026-10-26T21:00:00+08:00
 category: 'tools'
 series: 'developer-crossborder-ops'
-seriesOrder: 3
+seriesOrder: 5
 tags:
   - '流媒体解锁'
   - 'Netflix'

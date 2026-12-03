@@ -9,8 +9,8 @@ tags:
   - DNS
   - 可观测性
   - 机场推荐
-series: network-handbook
-seriesOrder: 1
+series: 'speedtest-and-line-diagnostics'
+seriesOrder: 5
 featured: true
 keyTakeaways:
   - '内容主站将「文字教程沉淀」与「浏览器交互工具」通过 /blog/ 与 /projects/ 双轨分离，使文章页保持近零 JS 开销的同时提供极高工具粘性。'

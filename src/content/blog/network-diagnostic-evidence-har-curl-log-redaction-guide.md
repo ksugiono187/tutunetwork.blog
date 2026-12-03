@@ -4,8 +4,8 @@ description: '从可复现的问题定义开始，建立浏览器请求、终端
 pubDate: 2026-12-03
 category: 'network'
 tags: ['可观测性', '网络架构', '客户端教程', '机场推荐']
-series: 'network-handbook'
-seriesOrder: 28
+series: 'network-troubleshooting'
+seriesOrder: 11
 featured: false
 draft: false
 toc: true

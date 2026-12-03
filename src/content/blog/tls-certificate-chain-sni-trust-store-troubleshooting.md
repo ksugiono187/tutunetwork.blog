@@ -4,8 +4,8 @@ description: '区分证书链、主机名、SNI、有效期、信任库和代理
 pubDate: 2026-12-03
 category: 'network'
 tags: ['网络架构', '客户端教程', '可观测性', '机场推荐']
-series: 'network-handbook'
-seriesOrder: 25
+series: 'network-troubleshooting'
+seriesOrder: 9
 featured: false
 draft: false
 toc: true

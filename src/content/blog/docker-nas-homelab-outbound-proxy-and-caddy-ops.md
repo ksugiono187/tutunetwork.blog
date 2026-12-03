@@ -3,8 +3,8 @@ title: '家庭 NAS（群晖 / Unraid / 飞牛）与 Docker 运维：安全出网
 description: '针对 Homelab 玩家与自托管运维人员的实操手册：解决 NAS 拉取 Docker Hub / ghcr.io 失败与电影库 TMDB API 刮削超时，详解只配出站代理而不破坏内网穿透、DDNS 与 Caddy 反代的架构方案。'
 pubDate: 2026-09-16T21:00:00+08:00
 category: 'selfhost'
-series: 'network-handbook'
-seriesOrder: 11
+series: 'developer-crossborder-ops'
+seriesOrder: 2
 tags:
   - 'Docker代理'
   - 'NAS运维'

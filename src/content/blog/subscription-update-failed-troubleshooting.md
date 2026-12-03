@@ -10,8 +10,8 @@ tags:
   - 'Clash'
   - 'TLS1.3'
   - '机场推荐'
-series: 'network-handbook'
-seriesOrder: 14
+series: 'network-troubleshooting'
+seriesOrder: 1
 featured: false
 draft: false
 toc: true

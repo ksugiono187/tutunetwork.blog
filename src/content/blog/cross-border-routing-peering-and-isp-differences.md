@@ -5,7 +5,7 @@ pubDate: 2026-11-28T17:00:00+08:00
 updatedDate: 2026-11-30
 category: 'engineering'
 series: 'network-handbook'
-seriesOrder: 7
+seriesOrder: 3
 tags:
   - '网络架构'
   - 'IEPL专线'

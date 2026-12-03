@@ -3,8 +3,8 @@ title: 'Clash / Mihomo 规则分流工程实践：GEOSITE、MRS 规则集与 no-
 description: '从原理到实战配置手把手拆解 Mihomo（Clash Meta）分流规则体系：为什么必须给 GEOIP 加上 no-resolve、二进制 .mrs 规则集怎么比传统列表省 80% 内存与加载耗时、以及国内直连零误杀模板。'
 pubDate: 2026-09-20T18:00:00+08:00
 category: 'engineering'
-series: 'network-handbook'
-seriesOrder: 10
+series: 'client-tutorials'
+seriesOrder: 8
 tags:
   - 'Clash'
   - '规则分流'

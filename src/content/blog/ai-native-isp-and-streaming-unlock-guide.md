@@ -4,7 +4,7 @@ description: '深度解析为什么普通机房 IP 频繁触发 ChatGPT 风控�
 pubDate: 2026-11-28T17:30:00+08:00
 category: 'tools'
 series: 'airport-selection-guide'
-seriesOrder: 4
+seriesOrder: 6
 tags:
   - '机场推荐'
   - '双ISP'

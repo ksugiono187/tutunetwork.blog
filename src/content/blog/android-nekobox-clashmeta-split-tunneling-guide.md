@@ -4,7 +4,7 @@ description: '面向安卓手机用户详解 ClashMetaForAndroid 与 NekoBox (si
 pubDate: 2026-11-28T19:55:00+08:00
 category: 'network'
 series: 'client-tutorials'
-seriesOrder: 3
+seriesOrder: 4
 tags:
   - 'Android'
   - '客户端教程'

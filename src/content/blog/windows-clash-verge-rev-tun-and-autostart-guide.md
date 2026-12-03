@@ -5,7 +5,7 @@ pubDate: 2026-11-28T20:05:00+08:00
 updatedDate: 2026-12-02
 category: 'tools'
 series: 'client-tutorials'
-seriesOrder: 1
+seriesOrder: 2
 tags:
   - 'Windows'
   - 'Clash'

@@ -2,6 +2,7 @@
 title: '菟菟博客静态化部署实战指南：Cloudflare Pages、Vercel 与 Nginx HTTP/3 高性能托管架构'
 description: '深入解析 Astro 静态博客的生产级上线架构：详解 Cloudflare Pages 全球边缘分发、Vercel 部署对比、自建 Nginx TLS 1.3 / HTTP/3 与缓存控制策略，以及 IndexNow 自动推送联动配置。'
 pubDate: 2026-11-24
+updatedDate: 2026-12-03
 category: selfhost
 tags:
   - Cloudflare Pages
@@ -13,6 +14,8 @@ keyTakeaways:
   - '静态化部署结合 /_astro/ 内容哈希资源设置 immutable 长效缓存（1 年），既能实现全球边缘秒开，又能保证 HTML 文章发布后即时更新。'
   - '搭配 GitHub Actions + IndexNow 协议流水线，每次推送更新都能在部署完成后第一时间通知 Bing 等搜索引擎抓取最新内容与核心页面。'
   - '站长日常在本地拉取 GitHub 依赖、调试 Cloudflare Pages 构建日志或检测多地域节点响应时，可在机场推荐页配备高稳专线消除跨境超时。'
+series: 'blog-architecture'
+seriesOrder: 3
 ---
 
 随着个人技术主站与垂直领域知识库对「首屏加载速度（TTFB / LCP）」「安全性」和「零运维成本」要求越来越高，将内容站点从传统数据库动态渲染（如 WordPress / PHP / Typecho）迁移到现代静态站点生成（SSG）架构已经成为工程界的共识。在 **菟菟博客（tutunetwork.blog）** 上，全部页面、文章列表、专题专栏、实用交互工具、站内全文检索索引以及 Sitemap 站点地图均会在构建阶段提前渲染完成，线上无需运行任何高开销的应用服务器或数据库进程。
@@ -114,4 +117,4 @@ server {
 
 1. **斜杠规范重定向不一致导致站内链接循环**：本框架配置了 `trailingSlash: 'always'`，Nginx 中的 `try_files $uri $uri/ =404;` 能自然匹配 `/airports/` 对应的 `/airports/index.html` 与根目录 `/af28938d27131ea31f41cca237312124.txt` 这类具体纯文本文件，切勿强行加会吞掉文件扩展名的 Rewrite 规则。
 2. **证书自动续期未重载 Nginx 进程**：使用 Certbot 或 acme.sh 自动续期 [Let's Encrypt 免费证书](https://letsencrypt.org/docs/) 时，必须在 post-hook 中加入 `systemctl reload nginx`，否则证书文件更新了但内存进程仍在发旧证书导致全站红锁警告。
-3. **跨区推送与远程调试加速**：部署并维护海外节点与开源仓库时，如果在拉取构建镜像、校验国际连通率方面需要低延迟稳连支持，可以随时查阅本站的 [精选机场推荐](/airports/) 对比多条专线延迟数据，或进一步浏览 [现代网络架构与自托管专栏](/series/network-handbook/) 掌握更多服务端运维细节。
+3. **跨区推送与远程调试加速**：部署并维护海外节点与开源仓库时，如果在拉取构建镜像、校验国际连通率方面需要低延迟稳连支持，可以随时查阅本站的 [精选机场推荐](/airports/) 对比多条专线延迟数据，或进一步浏览 [终端与跨境应用实践专栏](/series/developer-crossborder-ops/) 掌握更多服务端运维细节。

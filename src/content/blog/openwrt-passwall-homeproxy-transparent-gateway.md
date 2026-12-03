@@ -4,7 +4,7 @@ description: '详细解析如何在家用 OpenWrt 路由或旁路由搭建透明
 pubDate: 2026-10-28T20:00:00+08:00
 category: 'selfhost'
 series: 'client-tutorials'
-seriesOrder: 5
+seriesOrder: 7
 tags:
   - 'OpenWrt'
   - '网络架构'

@@ -10,7 +10,7 @@ tags:
   - FullCone
   - 独立IP
   - 永久流量包
-series: airport-selection-guide
+series: 'airport-selection-guide'
 seriesOrder: 8
 featured: false
 toc: true

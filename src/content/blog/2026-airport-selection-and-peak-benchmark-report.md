@@ -5,7 +5,7 @@ pubDate: 2026-11-28T19:30:00+08:00
 updatedDate: 2026-11-30
 category: 'network'
 series: 'airport-selection-guide'
-seriesOrder: 1
+seriesOrder: 3
 tags:
   - '机场推荐'
   - 'IEPL专线'
