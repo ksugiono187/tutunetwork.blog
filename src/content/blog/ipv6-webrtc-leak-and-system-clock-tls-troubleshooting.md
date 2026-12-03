@@ -2,7 +2,7 @@
 title: '系统时间、IPv6 与 WebRTC 排错指南：如何核对证书、双栈路径和候选地址'
 description: '正确区分系统时间与证书错误、IPv6 的预期分流和意外直连、WebRTC 地址线索与未知结果，按可恢复的步骤逐项检查。'
 pubDate: 2026-09-25T20:00:00+08:00
-updatedDate: 2026-12-02
+updatedDate: 2026-12-03
 category: 'network'
 series: 'network-handbook'
 seriesOrder: 9
@@ -87,3 +87,5 @@ Mihomo 的全局 IPv6、DNS 与 TUN 配置处于不同层次；关闭一个字�
 [IP 检测工具](/tools/#ip-check) 会访问所列第三方接口与 STUN 服务，无法覆盖设备的全部请求。它的评分和标签供排错参考，不构成匿名、安全或平台解锁认证。
 
 修复后验证原先失败的应用动作，再检查重启或网络切换是否复现。若最终确需比较服务，将自己的记录与 [精选机场推荐](/airports/) 的样本条件一起看，避免只凭一个“原生”“FullCone”或“全绿”标签做决定。
+
+若要进一步区分代理入口与出口的地址族，可阅读 [双栈连接与 Happy Eyeballs 深度排查](/blog/dual-stack-happy-eyeballs-proxy-troubleshooting/)；遇到具体证书链或主机名错误，则按 [HTTPS 证书完整诊断](/blog/tls-certificate-chain-sni-trust-store-troubleshooting/) 保留校验逐层核对。

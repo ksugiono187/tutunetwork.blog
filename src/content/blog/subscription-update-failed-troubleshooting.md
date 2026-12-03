@@ -2,6 +2,7 @@
 title: '机场订阅更新失败怎么办？按 401、403、429、超时与证书错误逐步排查'
 description: '把订阅下载失败、配置解析失败和节点连接失败分开处理：核对官方地址、鉴权、HTTP 状态、证书、客户端格式与日志，避免反复重置订阅或泄露 token。'
 pubDate: 2026-12-02
+updatedDate: 2026-12-03
 category: 'network'
 tags:
   - '订阅体检'
@@ -101,3 +102,5 @@ HTTP 状态语义可参考 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.htm
 “旧节点仍能连接”和“订阅更新成功”是两回事。若更新仍失败，工单可以提供系统版本、客户端与内核版本、发生时间、状态码、下载方式及脱敏错误片段。完整订阅 URL、账号密码和节点凭证不要公开发送。
 
 如果关闭客户端后连普通网页也打不开，先按 [关闭代理后的网络恢复指南](/blog/internet-not-working-after-closing-proxy/) 恢复基础连接，再继续处理订阅问题。
+
+更新已经成功、个人规则却消失时，问题可能发生在配置合成而非下载。可继续按 [Mihomo 配置来源、覆写与生效状态审计](/blog/mihomo-configuration-overrides-effective-state-audit/) 检查修改归属、合成顺序与实际运行状态。
