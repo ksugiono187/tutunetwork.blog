@@ -186,7 +186,7 @@ const brandSchema = [
             rel="noopener noreferrer nofollow sponsored"
             class="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)]"
           >
-            <span>立即前往 {brand.name} 官网</span>
+            <span>{brand.entryLabel ?? `立即前往 ${brand.name} 官网`}</span>
             <ArrowUpRight class="h-4 w-4" />
           </a>
 
@@ -232,6 +232,14 @@ const brandSchema = [
         </div>
       </div>
     </header>
+
+    {brand.entryOnly && (
+      <section class="mb-10 rounded-2xl border border-sky-200 bg-sky-50/60 p-5 text-sm leading-relaxed text-[var(--text-secondary)] dark:border-sky-900 dark:bg-sky-950/20" aria-labelledby="listing-scope-heading">
+        <h2 id="listing-scope-heading" class="font-bold text-[var(--text-primary)]">收录状态与资料范围</h2>
+        <p class="mt-2">目前仅收录访问入口，尚未核验套餐和节点性能；本页不提供独立测速或折扣保证。需要比较其他方案，可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看资料，并按自己的网络与业务复测。</p>
+        <p class="mt-2">邀请链接可能产生推荐收益；资料如何区分来源与证据，见<a href="/blog/airport-benchmark-methodology-and-anti-phishing-standards/" class="font-semibold text-[var(--accent)] hover:underline">资料与评测证据说明</a>。</p>
+      </section>
+    )}
 
     <!-- Reusable Package Matrix Framework -->
     <AirportPlansSection brand={brand} />
@@ -285,7 +293,7 @@ const brandSchema = [
             Quick Start Guide
           </span>
           <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            {brand.name} {brand.couponLabel?.includes('邀请') ? '注册开通与客户端接入步骤' : '注册、优惠码使用与客户端接入步骤'}
+            {brand.name} {brand.couponCode && !brand.couponLabel?.includes('邀请') ? '注册、优惠码使用与客户端接入步骤' : '访问核对与客户端接入步骤'}
           </h2>
         </div>
 

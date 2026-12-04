@@ -1,5 +1,6 @@
 import type { AccentTone } from '@/config/taxonomy';
 import { PARTNER_AIRPORT_BRANDS } from '@/config/partner-airports';
+import { GLOBAL_CLOUD_BRAND } from '@/config/global-cloud';
 
 export interface AirportRankTier {
   rank: string;
@@ -127,6 +128,8 @@ export interface AirportBrandItem {
   cardSummary?: string;
   description: string;
   url: string;
+  entryLabel?: string;
+  entryOnly?: boolean;
   officialUrl?: string;
   officialDomain?: string;
   officialLabel?: string;
@@ -704,6 +707,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
     },
   },
   ...PARTNER_AIRPORT_BRANDS,
+  GLOBAL_CLOUD_BRAND,
 ];
 
 export const BRAND_MONOGRAM_GRADIENTS: Record<AccentTone, string> = {

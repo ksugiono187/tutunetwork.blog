@@ -21,7 +21,7 @@ export const PROJECTS_LIST: ProjectItem[] = [
     category: '测算比价',
     status: '已上线',
     href: '/projects/#cost-calculator',
-    tags: ['Pricing', '14 Brands', 'Coupons'],
+    tags: ['Pricing', 'Published Plans', 'Coupons'],
   },
   {
     title: 'Clash / Mihomo 分流与 url-test 生成器',

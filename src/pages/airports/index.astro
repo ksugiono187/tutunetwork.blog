@@ -347,7 +347,7 @@ const scenarioGuides = [
             <div>
               <h3 class="text-lg font-bold text-[var(--text-primary)]">更多收录合作品牌</h3>
               <p class="mt-0.5 text-xs text-[var(--text-muted)]">
-                以下品牌均已收录完整套餐价目与流量配置，点击可复制专属折扣优惠码或展开全部档位细节。
+                各品牌按资料核验范围展示；已整理套餐的可查看档位，新收录入口会明确标注待核验项目。邀请码与折扣优惠码分别说明。
               </p>
             </div>
             <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
@@ -476,7 +476,7 @@ const scenarioGuides = [
                       rel="noopener noreferrer nofollow sponsored"
                       class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)]"
                     >
-                      <span>立即前往官网</span>
+                      <span>{brand.entryLabel ?? '立即前往官网'}</span>
                       <ArrowUpRight class="h-3.5 w-3.5 shrink-0" />
                     </a>
 
