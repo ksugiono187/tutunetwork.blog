@@ -2,6 +2,7 @@
 title: 'Wi-Fi 测速慢，到底是无线、宽带还是节点？本地网络分层排查'
 description: '按本地无线链路、局域网、公网目标和代理线路逐层比较，用同设备有线与 Wi-Fi 对照、只读状态查询及可选局域网 iperf3 测试定位差异，附记录表与恢复步骤。'
 pubDate: 2026-12-02T21:58:00+08:00
+updatedDate: 2026-12-04
 category: 'network'
 tags:
   - '网络架构'
@@ -125,3 +126,5 @@ iperf3 -c 192.168.1.10 -P 1 -t 10 -R
 只读查询无需回退。若临时断开过 Wi-Fi、更换频段或切换 TUN，恢复原先记录的状态，再核对日常连接。iperf3 一次测试结束后服务器会退出；若还在等待连接，按 `Ctrl+C` 停止，不需要保留后台监听。
 
 完成本地对照后，若只有视频异常，可转到 [缓冲与掉帧排查](/blog/fast-speedtest-but-video-buffering-troubleshooting/)；若只有 AI 回答中断，继续核对 [流式请求与页面更新](/blog/ai-streaming-response-stalls-sse-websocket-guide/)。先把接入层与应用层的证据分开，再判断是否需要调整节点、客户端或家庭网络。
+
+如果有线与无线都在上传任务启动后变差，继续按 [上传负载与交互延迟排查](/blog/upload-bufferbloat-video-call-latency-diagnostic-guide/) 区分共享上行、队列等待和设备负载，不把全部症状归因于无线信号。

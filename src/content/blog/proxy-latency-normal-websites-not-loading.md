@@ -2,7 +2,7 @@
 title: '节点延迟正常但网页打不开：从代理端口、DNS 到目标响应的排查顺序'
 description: '解释客户端延迟数字为何不能证明目标网站可用，按本地监听、应用接管、规则命中、DNS、TLS 与 HTTP 响应逐项定位，并提供公开地址的 curl 对照示例。'
 pubDate: 2026-12-02
-updatedDate: 2026-12-02
+updatedDate: 2026-12-04
 category: 'network'
 tags:
   - 'DNS'
@@ -124,3 +124,5 @@ Fake-IP 环境返回虚拟地址可能是正常设计，不能仅凭地址处于
 ## 浏览器已正常，但桌面应用仍失败？
 
 此时可以转到 [浏览器与桌面客户端代理路径对照](/blog/browser-works-desktop-app-fails-proxy-path-guide/)，分别核对应用主进程、登录页和更新器。先确认它们是否使用相同的代理方式与目标规则，再决定是否需要 TUN 对照，避免重复调整已经验证正常的浏览器设置。
+
+若错误发生在地址解析阶段，进一步参考 [域名不存在、解析失败与查询超时的分层排查](/blog/dns-nxdomain-servfail-timeout-diagnostic-guide/)。解析出地址后仍无法连接，才继续调查后续端口、握手与响应，避免把 DNS 状态和 HTTP 错误混在一起。

@@ -2,7 +2,7 @@
 title: 'DNS 排查与延迟优化指南：DoH、Fake-IP、解析路径和命令行结果怎么判断'
 description: '区分 DNS 污染、解析路径差异、CDN 调度与代理接管问题，说明 DoH 和 Fake-IP 的能力边界，并正确解读 dig、openssl 与 mtr 的排错结果。'
 pubDate: 2026-11-28
-updatedDate: 2026-12-02
+updatedDate: 2026-12-04
 category: network
 tags:
   - DNS
@@ -103,3 +103,5 @@ mtr 对路径中的设备发出探测并统计回答，详见 [项目说明](htt
 [IP 与泄漏检测工具](/tools/#ip-check) 的回答只是所覆盖探针的观察，超时、无法查询和未命中必须区分。检查范围见 [IP 排查指南](/blog/professional-ip-purity-native-broadcast-leak-audit-guide/)。
 
 当目标应用仍在晚高峰持续异常时，也要检查服务器负载、家庭连接和客户端状态，不能仅凭时段断言线路架构或超售。需要换线时，将自己的复测记录与 [精选机场推荐](/airports/) 一起比较。
+
+如果浏览器提示域名不存在，先核对完整名称，再按 [NXDOMAIN、SERVFAIL 与 DNS 超时诊断](/blog/dns-nxdomain-servfail-timeout-diagnostic-guide/) 区分失败类别；系统查询、浏览器与代理远端解析可能走不同路径，不必一开始就修改全机 DNS。

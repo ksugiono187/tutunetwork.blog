@@ -2,7 +2,7 @@
 title: '浏览器网络测速方法：吞吐、HTTP 延迟、负载膨胀与跨 CDN 对照'
 description: '说明本站测速工具 2.0 的实际测量范围、阶段预算、延迟统计与报告字段：区分 HTTP 失败和网络丢包，保留未知结果，正确理解跨 CDN 差异。'
 pubDate: 2026-12-01T17:10:00+08:00
-updatedDate: 2026-12-03
+updatedDate: 2026-12-04
 category: 'network'
 tags:
   - '晚高峰测速'
@@ -104,3 +104,5 @@ keyTakeaways:
 若同一节点在 Wi-Fi 与网线下差异明显，先用 [本地无线、局域网与公网分层排查](/blog/wifi-ethernet-slow-speed-local-network-diagnosis/) 核对接入条件，再比较服务；一次互联网测速无法独自定位本地无线瓶颈。
 
 准备向维护者反馈异常时，可以使用 [HAR、curl 与代理日志脱敏取证流程](/blog/network-diagnostic-evidence-har-curl-log-redaction-guide/) 整理可复现步骤、时间关联与最小附件，避免公开账号、订阅链接和私人请求内容。
+
+下载吞吐良好，但上传或云盘同步时会议、游戏明显变差，可按 [上行拥塞、缓冲膨胀与负载延迟诊断](/blog/upload-bufferbloat-video-call-latency-diagnostic-guide/) 比较空闲、受控上传与恢复阶段。本文的下载样本不等于完整上行测试，也不能单独证明实时业务在负载下稳定。
