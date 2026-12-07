@@ -1,3 +1,4 @@
+import { GLOBAL_CLOUD_COUPON_CODE } from '@/config/global-cloud';
 import type { AccentTone } from '@/config/taxonomy';
 
 export type FaqCategoryKey = 'brands' | 'selection' | 'coupon' | 'nextin' | 'clients' | 'policy';
@@ -45,7 +46,7 @@ export const FAQ_CATEGORIES: FaqCategoryMeta[] = [
   {
     key: 'coupon',
     label: '优惠码与折扣规则',
-    description: '全站 14 家品牌专属优惠码目录、刷新周期与 1.0x 计费倍率解析。',
+    description: '各品牌优惠码、流量刷新周期与计费倍率说明。',
     tone: 'sky',
   },
   {
@@ -182,9 +183,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-all-brand-coupons',
     category: 'coupon',
-    question: '本站目前整理好的 14 家机场专属优惠码分别是多少？哪家折扣最低？',
+    question: '本站收录的机场优惠码有哪些？',
     answer:
-      '全站收录品牌专属优惠码如下（结账时复制粘贴核验即可生效）：大佬云「dly88」（全站最低 7 折）；隐形人「tutunetwork888」（8 折且无使用次数限制）；暮光加速「mm88」（8 折）；飞V「fly1111」（8 折）；浪网 WaveNet「lw888」（8 折）；灵动云「ld888」（8 折）；梯子云 LadderCloud「2hy85」（85 折）；微风网络 Breezenet「weifeng90」（9 折）；飞猫云「flycat888」（9 折）；新增品牌优惠码还包括 Firefly机场「firefly」、灵猫「lingmao」、闪跃 FlashLeap「shanyue」、无忧链接「wuyou666」、跨界云「kuajie」（具体抵扣及与官网长周期折上折规则以各官网结算页为准）。',
+      `本站记录的大佬云优惠码为「dly88」（7 折），隐形人「tutunetwork888」（8 折），暮光加速「mm88」（8 折），飞V「fly1111」（8 折），浪网 WaveNet「lw888」（8 折），灵动云「ld888」（8 折），梯子云 LadderCloud「2hy85」（85 折），微风网络 Breezenet「weifeng90」（9 折），飞猫云「flycat888」（9 折）。其他收录优惠码包括 Firefly机场「firefly」、灵猫「lingmao」、闪跃 FlashLeap「shanyue」、无忧链接「wuyou666」、跨界云「kuajie」和全球云「${GLOBAL_CLOUD_COUPON_CODE}」。请以各品牌结算页显示的适用条件、抵扣金额和实际应付金额为准。`,
     relatedLink: { label: '打开全部品牌折后价格计算器', href: '/projects/#cost-calculator' },
     secondaryLink: { label: '返回排行榜一键复制优惠码', href: '/airports/' },
     defaultOpen: true,

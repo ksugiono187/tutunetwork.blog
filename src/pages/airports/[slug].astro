@@ -233,10 +233,15 @@ const brandSchema = [
       </div>
     </header>
 
-    {brand.entryOnly && (
+    {(brand.entryOnly || brand.plansIntro?.referenceSource) && (
       <section class="mb-10 rounded-2xl border border-sky-200 bg-sky-50/60 p-5 text-sm leading-relaxed text-[var(--text-secondary)] dark:border-sky-900 dark:bg-sky-950/20" aria-labelledby="listing-scope-heading">
         <h2 id="listing-scope-heading" class="font-bold text-[var(--text-primary)]">收录状态与资料范围</h2>
-        <p class="mt-2">目前仅收录访问入口，尚未核验套餐和节点性能；本页不提供独立测速或折扣保证。需要比较其他方案，可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看资料，并按自己的网络与业务复测。</p>
+        <p class="mt-2">
+          {brand.plansIntro?.referenceSource
+            ? '访问入口和优惠码由维护者提供，套餐参数整理自公开参考资料。'
+            : '目前收录访问入口，套餐和节点性能尚未核验。'}
+          需要比较其他方案，可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看资料，并按自己的网络与业务复测。
+        </p>
         <p class="mt-2">邀请链接可能产生推荐收益；资料如何区分来源与证据，见<a href="/blog/airport-benchmark-methodology-and-anti-phishing-standards/" class="font-semibold text-[var(--accent)] hover:underline">资料与评测证据说明</a>。</p>
       </section>
     )}

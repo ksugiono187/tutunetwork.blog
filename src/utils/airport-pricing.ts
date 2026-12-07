@@ -62,11 +62,12 @@ function classifyCycle(plan: AirportPlanItem): Exclude<CycleFilterKey, 'all'> {
   return 'monthly';
 }
 
-/** 汇总全站收录品牌与全部量化套餐的折后均价与单 GB 成本矩阵 */
+/** 汇总可用于统一比价的套餐，计算折后均价与单 GB 成本。 */
 export function buildAllComputedPlans(): ComputedPlanRow[] {
   const rows: ComputedPlanRow[] = [];
 
   FEATURED_AIRPORT_BRANDS.forEach((brand, brandOrder) => {
+    if (brand.plansIntro?.referenceSource) return;
     const { rate, label } = parseDiscountRate(brand);
     const plans = brand.plans ?? [];
 

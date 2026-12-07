@@ -56,7 +56,21 @@ const benchmark = brand.speedBenchmark;
         以下为所标时段与测试条件下的样本，不能代替本地运营商和目标应用复测。FullCone 标记不等于主机 NAT 等级或成功联机概率；比较前可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>了解其他方案，并参照<a href="/blog/gaming-fullcone-nat1-and-low-jitter-guide/" class="font-semibold text-[var(--accent)] hover:underline">游戏与 UDP 排错指南</a>核对完整链路。
       </p>
 
-      <EvidenceNotice />
+      {benchmark.sourceImage ? (
+        <details class="mb-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-[var(--accent)]">
+            展开节点测速图
+          </summary>
+          <figure class="border-t border-[var(--border-subtle)] p-3 sm:p-4">
+            <a href={benchmark.sourceImage.src} class="block" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开节点测速原图">
+              <img src={benchmark.sourceImage.src} width={benchmark.sourceImage.width} height={benchmark.sourceImage.height} alt={benchmark.sourceImage.alt} loading="lazy" decoding="async" class="h-auto w-full rounded-lg" />
+            </a>
+            <figcaption class="mt-2 text-xs text-[var(--text-muted)]">
+              图为站点维护者提供的测速导出截图。<a href={benchmark.sourceImage.src} class="font-semibold text-[var(--accent)] hover:underline" target="_blank" rel="noopener noreferrer">打开原尺寸 PNG</a>
+            </figcaption>
+          </figure>
+        </details>
+      ) : <EvidenceNotice />}
       {/* Top Benchmark KPI Strip */}
       <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {benchmark.summaryStats.map((stat) => (
@@ -112,7 +126,7 @@ const benchmark = brand.speedBenchmark;
                     </dd>
                   </div>
                   <div>
-                    <dt class="text-[10px] text-[var(--text-muted)]">主力均速 / 峰值</dt>
+                    <dt class="text-[10px] text-[var(--text-muted)]">{benchmark.sourceImage ? '节点均速范围 / 最高峰值' : '主力均速 / 峰值'}</dt>
                     <dd class="mt-0.5 font-mono font-semibold text-[var(--accent)]">
                       {region.speedRange}
                     </dd>

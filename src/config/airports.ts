@@ -104,6 +104,7 @@ export interface AirportSpeedBenchmark {
   sampleMeta: string;
   title: string;
   subtitle: string;
+  sourceImage?: { src: string; width: number; height: number; alt: string };
   summaryStats: AirportBenchmarkStat[];
   regions: AirportRegionBenchmark[];
   udpSummaryBadge: string;
@@ -143,6 +144,7 @@ export interface AirportBrandItem {
     title: string;
     subtitle: string;
     note?: string;
+    referenceSource?: { href: string; label: string };
   };
   plans?: AirportPlanItem[];
   speedBenchmark?: AirportSpeedBenchmark;
