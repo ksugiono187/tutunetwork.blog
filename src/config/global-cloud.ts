@@ -97,6 +97,7 @@ export const GLOBAL_CLOUD_BRAND: AirportBrandItem = {
   slug: 'quanqiuyun',
   rank: '新增收录',
   name: '全球云',
+  logo: '/images/airports/quanqiuyun-logo.png',
   monogram: '全球',
   tone: 'sky',
   badge: '9 档套餐参考 · 60 节点测速',
