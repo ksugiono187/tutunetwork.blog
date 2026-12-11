@@ -83,6 +83,7 @@ export const V2YUN_BRAND: AirportBrandItem = {
   slug: 'v2yun',
   rank: '新增收录',
   name: '唯兔云（V2云）',
+  logo: '/images/airports/v2yun-logo.png',
   monogram: '唯兔',
   tone: 'indigo',
   badge: '9 档套餐参考',
