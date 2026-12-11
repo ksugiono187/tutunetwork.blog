@@ -28,6 +28,8 @@ export interface AppleIdStepItem {
   detail: string;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   tone: AccentTone;
 }
 
@@ -219,6 +221,8 @@ export const APPLE_ID_SWITCH_STEPS: AppleIdStepItem[] = [
     detail:
       '打开蓝色 App Store 商店 → 点右上角头像 → 滑到页面最底端点「退出登录」。严禁进入系统【设置】退出或登录共享 iCloud！',
     image: '/images/tutorials/nextin/step-01-apple-id.jpg',
+    imageWidth: 797,
+    imageHeight: 558,
     imageAlt: '在 iPhone 打开 App Store、点击右上角头像并滑至底部点击退出登录',
     tone: 'indigo',
   },
@@ -235,6 +239,8 @@ export const APPLE_ID_SWITCH_STEPS: AppleIdStepItem[] = [
     detail:
       '点击右下角搜索「nextin」（核对开发者 NEXTIN INC），点击「Get」免费下载。软件下载完毕切勿在共享号内绑定银行卡或购买付费应用。',
     image: '/images/tutorials/nextin/step-02-appstore-get.jpg',
+    imageWidth: 319,
+    imageHeight: 633,
     imageAlt: '在 App Store 搜索 Nextin 并点击 Get 获取下载',
     tone: 'teal',
   },

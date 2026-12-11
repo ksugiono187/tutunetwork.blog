@@ -72,7 +72,7 @@ const jsonLdPayload = structuredData ?? defaultSchema;
     <link rel="apple-touch-icon" href="/images/tutu-logo.png" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_CONFIG.name} href="/rss.xml" />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 
     <!-- OpenGraph / Twitter -->
     <meta property="og:type" content={type} />
@@ -97,7 +97,8 @@ const jsonLdPayload = structuredData ?? defaultSchema;
     <script is:inline>
       (function () {
         function applyTheme() {
-          const saved = localStorage.getItem('tutu-theme');
+          let saved;
+          try { saved = localStorage.getItem('tutu-theme'); } catch {}
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           const isDark = saved ? saved === 'dark' : prefersDark;
           document.documentElement.classList.toggle('dark', isDark);
@@ -132,7 +133,7 @@ const jsonLdPayload = structuredData ?? defaultSchema;
       type="button"
       id="back-to-top"
       aria-label="回到顶部"
-      class="pointer-events-none fixed bottom-6 right-6 z-30 inline-flex h-10 w-10 translate-y-2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-0 shadow-md transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      class="invisible pointer-events-none fixed bottom-6 right-6 z-30 inline-flex h-10 w-10 translate-y-2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-0 shadow-md transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)]"
     >
       <ArrowUp class="h-4 w-4" />
     </button>
@@ -184,6 +185,7 @@ const jsonLdPayload = structuredData ?? defaultSchema;
 
         const updateVisibility = () => {
           const show = window.scrollY > 360;
+          btn.classList.toggle('invisible', !show);
           btn.classList.toggle('opacity-0', !show);
           btn.classList.toggle('pointer-events-none', !show);
           btn.classList.toggle('translate-y-2', !show);

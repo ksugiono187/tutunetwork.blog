@@ -87,7 +87,7 @@ const initialPosts = allPosts.slice(0, pageSize);
             data-category={cat.slug}
             data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${cat.name}`.toLowerCase()}
           >
-            <PostCard post={post} />
+            <PostCard post={post} heading="h2" />
           </div>
         );
       })}

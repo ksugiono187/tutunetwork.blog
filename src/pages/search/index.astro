@@ -9,7 +9,7 @@ import { SITE_CONFIG } from '@/config/site';
     <header class="mb-8">
       <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">Search</span>
       <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-        站内全文检索
+        站内文章搜索
       </h1>
       <p class="mt-2 text-sm text-[var(--text-secondary)]">
         支持对文章标题、摘要、分类、标签及正文章节标题进行多关键词组合匹配；若想直接对比稳定线路与节点方案，也可先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看精选榜单。
@@ -17,6 +17,7 @@ import { SITE_CONFIG } from '@/config/site';
     </header>
 
     <div class="relative mb-6">
+      <label class="sr-only" for="page-search-input">搜索文章</label>
       <Search class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
       <input
         id="page-search-input"
@@ -26,7 +27,7 @@ import { SITE_CONFIG } from '@/config/site';
       />
     </div>
 
-    <div id="page-search-meta" class="mb-4 text-xs text-[var(--text-muted)]">正在加载搜索索引...</div>
+    <div id="page-search-meta" role="status" class="mb-4 text-xs text-[var(--text-muted)]">正在加载搜索索引...</div>
     <div id="page-search-results" class="space-y-3"></div>
   </div>
 
@@ -48,20 +49,21 @@ import { SITE_CONFIG } from '@/config/site';
       const input = document.getElementById('page-search-input') as HTMLInputElement | null;
       const meta = document.getElementById('page-search-meta');
       const resultsEl = document.getElementById('page-search-results');
-      if (!input || !meta || !resultsEl) return;
+      if (!input || !meta || !resultsEl || input.dataset.bound === 'true') return;
+      input.dataset.bound = 'true';
+      input.value = new URLSearchParams(window.location.search).get('q') ?? '';
 
       let items: SearchItem[] = [];
       try {
         const res = await fetch('/search-index.json');
+        if (!res.ok) throw new Error('Search index is unavailable');
         items = (await res.json()) as SearchItem[];
       } catch {
         meta.textContent = '搜索索引加载失败，请刷新重试。';
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const initialQ = params.get('q') ?? '';
-      if (initialQ) input.value = initialQ;
+      if (!input.isConnected) return;
 
       const render = (query: string) => {
         const q = query.trim().toLowerCase();
@@ -135,11 +137,10 @@ import { SITE_CONFIG } from '@/config/site';
         });
       };
 
-      if (input.dataset.bound !== 'true') {
-        input.dataset.bound = 'true';
-        input.addEventListener('input', () => render(input.value));
-      }
-
+      input.addEventListener('input', (event) => {
+        if (!(event as InputEvent).isComposing) render(input.value);
+      });
+      input.addEventListener('compositionend', () => render(input.value));
       render(input.value);
     }
 

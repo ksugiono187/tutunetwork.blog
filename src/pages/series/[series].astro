@@ -73,7 +73,7 @@ const { meta, posts, count } = series;
           <span class="absolute -top-2.5 left-4 z-10 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
             Part {String(idx + 1).padStart(2, '0')}
           </span>
-          <PostCard post={post} />
+          <PostCard post={post} heading="h2" />
         </div>
       ))}
     </div>

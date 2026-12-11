@@ -9,9 +9,10 @@ export interface Props {
   post: BlogPost;
   variant?: 'default' | 'featured' | 'compact';
   readingTimeText?: string;
+  heading?: 'h2' | 'h3';
 }
 
-const { post, variant = 'default', readingTimeText } = Astro.props;
+const { post, variant = 'default', readingTimeText, heading: Heading = 'h3' } = Astro.props;
 const category = getCategoryMeta(post.data.category);
 const tone = TONE_CLASSES[category.tone];
 const series = post.data.series ? getSeriesMeta(post.data.series) : null;
@@ -59,16 +60,16 @@ const estimatedMinutes = readingTimeText ?? estimateReadingStats(post.body).text
       )}
     </div>
 
-    <h3
+    <Heading
       class:list={[
         'font-bold tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]',
         variant === 'featured' ? 'text-xl sm:text-2xl leading-snug' : 'text-lg leading-snug',
       ]}
     >
-      <a href={postUrl} class="after:absolute after:inset-0 after:content-[''] focus:outline-none">
+      <a href={postUrl} class="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
         {post.data.title}
       </a>
-    </h3>
+    </Heading>
 
     <p
       class:list={[

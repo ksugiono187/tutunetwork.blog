@@ -2,15 +2,12 @@
 import { Search, X, CornerDownLeft } from '@lucide/astro';
 ---
 
-<div
+<dialog
   id="tutu-search-modal"
-  role="dialog"
-  aria-modal="true"
   aria-labelledby="tutu-search-label"
-  class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/55 px-4 pt-[12vh] backdrop-blur-xs"
+  class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-start justify-center overflow-y-auto bg-transparent px-4 pt-[12dvh] pb-4 text-[var(--text-primary)] open:flex backdrop:bg-slate-950/55 backdrop:backdrop-blur-xs"
 >
   <div
-    id="tutu-search-panel"
     class="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
   >
     <!-- Input row -->
@@ -22,6 +19,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
       <input
         id="tutu-search-input"
         type="search"
+        autofocus
         autocomplete="off"
         placeholder="搜索文章标题、关键词、标签或分类..."
         class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
@@ -37,6 +35,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     </div>
 
     <!-- Results list -->
+    <p id="tutu-search-status" class="sr-only" role="status"></p>
     <div id="tutu-search-results" class="max-h-[55vh] overflow-y-auto p-2.5">
       <div class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">
         输入关键词即可实时检索文章，或前往 <a href="/search/" class="text-[var(--accent)] underline">独立搜索页</a>
@@ -44,7 +43,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     </div>
 
     <!-- Footer hints -->
-    <div class="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1">
           <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono">↑</kbd>
@@ -65,7 +64,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
       <a href="/search/" class="font-medium text-[var(--accent)] hover:underline">完整搜索页 →</a>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   interface SearchItem {
@@ -80,20 +79,19 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     headings: string[];
   }
 
-  let searchCache: SearchItem[] | null = null;
+  let searchRequest: Promise<SearchItem[]> | undefined;
   let activeIndex = -1;
   let currentMatches: SearchItem[] = [];
 
-  async function loadSearchIndex(): Promise<SearchItem[]> {
-    if (searchCache) return searchCache;
-    try {
-      const res = await fetch('/search-index.json');
-      if (!res.ok) return [];
-      searchCache = (await res.json()) as SearchItem[];
-      return searchCache;
-    } catch {
-      return [];
-    }
+  function loadSearchIndex(): Promise<SearchItem[]> {
+    searchRequest ??= fetch('/search-index.json').then(async (response) => {
+      if (!response.ok) throw new Error('Search index is unavailable');
+      return (await response.json()) as SearchItem[];
+    }).catch((error) => {
+      searchRequest = undefined;
+      throw error;
+    });
+    return searchRequest;
   }
 
   function scoreItem(item: SearchItem, query: string): number {
@@ -139,6 +137,8 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     if (!container) return;
 
     container.replaceChildren();
+    const status = document.getElementById('tutu-search-status');
+    if (status) status.textContent = `显示 ${Math.min(items.length, 10)} 篇文章`;
     currentMatches = items;
     activeIndex = items.length > 0 ? 0 : -1;
 
@@ -208,66 +208,64 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     });
   }
 
-  async function openSearchModal() {
-    const modal = document.getElementById('tutu-search-modal');
-    const input = document.getElementById('tutu-search-input') as HTMLInputElement | null;
-    if (!modal || !input) return;
-
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.body.style.overflow = 'hidden';
-
-    const items = await loadSearchIndex();
+  async function updateSearch(modal: HTMLDialogElement, input: HTMLInputElement) {
     const query = input.value;
-    const matches = query.trim()
-      ? items
-          .map((item) => ({ item, score: scoreItem(item, query) }))
-          .filter((x) => x.score > 0)
-          .sort((a, b) => b.score - a.score)
-          .map((x) => x.item)
-      : items.slice(0, 6);
-    renderResults(matches, query);
-    setTimeout(() => input.focus(), 10);
+    currentMatches = [];
+    try {
+      const items = await loadSearchIndex();
+      if (!modal.isConnected || !modal.open || input.value !== query) return;
+      const matches = query.trim()
+        ? items.map((item) => ({ item, score: scoreItem(item, query) }))
+            .filter((result) => result.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((result) => result.item)
+        : items.slice(0, 6);
+      renderResults(matches, query);
+    } catch {
+      if (!modal.isConnected || !modal.open || input.value !== query) return;
+      const results = document.getElementById('tutu-search-results');
+      const status = document.getElementById('tutu-search-status');
+      const message = '搜索暂时不可用。输入关键词再试，或打开完整搜索页。';
+      if (results) results.textContent = message;
+      if (status) status.textContent = message;
+    }
+  }
+
+  function openSearchModal() {
+    const modal = document.getElementById('tutu-search-modal') as HTMLDialogElement | null;
+    const input = document.getElementById('tutu-search-input') as HTMLInputElement | null;
+    if (!modal || !input || modal.open) return;
+    modal.showModal();
+    void updateSearch(modal, input);
   }
 
   function closeSearchModal() {
-    const modal = document.getElementById('tutu-search-modal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    document.body.style.overflow = '';
+    const modal = document.getElementById('tutu-search-modal') as HTMLDialogElement | null;
+    modal?.close();
   }
 
   function initSearchModal() {
-    const modal = document.getElementById('tutu-search-modal');
-    const panel = document.getElementById('tutu-search-panel');
+    const modal = document.getElementById('tutu-search-modal') as HTMLDialogElement | null;
     const input = document.getElementById('tutu-search-input') as HTMLInputElement | null;
     const closeBtn = document.getElementById('tutu-search-close');
-    if (!modal || !panel || !input || !closeBtn) return;
+    if (!modal || !input || !closeBtn) return;
 
     if (modal.dataset.bound !== 'true') {
       modal.dataset.bound = 'true';
 
       modal.addEventListener('click', (e) => {
-        if (!panel.contains(e.target as Node)) closeSearchModal();
+        if (e.target === modal) closeSearchModal();
       });
 
       closeBtn.addEventListener('click', closeSearchModal);
 
-      input.addEventListener('input', async () => {
-        const items = await loadSearchIndex();
-        const query = input.value;
-        const matches = query.trim()
-          ? items
-              .map((item) => ({ item, score: scoreItem(item, query) }))
-              .filter((x) => x.score > 0)
-              .sort((a, b) => b.score - a.score)
-              .map((x) => x.item)
-          : items.slice(0, 6);
-        renderResults(matches, query);
+      input.addEventListener('input', (event) => {
+        if (!(event as InputEvent).isComposing) void updateSearch(modal, input);
       });
+      input.addEventListener('compositionend', () => void updateSearch(modal, input));
 
       input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
         const count = Math.min(currentMatches.length, 10);
         if (count === 0) return;
 
@@ -294,33 +292,15 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
 
     window.addEventListener('tutu:open-search', openSearchModal);
 
-    document.addEventListener('click', (e) => {
-      const target = e.target as Element | null;
-      if (!target) return;
-      if (target.closest('#tutu-search-close')) {
-        closeSearchModal();
-        return;
-      }
-      const modal = document.getElementById('tutu-search-modal');
-      const panel = document.getElementById('tutu-search-panel');
-      if (modal && panel && !modal.classList.contains('hidden') && modal.contains(target) && !panel.contains(target)) {
-        closeSearchModal();
-      }
-    });
-
     document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('tutu-search-modal');
-      const isOpen = modal && !modal.classList.contains('hidden');
+      if (e.isComposing || e.defaultPrevented) return;
+      const modal = document.getElementById('tutu-search-modal') as HTMLDialogElement | null;
+      const isOpen = modal?.open;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (isOpen) closeSearchModal();
         else openSearchModal();
-        return;
-      }
-
-      if (e.key === 'Escape' && isOpen) {
-        closeSearchModal();
         return;
       }
 
@@ -337,8 +317,12 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
   }
 
   initSearchModal();
-  document.addEventListener('astro:page-load', () => {
-    closeSearchModal();
-    initSearchModal();
-  });
+  document.addEventListener('astro:before-swap', closeSearchModal);
+  document.addEventListener('astro:page-load', initSearchModal);
 </script>
+
+<style is:global>
+  html:has(#tutu-search-modal[open]) {
+    overflow: hidden;
+  }
+</style>

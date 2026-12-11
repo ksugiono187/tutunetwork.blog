@@ -441,8 +441,11 @@ const appleIdSchema = [
                   <img
                     src={item.image}
                     alt={item.imageAlt ?? item.title}
+                    width={item.imageWidth}
+                    height={item.imageHeight}
                     loading="lazy"
-                    class="mx-auto max-h-68 w-auto rounded-lg object-contain"
+                    decoding="async"
+                    class="mx-auto h-auto max-h-68 w-auto rounded-lg object-contain"
                   />
                 </div>
               )}
