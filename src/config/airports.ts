@@ -1,6 +1,8 @@
+import { decemberBenchmark } from '@/config/december-benchmarks';
 import type { AccentTone } from '@/config/taxonomy';
 import { PARTNER_AIRPORT_BRANDS } from '@/config/partner-airports';
 import { GLOBAL_CLOUD_BRAND } from '@/config/global-cloud';
+import { V2YUN_BRAND } from '@/config/v2yun';
 
 export interface AirportRankTier {
   rank: string;
@@ -89,8 +91,8 @@ export interface AirportRegionBenchmark {
   latencyRange: string;
   speedRange: string;
   udpAndStability: string;
-  analysis: string;
-  recommendedFor: string;
+  analysis?: string;
+  recommendedFor?: string;
   tone: AccentTone;
 }
 
@@ -144,7 +146,7 @@ export interface AirportBrandItem {
     title: string;
     subtitle: string;
     note?: string;
-    referenceSource?: { href: string; label: string };
+    referenceSource?: { href: string; label?: string };
   };
   plans?: AirportPlanItem[];
   speedBenchmark?: AirportSpeedBenchmark;
@@ -559,7 +561,7 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         { label: '线路与计费标准', value: 'IPLC / BGP 专线、商业独立带宽与买断专区，主力节点 1x 不放大' },
         { label: '本站专属优惠码', value: 'tutunetwork888（享 8 折优惠 · 无使用次数限制）' },
         { label: '推荐配合客户端', value: 'Clash Verge Rev / Mihomo / Sing-box / Shadowrocket / Nextin (iOS 识别码 yxr)' },
-        { label: '测速样本', value: '2026-12-07 晚高峰，五个地区共 60 个节点。', href: '#benchmark', linkText: '查看测速原图与摘要' },
+        { label: '测速样本', value: '2026-12-11 晚高峰，五个地区共 60 个节点。', href: '#benchmark', linkText: '查看测速原图与摘要' },
       ],
       onboardingSteps: [
         {
@@ -586,102 +588,13 @@ export const FEATURED_AIRPORT_BRANDS: AirportBrandItem[] = [
         '轻量新手与长期备用可看第一排的「星耀风暴 365天不熄」（¥109/年、每月 80GB）；重度传输与商业业务可看「铂金至臻」（750GB）、「钻石穹顶」（1.6TB）与「王者定制版」（¥680/月、500GB）。',
         '无固定月消耗或出差备用建议查看第三排 3 款一次性不限时买断包（160GB / 420GB / 1.0TB），并留意官方规则对买断专区分别限 1 台、2 台、3 台同时在线设备的规定。',
       ],
-      disclaimer: '套餐与设备限制以当前控制台和结算页为准。测速数据来自维护者提供的 2026 年 12 月 7 日晚高峰截图，可展开原图核对每个样本。',
+      disclaimer: '套餐与设备限制以当前控制台和结算页为准。测速数据来自2026 年 12 月 11 日晚高峰截图，可展开原图核对每个样本。',
     },
-    speedBenchmark: {
-      eyebrow: '晚高峰测速',
-      sampleMeta: '2026-12-07 20:45:18 · 60 个节点 · 12 秒速率序列',
-      title: '隐形人 IEPL 晚高峰测速与节点分布',
-      subtitle: '将维护者提供的 60 条节点测速按香港、日本、新加坡、美国和台湾整理。截图中的节点类型为 IEPL，延迟分为 TLS RTT 与 HTTPS 建连耗时，速度沿用原图的 MB/s。',
-      sourceImage: {
-        src: '/images/airports/yinxingren-speedtest-2026-12-07.png',
-        width: 2240,
-        height: 3874,
-        alt: '隐形人 2026 年 12 月 7 日 60 个 IEPL 节点晚高峰测速原图，含两种延迟、下载均速、峰值、12 秒速率序列和 UDP 类型。',
-      },
-      summaryStats: [
-        { label: '节点样本', value: '60 个', detail: '香港 20 个，日、新、美、台各 10 个' },
-        { label: '平均 TLS RTT', value: '58.5 ms', detail: '按 60 个节点计算，最低 25 ms' },
-        { label: '全节点平均下载', value: '88.14 MB/s', detail: '各节点平均下载速度的算术平均值' },
-        { label: '单节点最高下载', value: '214.80 MB/s', detail: 'HK香港17 IEPL，节点均速 156.33 MB/s' },
-      ],
-      regions: [
-        {
-          regionName: '香港 IEPL',
-          nodeCount: '20 个',
-          verdictTitle: '本轮 TLS 延迟最低，下载峰值最高',
-          latencyRange: '25–33 / 49–66 ms',
-          speedRange: '94.35–156.33 / 214.80 MB/s',
-          udpAndStability: '18 个 FullCone，2 个 RestrictedCone。',
-          analysis: '香港 20 个节点的均速均高于 94 MB/s。HK香港17 IEPL 测得全表最高均速和峰值。',
-          recommendedFor: '优先验证日常网页和对响应时间敏感的应用',
-          tone: 'indigo',
-        },
-        {
-          regionName: '日本 IEPL',
-          nodeCount: '10 个',
-          verdictTitle: '日本10 在该组的均速与峰值最高',
-          latencyRange: '46–58 / 73–93 ms',
-          speedRange: '65.86–106.84 / 134.46 MB/s',
-          udpAndStability: '9 个 FullCone，1 个 RestrictedCone。',
-          analysis: '日本10 的 TLS RTT 为 46 ms，节点均速为 106.84 MB/s。日本03、06 与 07 的均速也超过 100 MB/s。',
-          recommendedFor: '需要日本出口时，在同一应用内对照复测',
-          tone: 'sky',
-        },
-        {
-          regionName: '新加坡 IEPL',
-          nodeCount: '10 个',
-          verdictTitle: '同地区节点的下载速度差异较大',
-          latencyRange: '55–68 / 82–99 ms',
-          speedRange: '22.56–101.90 / 130.76 MB/s',
-          udpAndStability: '9 个 FullCone，1 个 RestrictedCone。',
-          analysis: '新加坡02 和 08 的均速为 22.94 与 22.56 MB/s，其余八个节点在 65.78–101.90 MB/s。新加坡05 的峰值最高，为 130.76 MB/s。',
-          recommendedFor: '需要新加坡出口时，先比较多个节点的持续吞吐',
-          tone: 'teal',
-        },
-        {
-          regionName: '美国 IEPL',
-          nodeCount: '10 个',
-          verdictTitle: '美国组建连延迟较高',
-          latencyRange: '122–148 / 156–177 ms',
-          speedRange: '56.15–76.05 / 101.98 MB/s',
-          udpAndStability: '9 个 FullCone，1 个 RestrictedCone。',
-          analysis: '美国02 的均速为该组最高的 76.05 MB/s，美国05 的峰值为 101.98 MB/s。对实时应用应另外记录建连和抖动。',
-          recommendedFor: '需要美国出口的下载或业务连通性测试',
-          tone: 'amber',
-        },
-        {
-          regionName: '台湾 IEPL',
-          nodeCount: '10 个',
-          verdictTitle: 'TLS RTT 在 34–46 ms',
-          latencyRange: '34–46 / 57–81 ms',
-          speedRange: '63.81–93.96 / 122.35 MB/s',
-          udpAndStability: '8 个 FullCone，2 个 RestrictedCone。',
-          analysis: '台湾07 的均速为该组最高的 93.96 MB/s。台湾09 的 RTT 为 34 ms，峰值为该组最高的 122.35 MB/s。',
-          recommendedFor: '需要台湾出口时，优先验证实际目标站点',
-          tone: 'rose',
-        },
-      ],
-      udpSummaryBadge: 'FullCone 占比 88.3%',
-      udpSummaryTitle: '53 个样本标记为 FullCone',
-      udpStats: [
-        { label: 'FullCone', value: '53' },
-        { label: 'RestrictedCone', value: '7' },
-        { label: 'Unknown', value: '0' },
-      ],
-      udpSummaryBody: '按截图逐条统计 UDP 类型。RestrictedCone 分布在五个地区，建议结合目标应用的实际连接结果判读。',
-      routingAdvice: '需要游戏联机或语音通话时，分别测延迟、抖动和实际连通性。',
-      takeawaysTitle: '如何使用这组测速结果',
-      takeaways: [
-        { title: '交互先看建连延迟', detail: '香港的 HTTPS 建连为 49–66 ms，美国为 156–177 ms。对照实际应用的目标服务器再选地区。' },
-        { title: '下载优先比较节点均速', detail: '香港17 的均速为 156.33 MB/s，214.80 MB/s 是该节点的短时峰值。' },
-        { title: '保留同地区的慢点', detail: '新加坡02 与 08 在同批样本中偏慢。遇到类似情况，可在同一设备和时段换同区节点复测。' },
-      ],
-      methodologyNote: '截图标注场景时间为 2026-12-07 20:45:18，参考工具为 Clash Verge Rev v1.5.x 和 Speedtest.net。截图未附时区、测试端网络与机器可读的采集日志，结果用于理解本轮样本。',
-    },
+    speedBenchmark: decemberBenchmark('yinxingren'),
   },
   ...PARTNER_AIRPORT_BRANDS,
   GLOBAL_CLOUD_BRAND,
+  V2YUN_BRAND,
 ];
 
 export const BRAND_MONOGRAM_GRADIENTS: Record<AccentTone, string> = {

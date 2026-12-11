@@ -71,12 +71,12 @@ const visibleTabs = CATEGORY_TABS.filter((tab) => tab.key === 'all' || tabCounts
             '按月均流量需求、线路架构与适用人群整理的套餐规格对比，帮助快速匹配最适合的使用档位。'}
         </p>
 
-        {(brand.plansIntro?.note || referenceSource) && (
+        {(brand.plansIntro?.note || referenceSource?.label) && (
           <div class="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
             <Info class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
             <p>
               {brand.plansIntro?.note}{' '}
-              {referenceSource && <a href={referenceSource.href} class="font-semibold text-[var(--accent)] hover:underline">{referenceSource.label}</a>}
+              {referenceSource?.label && <a href={referenceSource.href} class="font-semibold text-[var(--accent)] hover:underline">{referenceSource.label}</a>}
             </p>
           </div>
         )}
@@ -367,7 +367,7 @@ const visibleTabs = CATEGORY_TABS.filter((tab) => tab.key === 'all' || tabCounts
         <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-indigo-200/80 bg-[var(--bg-surface)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-indigo-900/60">
           <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
             <span>
-              {referenceSource ? '选定套餐后，在结算页输入优惠码并核对实付金额。' : brand.slug === 'yinxingren'
+              {!brand.couponCode ? '选定套餐后，前往服务面板核对规格和实付金额。' : referenceSource ? '选定套餐后，在结算页输入优惠码并核对实付金额。' : brand.slug === 'yinxingren'
                 ? '对照好目标档位后，可在官网结账时使用本站专属 8 折优惠码（无次数限制）：'
                 : '对照好目标档位后，可在官网结账时使用本站专属优惠码：'}
             </span>

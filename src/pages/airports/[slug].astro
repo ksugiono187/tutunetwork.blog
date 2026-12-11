@@ -238,7 +238,9 @@ const brandSchema = [
         <h2 id="listing-scope-heading" class="font-bold text-[var(--text-primary)]">收录状态与资料范围</h2>
         <p class="mt-2">
           {brand.plansIntro?.referenceSource
-            ? '访问入口和优惠码由维护者提供，套餐参数整理自公开参考资料。'
+            ? brand.plansIntro.referenceSource.label
+              ? `访问入口${brand.couponCode ? '和优惠码' : ''}由维护者提供，套餐参数整理自公开参考资料。`
+              : '套餐价格和流量为参考，购买时请以服务面板为准。'
             : '目前收录访问入口，套餐和节点性能尚未核验。'}
           需要比较其他方案，可结合<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看资料，并按自己的网络与业务复测。
         </p>

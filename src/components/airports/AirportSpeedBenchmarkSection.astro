@@ -66,7 +66,7 @@ const benchmark = brand.speedBenchmark;
               <img src={benchmark.sourceImage.src} width={benchmark.sourceImage.width} height={benchmark.sourceImage.height} alt={benchmark.sourceImage.alt} loading="lazy" decoding="async" class="h-auto w-full rounded-lg" />
             </a>
             <figcaption class="mt-2 text-xs text-[var(--text-muted)]">
-              图为站点维护者提供的测速导出截图。<a href={benchmark.sourceImage.src} class="font-semibold text-[var(--accent)] hover:underline" target="_blank" rel="noopener noreferrer">打开原尺寸 PNG</a>
+              <a href={benchmark.sourceImage.src} class="font-semibold text-[var(--accent)] hover:underline" target="_blank" rel="noopener noreferrer">打开原尺寸 PNG</a>
             </figcaption>
           </figure>
         </details>
@@ -139,14 +139,14 @@ const benchmark = brand.speedBenchmark;
                   </div>
                 </dl>
 
-                <p class="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+                {region.analysis && <p class="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
                   {region.analysis}
-                </p>
+                </p>}
               </div>
 
-              <div class="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--text-muted)]">
+              {region.recommendedFor && <div class="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] font-medium text-[var(--text-muted)]">
                 建议用途：{region.recommendedFor}
-              </div>
+              </div>}
             </article>
           );
         })}
