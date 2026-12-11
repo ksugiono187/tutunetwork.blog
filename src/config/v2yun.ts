@@ -3,6 +3,7 @@ import type { AirportBrandItem, AirportPlanItem } from '@/config/airports';
 
 const entryHost = 'fast.v2yunvipaff.com';
 const inviteCode = 'xYEe8gyb';
+const couponCode = 'rabbit';
 
 const referenceSpecs = {
   speedLimit: '不限速（参考）',
@@ -92,6 +93,8 @@ export const V2YUN_BRAND: AirportBrandItem = {
   description: '唯兔云收录两档年付、四档周期订阅和三档一次性流量包。可通过线路检测入口进入服务面板核对当前售价和计费条款。',
   url: `https://${entryHost}/#/?code=${inviteCode}`,
   entryLabel: '访问唯兔云线路检测入口',
+  couponCode,
+  couponLabel: '结算优惠码',
   highlights: [
     '年付档的参考流量为每月 45 GB 或 75 GB。',
     '四档周期订阅的参考月流量为 150–1,000 GB。',
@@ -116,12 +119,13 @@ export const V2YUN_BRAND: AirportBrandItem = {
       { label: '品牌名称', value: '唯兔云（V2云）' },
       { label: '线路检测入口', value: entryHost },
       { label: '邀请参数', value: `${inviteCode}（已附在访问链接中）` },
+      { label: '结算优惠码', value: `${couponCode}（适用套餐、抵扣金额及有效期以结算页为准）` },
       { label: '流量口径', value: '周期订阅列每月额度，一次性流量包列总额度。' },
       { label: '测速样本', value: '2026-12-11 晚高峰，覆盖五个地区的 60 个节点。', href: '#benchmark', linkText: '查看测速图与分地区摘要' },
     ],
     onboardingSteps: [
       { step: '01', title: '打开线路检测入口', detail: '等页面完成检测，再打开推荐目标。若结果为空，可使用入口页的重新检测功能，并核对实际打开的域名。' },
-      { step: '02', title: '核对邀请参数和套餐', detail: `如注册页显示邀请信息，检查是否带入 ${inviteCode}。选择套餐前，核对计费周期、流量刷新、设备数和退款条件。` },
+      { step: '02', title: '核对套餐并输入优惠码', detail: `如注册页显示邀请信息，检查是否带入 ${inviteCode}。选购时核对计费周期、流量刷新、设备数和退款条件，再在结算页输入 ${couponCode}，确认优惠是否适用及实际付款金额。` },
       { step: '03', title: '导入订阅并验证连接', detail: '开通后在服务面板选择与客户端匹配的订阅格式。导入成功后，使用常用网站或应用测试连接，再核对面板上的流量扣减。' },
     ],
     usageTips: [
