@@ -1,4 +1,4 @@
-import { GLOBAL_CLOUD_COUPON_CODE } from '@/config/global-cloud';
+import { FEATURED_AIRPORT_BRANDS } from '@/config/airports';
 import type { AccentTone } from '@/config/taxonomy';
 
 export type FaqCategoryKey = 'brands' | 'selection' | 'coupon' | 'nextin' | 'clients' | 'policy';
@@ -33,8 +33,8 @@ export interface FaqItem {
 export const FAQ_CATEGORIES: FaqCategoryMeta[] = [
   {
     key: 'brands',
-    label: '14 大品牌横评与实测',
-    description: '隐形人等 14 家实测品牌定位、60 节点晚高峰延迟/峰值对比、官网认证与原生 IP 差异。',
+    label: '品牌比较与测速',
+    description: '按地区、延迟、下载速度和套餐条件比较品牌。',
     tone: 'indigo',
   },
   {
@@ -70,14 +70,14 @@ export const FAQ_CATEGORIES: FaqCategoryMeta[] = [
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
-  // 1. 14 大品牌横评与实测（SEO 核心长尾词矩阵）
+  // 品牌比较与测速
   {
     id: 'faq-9-brands-overview',
     category: 'brands',
-    question: '本站收录的隐形人等全部 14 家实测机场各自定位与适合什么人群？',
+    question: '如何按预算、常用地区和测速记录选择机场？',
     answer:
-      '全站 14 家品牌均已完成 60 节点晚高峰实测与完整套餐收录（总计 840 条实测样本节点）：TOP 1「隐形人」主推全场景主力（9 档全规格 + Nextin 识别码 yxr + 8 折不限次码 tutunetwork888）；轻量高性价比看「无忧链接」（¥79/年 全站最低年付门槛 + 175.63 MB/s 峰值冠军）、「飞猫云」（¥84/年 · 双 ISP）、「灵猫」（¥85/年 · 69.9 ms 均值 · 港台零慢点）、「梯子云」（¥89/年 · 67.4 ms 均值全站最低）、「Firefly机场」（¥96/年 · 78.3% FullCone 冠军）、「闪跃」（¥96/年 · 美国全稳）与「灵动云」（¥99/年）；大流量与团队折上折重点看「跨界云」（1.8TB ¥130/月 叠长周期折扣 + 港日零慢点）、「浪网 WaveNet」（2.0TB 券后 ¥0.080/GB + ¥239 独立 IP 守号包）、「大佬云」（96.7% 全站最高健康率 + 7 折码 dly88）与「暮光加速」（400G 买断）；高纯净出口与 NAT1 看「微风网络」（全 IPLC + 双 ISP）与「飞V」（76.7% FullCone + 原生独享）。',
-    relatedLink: { label: '前往机场推荐榜单查看全部 14 家详情', href: '/airports/' },
+      '先列出每月流量、设备数和常用地区，再从能按月试用的方案中挑选。低频备用可以看无忧链接或唯兔云的年付与一次性方案。常用地区固定时，按品牌详情页的同地区节点均速和建连延迟对比，再用自己的网络在晚高峰复测。',
+    relatedLink: { label: '在机场推荐榜单查看品牌详情', href: '/airports/' },
     secondaryLink: { label: '打开折后单 GB 性价比计算器', href: '/projects/#cost-calculator' },
     defaultOpen: true,
   },
@@ -94,18 +94,18 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-peak-benchmark-ranking',
     category: 'brands',
-    question: '根据 14 家机场各自 60 节点晚高峰（19:25–21:30）实测图，哪几家平均延迟最低、峰值最高、全表最稳？',
+    question: '12 月 11 日的晚高峰样本里，哪些品牌延迟低、下载快？',
     answer:
-      '横向对比 14 家 60 节点 12 秒连续测速样本（各含港 20 · 日/新/美/台各 10，合计 840 节点）：1）平均 TLS 延迟最低前三名依次为「梯子云 LadderCloud」（67.4 ms）、「浪网 WaveNet」（68.4 ms）、「灵猫」（69.9 ms，港台 30 条零慢点），「大佬云」（70.0 ms）紧随其后；2）单点下载最高峰值冠军由「无忧链接」凭 HK09 AnyTLS 刷新（175.63 MB/s，约 1.41 Gbps），其次是「飞猫云」（173.90 MB/s）与「梯子云」（167.66 MB/s）；3）全表无低速告警健康率第一名为「大佬云」（96.7%，58/60 稳健且日新美台零慢点），「梯子云」（95.0%，日台零慢点）与「灵猫」（95.0%，港台零慢点）并列第二，「跨界云」（93.3%，港日零慢点）、「无忧链接」（93.3%，日新零慢点）与「隐形人」「飞V」同处 93.3% 高稳梯队。',
+      '这批截图覆盖 13 家品牌，每家 60 个节点。隐形人样本的平均 TLS RTT 为 57.3 ms，平均下载 110.22 MB/s，最高短时峰值 226.40 MB/s。唯兔云平均下载 73.85 MB/s，全球云平均 TLS RTT 为 61.6 ms。各品牌测量时刻不同，选购时应比较自己常用地区的均速、峰值和 HTTPS 建连延迟。单次测速无法评估长期稳定性。',
     relatedLink: { label: '查看机场推荐各品牌测速解析汇总', href: '/airports/' },
     secondaryLink: { label: '对比路线技术与梯队矩阵', href: '/airports/compare/' },
   },
   {
     id: 'faq-budget-annual-picks',
     category: 'brands',
-    question: '平时用量不大或只想低成本保活备用，这 14 家机场的「年付入门方案」最低多少钱？对比怎么样？',
+    question: '平时用量不大，哪些年付入门方案值得对照？',
     answer:
-      '14 家品牌目前全部提供高性价比年付保活档（均为每 30 天刷新流量）：全站门槛最低的是「无忧链接」MINI链接（¥79/年 · 40GB/月，还可用优惠码 wuyou666），其次为「飞猫云」学生版（¥84/年 · 50GB/月，可用 9 折码 flycat888）、「灵猫·年付小包」（¥85/年 · 45GB/月，可用码 lingmao）、「梯子云」（¥89/年 · 60GB/月，可用 85 折码 2hy85）；¥96–¥99 价位聚集了「大佬云」（¥96/年 · 60GB，7 折码 dly88 更省）、「Firefly年付版」「闪跃年付版」「跨界年付版」（均 ¥96/年 · 60GB/月，各配专属码）与「灵动云」「飞V」（均 ¥99/年 · 70GB / 65GB）；¥109–¥137 主力保活可选「隐形人」（¥109/年 · 80GB，8 折码 tutunetwork888）、「暮光加速」（¥109/年 · 70GB）、「浪网 WaveNet」（¥119/年 · 80GB）及「微风网络」（¥137/年 · 100GB）。',
+      '可以先比较无忧链接 MINI（¥79/年，40 GB/月）、唯兔云年付限量款（参考 ¥79.90/年，45 GB/月）、飞猫云学生版（¥84/年，50 GB/月）和梯子云（¥89/年，60 GB/月）。确认流量刷新日、限量档是否在售、设备数和首年实付后，再比较长期成本。',
     relatedLink: { label: '在计算器对比全部年付折后均价', href: '/projects/#cost-calculator' },
     secondaryLink: { label: '前往机场推荐榜单挑选', href: '/airports/' },
   },
@@ -130,11 +130,11 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-fullcone-gaming-nat',
     category: 'brands',
-    question: '外服联机游戏、语音连麦或 P2P 传输看重 FullCone NAT，14 家实测哪几家支持度更高？',
+    question: '外服联机或语音通话时，如何看测速图里的 FullCone？',
     answer:
-      '根据 14 家品牌 60 节点实测报告中的 UDP 类型统计，该批次记录不能代表家庭主机的最终 NAT 等级或长期表现；其中 FullCone 占比最高的前三名为：第一名「Firefly机场」（47/60 达 78.3%，港/日/新/台达 75%–80%）、第二名「飞V」（46/60 达 76.7%，港/新/台各 80%）、第三名「灵猫」（45/60 达 75.0%，日本 9/10 · 台湾 8/10）；其次是「梯子云 LadderCloud」（43/60 达 71.7%）以及并列 70.0%（42/60）的「隐形人」与「跨界云」（新加坡 9/10 · 香港 16/20）。',
-    relatedLink: { label: '查看 Firefly 78.3% FullCone 测速报告', href: '/airports/firefly/#benchmark' },
-    secondaryLink: { label: '查看飞V 76.7% FullCone 解析', href: '/airports/flyv/#benchmark' },
+      'FullCone 是该节点在报告里的 UDP 探测结果，主机的 NAT 状态还受家用路由、运营商和客户端影响。先在目标地区挑两三个节点，用同一个游戏或语音应用验证联机，再比较往返延迟、抖动和丢包。标为 Unknown 的节点需要用实际应用复测。',
+    relatedLink: { label: '查看 Firefly UDP 测速记录', href: '/airports/firefly/#benchmark' },
+    secondaryLink: { label: '查看飞V UDP 测速记录', href: '/airports/flyv/#benchmark' },
   },
 
   // 2. 购买与套餐选型
@@ -157,9 +157,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-onetime-all-brands',
     category: 'selection',
-    question: '想买永不过期的「不限时 / 永久买断流量包」，这 14 家机场分别有哪些规格和价格可选？',
+    question: '想买一次性流量包，应该比较哪些规格？',
     answer:
-      '全站 14 家机场全部上架了永不过期的买断/终身包：百元以内低门槛看「无忧链接」100GB（¥98）、「Firefly机场」100GB（¥100）、「灵猫」100GB（¥100）、「灵动云」200GB（¥168，8 折券后仅 ¥134.40）、「闪跃」100GB（¥150）、「梯子云」120GB（¥169）、「飞猫云」200GB（¥188）与「飞V」130GB（¥189）；中大容量均衡看「跨界云」300GB（¥200）、「无忧链接」300GB（¥288）、「闪跃」200GB（¥288）、「微风网络」270GB（¥200）/ 570GB（¥370）、「暮光加速」400GB（¥318）、「隐形人」160GB（¥229，限 1 台）/ 420GB（¥549，限 2 台）、「大佬云」200GB（¥268）/ 500GB（¥498）与「灵猫」500GB（¥350）；独立 IP 与旗舰长储还有「浪网」180GB 独立 IP（¥239，限 1 台）及 600GB–1.0TB 永久包（飞V 600G ¥799、梯子云 700G ¥849、浪网 900G ¥1099、隐形人 1.0TB ¥1199）。',
+      '先看总流量、有效期、设备数和用完后的处理方式。本站收录的入门示例有无忧链接 100 GB（¥98）、Firefly 100 GB（¥100）、灵猫 100 GB（¥100），也可以看唯兔云的 100、200 或 500 GB 一次性包。购买前确认结算页面是否写明有效期与设备限制。',
     relatedLink: { label: '在计算器切换「永久 / 一次性不限时」比价', href: '/projects/#cost-calculator' },
   },
   {
@@ -173,9 +173,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-iepl-vs-transit',
     category: 'selection',
-    question: '为什么全站优先整理 IEPL / IPLC 专线机场？晚高峰跟普通直连或公网中转差距在哪里？',
+    question: 'IEPL、IPLC 与公网中转在晚高峰有什么差别？',
     answer:
-      '普通直连或公网中转线路在晚高峰（20:00–23:00）国际出口拥堵时极易发生高丢包与延迟飙升；而 IEPL / IPLC 通过端到端内网物理/以太网专线传输，几乎不受普通民用出口拥堵波及。以本站收录的 14 家晚高峰实测为例，全场平均 TLS RTT 集中在 67.4–74.1 ms、港线普遍压在 18–38 ms 且多数维持 50–120 MB/s 以上连续下载速率，单节点峰值高达 175.63 MB/s，明显优于普通公网线路。',
+      'IEPL 和 IPLC 描述线路的交付方式，公网中转的路径则受上下游网络和路由影响。接入运营商、终端和出口负载也会影响实际表现。对比时保持同一设备、运营商、目标地区和应用，分别记录建连延迟、下载均速与波动。',
     relatedLink: { label: '阅读四种线路技术原理深度对比', href: '/airports/compare/' },
   },
 
@@ -185,7 +185,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'coupon',
     question: '本站收录的机场优惠码有哪些？',
     answer:
-      `本站记录的大佬云优惠码为「dly88」（7 折），隐形人「tutunetwork888」（8 折），暮光加速「mm88」（8 折），飞V「fly1111」（8 折），浪网 WaveNet「lw888」（8 折），灵动云「ld888」（8 折），梯子云 LadderCloud「2hy85」（85 折），微风网络 Breezenet「weifeng90」（9 折），飞猫云「flycat888」（9 折）。其他收录优惠码包括 Firefly机场「firefly」、灵猫「lingmao」、闪跃 FlashLeap「shanyue」、无忧链接「wuyou666」、跨界云「kuajie」和全球云「${GLOBAL_CLOUD_COUPON_CODE}」。请以各品牌结算页显示的适用条件、抵扣金额和实际应付金额为准。`,
+      '本站整理的结算码包括' + FEATURED_AIRPORT_BRANDS.filter((brand) => brand.couponCode && !brand.couponLabel?.includes('邀请')).map((brand) => `${brand.name}「${brand.couponCode}」`).join('、') + '。适用套餐、抵扣金额和有效期请以结算页为准。',
     relatedLink: { label: '打开全部品牌折后价格计算器', href: '/projects/#cost-calculator' },
     secondaryLink: { label: '返回排行榜一键复制优惠码', href: '/airports/' },
     defaultOpen: true,
@@ -204,7 +204,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'coupon',
     question: '年付、月付套餐的流量是每月 1 号固定清零，还是从购买日算每 30 天刷新？',
     answer:
-      '全站收录的 14 家品牌主流周期套餐（例如隐形人「星耀风暴」、无忧链接「MINI链接」、梯子云「天梯随行」等）均以自购买日或账单日起算每 30 天自动刷新重置（不会出现月底买入只用两三天就清零的问题）。具体账单重置日期在各自官网用户中心仪表盘均有实时倒计时；若单月提前耗尽额度，部分面板支持重置当前月度流量或升级更大包。',
+      '周期包可能按账单日、固定日期或固定天数刷新，具体看套餐规则。确认刷新日以及买年付后流量是按月发放还是一次到账。如流量提前用完，再核对控制台能否重置或升级。',
     relatedLink: { label: '核对星耀风暴流量规则', href: '/airports/yinxingren/#plan-starlight-365' },
   },
   {
@@ -212,7 +212,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'coupon',
     question: '节点名称里常说的「1x 计费倍率」是什么意思？可以用什么工具排查自己节点有没有被 2x–5x 扣流？',
     answer:
-      '所谓倍率是指流量实际消耗与额度扣除的换算比例（部分商家对高成本冷门节点标 2x–5x）。本站收录的 14 家机场主力专线节点均明确标注 1.0x / x1 真实计费不放大；如果您在第三方订阅里怀疑被多扣流，可以将订阅节点列表粘贴到本站「实用工具实验室」的订阅本地体检工具中，一键扫描是否存在 2x、3x 等高倍率标记。',
+      '1× 通常表示传输多少就扣多少，2× 表示以两倍计入套餐额度。客户端节点名可能没有标注倍率，可先用本站的本地体检查节点文字，再用少量测试流量与控制台扣量对照。',
     relatedLink: { label: '使用订阅节点本地体检工具排查倍率', href: '/projects/#sub-inspector' },
     secondaryLink: { label: '了解 Rule 规则分流节流技巧', href: '/blog/proxy-protocols-and-routing-basics/' },
   },
@@ -275,9 +275,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-client-downloads',
     category: 'clients',
-    question: 'Windows、macOS 和 Android 推荐用什么客户端？能支持全部 14 家机场的 Vless / AnyTLS 节点吗？',
+    question: '如何选择支持 VLESS 或 AnyTLS 的客户端？',
     answer:
-      '从 14 家实测图表中可见，目前主流节点普遍运行在 Vless 与 AnyTLS 协议生态上。桌面端推荐使用 Clash Verge Rev（v1.5+）、Mihomo Party 或 sing-box，安卓端推荐 ClashMetaForAndroid 或 v2rayNG，苹果端推荐 Nextin / Shadowrocket，均能完整兼容 Vless / AnyTLS / Trojan 等协议。请务必通过本站「科学上网」专栏提供的 GitHub 官方仓库与官方网站直达链接下载，切勿轻信百度/Bing 广告中的第三方包装站。',
+      '按操作系统和订阅格式筛选，先核对客户端当前版本所用内核的协议支持，再通过官网或官方仓库下载。导入后分别测试普通网页和目标应用，遇到未知协议报错时先核对订阅与内核版本。',
     relatedLink: { label: '获取全平台官方安全下载直达链接', href: '/tutorials/' },
     defaultOpen: true,
   },
@@ -314,8 +314,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'policy',
     question: '多台手机、电脑共用同一个账号会封号吗？各品牌的设备数限制规则有什么不同？',
     answer:
-      '在个人合理自用前提下（手机 + 电脑 + 平板同时在线），全站 14 家品牌绝大多数「年付/月付周期订阅」均明确支持不限制同时在线设备数，正常多端协同无需担心；但请勿公开分享订阅地址引发异常 IP 风控。需要单独留意设备数上限的仅是少数特定档位：例如「隐形人」一次性买断包按规格严格限 1 台 / 2 台 / 3 台设备，「浪网」180GB 独立 IP 小流量包明确限 1 台守号设备，「跨界云 · 轻云 Lite（季付）」明确支持 2 台设备，购买前对照各品牌详情页说明即可。',
-    relatedLink: { label: '核对全部 14 家品牌完整规格与设备限制', href: '/airports/' },
+      '购买前确认服务方限制的是登录设备、同时在线设备还是并发 IP。部分一次性或独享 IP 套餐有单独的设备上限。多个设备共用时，请按结算页和服务条款核对，并妥善保管订阅地址。',
+    relatedLink: { label: '核对品牌套餐规格与设备限制', href: '/airports/' },
   },
   {
     id: 'faq-peak-node-fluctuation',

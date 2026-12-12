@@ -21,7 +21,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
         type="search"
         autofocus
         autocomplete="off"
-        placeholder="搜索文章标题、关键词、标签或分类..."
+        placeholder="搜索文章、品牌或优惠码"
         class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
       />
       <button
@@ -38,7 +38,7 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
     <p id="tutu-search-status" class="sr-only" role="status"></p>
     <div id="tutu-search-results" class="max-h-[55vh] overflow-y-auto p-2.5">
       <div class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">
-        输入关键词即可实时检索文章，或前往 <a href="/search/" class="text-[var(--accent)] underline">独立搜索页</a>
+        输入关键词即可实时检索文章和品牌，或前往 <a href="/search/" class="text-[var(--accent)] underline">独立搜索页</a>
       </div>
     </div>
 
@@ -61,76 +61,16 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
           关闭
         </span>
       </div>
-      <a href="/search/" class="font-medium text-[var(--accent)] hover:underline">完整搜索页 →</a>
+      <a href="/search/" id="tutu-search-page" class="font-medium text-[var(--accent)] hover:underline">完整搜索页 →</a>
     </div>
   </div>
 </dialog>
 
 <script>
-  interface SearchItem {
-    id: string;
-    url: string;
-    title: string;
-    description: string;
-    categoryName: string;
-    tags: string[];
-    seriesTitle?: string;
-    pubDate: string;
-    headings: string[];
-  }
+  import { loadSearchIndex, matchSearchItems, type SearchItem } from "@/utils/search";
 
-  let searchRequest: Promise<SearchItem[]> | undefined;
   let activeIndex = -1;
   let currentMatches: SearchItem[] = [];
-
-  function loadSearchIndex(): Promise<SearchItem[]> {
-    searchRequest ??= fetch('/search-index.json').then(async (response) => {
-      if (!response.ok) throw new Error('Search index is unavailable');
-      return (await response.json()) as SearchItem[];
-    }).catch((error) => {
-      searchRequest = undefined;
-      throw error;
-    });
-    return searchRequest;
-  }
-
-  function scoreItem(item: SearchItem, query: string): number {
-    const q = query.trim().toLowerCase();
-    if (!q) return 1;
-    const terms = q.split(/\s+/).filter(Boolean);
-    let score = 0;
-
-    for (const term of terms) {
-      let termMatched = false;
-      if (item.title.toLowerCase().includes(term)) {
-        score += 12;
-        termMatched = true;
-      }
-      if (item.tags.some((t) => t.toLowerCase().includes(term))) {
-        score += 7;
-        termMatched = true;
-      }
-      if (item.categoryName.toLowerCase().includes(term)) {
-        score += 6;
-        termMatched = true;
-      }
-      if (item.seriesTitle && item.seriesTitle.toLowerCase().includes(term)) {
-        score += 5;
-        termMatched = true;
-      }
-      if (item.headings.some((h) => h.toLowerCase().includes(term))) {
-        score += 4;
-        termMatched = true;
-      }
-      if (item.description.toLowerCase().includes(term)) {
-        score += 3;
-        termMatched = true;
-      }
-      if (!termMatched) return 0;
-    }
-
-    return score;
-  }
 
   function renderResults(items: SearchItem[], query: string) {
     const container = document.getElementById('tutu-search-results');
@@ -138,14 +78,14 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
 
     container.replaceChildren();
     const status = document.getElementById('tutu-search-status');
-    if (status) status.textContent = `显示 ${Math.min(items.length, 10)} 篇文章`;
+    if (status) status.textContent = `显示 ${Math.min(items.length, 10)} 条结果`;
     currentMatches = items;
     activeIndex = items.length > 0 ? 0 : -1;
 
     if (items.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'px-4 py-8 text-center text-sm text-[var(--text-muted)]';
-      empty.textContent = query.trim() ? `未找到与 “${query}” 相关的文章` : '暂无可搜索的文章';
+      empty.textContent = query.trim() ? `未找到与 “${query}” 相关的结果` : '暂无可搜索的内容';
       container.appendChild(empty);
       return;
     }
@@ -210,16 +150,13 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
 
   async function updateSearch(modal: HTMLDialogElement, input: HTMLInputElement) {
     const query = input.value;
+    const fullSearch = modal.querySelector<HTMLAnchorElement>('#tutu-search-page');
+    if (fullSearch) fullSearch.href = query.trim() ? `/search/?${new URLSearchParams({ q: query.trim() })}` : '/search/';
     currentMatches = [];
     try {
       const items = await loadSearchIndex();
       if (!modal.isConnected || !modal.open || input.value !== query) return;
-      const matches = query.trim()
-        ? items.map((item) => ({ item, score: scoreItem(item, query) }))
-            .filter((result) => result.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .map((result) => result.item)
-        : items.slice(0, 6);
+      const matches = query.trim() ? matchSearchItems(items, query) : items.slice(0, 6);
       renderResults(matches, query);
     } catch {
       if (!modal.isConnected || !modal.open || input.value !== query) return;
@@ -266,6 +203,11 @@ import { Search, X, CornerDownLeft } from '@lucide/astro';
 
       input.addEventListener('keydown', (e) => {
         if (e.isComposing) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSearchModal();
+          return;
+        }
         const count = Math.min(currentMatches.length, 10);
         if (count === 0) return;
 

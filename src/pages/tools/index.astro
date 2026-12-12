@@ -5,7 +5,6 @@ import IpDetectorTool from '@/components/tools/IpDetectorTool.astro';
 import SpeedTestTool from '@/components/tools/SpeedTestTool.astro';
 import SpeedHistoryTool from '@/components/tools/SpeedHistoryTool.astro';
 import { PROJECTS_LIST } from '@/config/projects';
-import { SITE_CONFIG } from '@/config/site';
 ---
 
 <BaseLayout
@@ -20,32 +19,28 @@ import { SITE_CONFIG } from '@/config/site';
       <span class="text-[var(--text-secondary)]">网络工具</span>
     </nav>
 
-    <header class="mb-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+    <header class="mb-6 border-b border-[var(--border-subtle)] pb-5">
+      <div class="grid gap-4">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300">
-            <Wrench class="h-3.5 w-3.5" />
-            <span>Network Toolbox · {SITE_CONFIG.name}</span>
-          </div>
-          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            网络工具箱与实用小助手
+          <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            网络工具箱
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            浏览器网络诊断工作台：支持 <strong class="font-semibold text-[var(--text-primary)]">IP 登记与 GeoIP 比对</strong>、<strong class="font-semibold text-[var(--text-primary)]">ISP/机房特征参考</strong>、DNS/IPv6/WebRTC 线索排查，以及 <strong class="font-semibold text-[var(--text-primary)]">阶段限时与载荷预算测速、Fastly/Gcore 跨网 CDN 对照与成绩图导出</strong>；若排查发现持续掉速或线路不适合当前需求，可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>按预算与使用场景比较线路；网络检测会访问第三方服务，数据处理方式见各工具说明。
+            选择要检测的项目并查看各工具的数据说明。若测速表明当前线路不适合你的使用场景，可以在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>比较其他线路。
           </p>
 
-          <div class="mt-4 flex flex-wrap gap-2 text-xs">
+          <div class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <a
               href="#ip-check"
               class="rounded-lg border border-indigo-200/80 bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-700 hover:border-indigo-400 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300"
             >
-              IP 登记、用途线索与泄漏排查
+              IP 与泄漏检查
             </a>
             <a
               href="#speed-test"
               class="rounded-lg border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 hover:border-emerald-400 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
             >
-              专业全速带宽测速仪
+              带宽与延迟测速
             </a>
             <a
               href="#diag-domain-input"
@@ -64,7 +59,7 @@ import { SITE_CONFIG } from '@/config/site';
 
         <a
           href="/projects/"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          class="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline hover:text-[var(--accent)]"
         >
           <span>实用工具实验室</span>
           <ArrowRight class="h-4 w-4" />

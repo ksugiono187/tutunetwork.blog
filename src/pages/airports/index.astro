@@ -66,21 +66,12 @@ const airportsSchema = [
     '@type': 'ItemList',
     name: '2026 机场推荐排行榜',
     itemListOrder: 'https://schema.org/ItemListOrderAscending',
-    itemListElement: [
-      ...FEATURED_AIRPORT_BRANDS.map((brand, idx) => ({
-        '@type': 'ListItem',
-        position: idx + 1,
-        name: brand.name,
-        description: brand.description,
-        url: brand.url,
-      })),
-      ...AIRPORT_RANK_TIERS.map((tier, idx) => ({
-        '@type': 'ListItem',
-        position: FEATURED_AIRPORT_BRANDS.length + idx + 1,
-        name: tier.title,
-        description: tier.summary,
-      })),
-    ],
+    itemListElement: FEATURED_AIRPORT_BRANDS.map((brand, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: brand.name,
+      url: new URL('/airports/' + brand.slug + '/', SITE_CONFIG.url).href,
+    })),
   },
 ];
 
@@ -142,13 +133,16 @@ const scenarioGuides = [
             机场推荐排行榜
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            本篇<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐榜单</a>整理不同机场方案的线路质量、节点表现、计费模式特点与稳定性评估方法。本页按技术架构与真实使用场景划分榜单梯队，不虚构未实测跑分或商业价格，为您提供客观清晰的机场选择与横向对比参考。
+            在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐榜单</a>可以比较 {FEATURED_AIRPORT_BRANDS.length} 家品牌的套餐、计费方式与节点测速。先按预算和常用地区筛选，再到品牌详情核对测试日期、流量刷新和购买条件。
           </p>
 
           <!-- In-page section shortcuts -->
           <div class="mt-5 flex flex-wrap gap-2 text-xs">
             <a href="#ranking" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
               榜单梯队总览
+            </a>
+            <a href="#partner-brands" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              找品牌与套餐
             </a>
             <a href="#category-guides" class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
               优质 / 性价比 / 高端解析
@@ -344,7 +338,7 @@ const scenarioGuides = [
 
       <!-- 更多收录合作品牌（一排四个紧凑卡片矩阵） -->
       {partnerBrands.length > 0 && (
-        <div class="mb-10" id="partner-brands">
+        <div class="mb-10 scroll-mt-24" id="partner-brands">
           <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>
               <h3 class="text-lg font-bold text-[var(--text-primary)]">更多收录合作品牌</h3>

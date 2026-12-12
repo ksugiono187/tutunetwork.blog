@@ -13,26 +13,26 @@ const categories = getAllCategories(posts);
 const tags = getAllTags(posts);
 
 const coreHubPages = [
-  { label: '精选机场推荐（全站权重基石页 · Priority 1.0）', href: '/airports/', badge: 'Pillar 1.0' },
-  { label: '主站首页', href: '/', badge: '0.9' },
-  { label: '隐形人官方认证与九档详情', href: '/airports/yinxingren/', badge: '0.9' },
-  { label: '机场线路与选型对比矩阵', href: '/airports/compare/', badge: '0.9' },
-  { label: '热门机场测评', href: '/reviews/', badge: '0.8' },
-  { label: '科学上网指南与客户端下载', href: '/tutorials/', badge: '0.8' },
-  { label: '科学上网实用工具实验室（全品牌比价 / Clash / 订阅体检）', href: '/projects/', badge: '0.8' },
-  { label: '免费共享外区 Apple ID 账号池', href: '/apple-id/', badge: '0.8' },
-  { label: '常见问题百科 FAQ', href: '/faq/', badge: '0.8' },
-  { label: '网络排错与命令工具箱', href: '/tools/', badge: '0.8' },
-  { label: '全部文章列表', href: '/blog/', badge: '0.8' },
-  { label: '专题专栏合集', href: '/series/', badge: '0.8' },
-  { label: '分类目录与标签云索引', href: '/categories/', badge: '0.7' },
-  { label: '关于我们与友情链接', href: '/about/', badge: '0.5' },
+  { label: '机场推荐排行榜', href: '/airports/' },
+  { label: '主站首页', href: '/' },
+  { label: '隐形人品牌与套餐详情', href: '/airports/yinxingren/' },
+  { label: '机场线路与选型对比矩阵', href: '/airports/compare/' },
+  { label: '热门机场测评', href: '/reviews/' },
+  { label: '科学上网指南与客户端下载', href: '/tutorials/' },
+  { label: '科学上网实用工具实验室（全品牌比价 / Clash / 订阅体检）', href: '/projects/' },
+  { label: '免费共享外区 Apple ID 账号池', href: '/apple-id/' },
+  { label: '常见问题百科 FAQ', href: '/faq/' },
+  { label: '网络排错与命令工具箱', href: '/tools/' },
+  { label: '全部文章列表', href: '/blog/' },
+  { label: '专题专栏合集', href: '/series/' },
+  { label: '分类目录与标签云索引', href: '/categories/' },
+  { label: '关于我们与友情链接', href: '/about/' },
 ];
 ---
 
 <BaseLayout
   title="网站地图 Sitemap"
-  description={`${SITE_CONFIG.name} 完整 HTML 网站地图与 XML Sitemap 索引：集中导航核心「机场推荐」榜单、${FEATURED_AIRPORT_BRANDS.length} 家收录品牌与专线专页、实用工具箱、5 大专栏与全部 ${posts.length} 篇实用文章。`}
+  description={`${SITE_CONFIG.name} 完整 HTML 网站地图与 XML Sitemap 索引：集中导航核心「机场推荐」榜单、${FEATURED_AIRPORT_BRANDS.length} 家收录品牌与专线专页、实用工具箱、专题专栏与全部 ${posts.length} 篇实用文章。`}
   keywords="站点地图,网站地图,Sitemap,机场推荐,tutunetwork.blog"
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -53,11 +53,7 @@ const coreHubPages = [
             全站站点地图导航
           </h1>
           <p class="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            集中索引 {SITE_CONFIG.name} 全站核心专栏、工具实验室、{posts.length} 篇实用教程与 {tags.length} 个主题标签；其中全站最高权重核心入口为
-            <a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">
-              机场推荐
-            </a>
-            排行榜，汇集 {FEATURED_AIRPORT_BRANDS.length} 家精选专线品牌配套对比与优惠码。
+            按栏目、品牌或主题查找内容。需要比较套餐与节点时，可以在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看 {FEATURED_AIRPORT_BRANDS.length} 家品牌。
           </p>
         </div>
 
@@ -71,42 +67,6 @@ const coreHubPages = [
           >
             <span>sitemap-index.xml</span>
             <ArrowRight class="h-3.5 w-3.5" />
-          </a>
-          <a
-            href="/sitemap-0.xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-astro-reload
-            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            sitemap-0.xml
-          </a>
-          <a
-            href="/sitemap.xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-astro-reload
-            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            sitemap.xml
-          </a>
-          <a
-            href="/robots.txt"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-astro-reload
-            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2.5 font-mono font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            robots.txt
-          </a>
-          <a
-            href={`/${SITE_CONFIG.indexNowKey}.txt`}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-astro-reload
-            class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2.5 font-mono font-medium text-emerald-700 transition hover:border-emerald-400 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
-          >
-            IndexNow ✓
           </a>
         </div>
       </div>
@@ -125,9 +85,6 @@ const coreHubPages = [
               <a href={item.href} class="font-medium text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline">
                 {item.label}
               </a>
-              <span class="shrink-0 rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                {item.badge}
-              </span>
             </li>
           ))}
         </ul>

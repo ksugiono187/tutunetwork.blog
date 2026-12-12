@@ -3,7 +3,6 @@ import {
   Activity,
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   ChevronRight,
   CircleCheck,
   Compass,
@@ -266,47 +265,43 @@ const tutorialsSchema = [
     </nav>
 
     <!-- Hero -->
-    <header class="mb-12 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <header class="mb-7 max-w-3xl">
+      <div class="grid gap-4">
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
-            <BookOpen class="h-3.5 w-3.5" />
-            <span>Proxy Architecture & Tutorials · {SITE_CONFIG.name}</span>
-          </div>
-          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            科学上网新手教程、配置实战与官方资源库
+          <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            科学上网教程
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            从传输协议标准（TLS 1.3 / DoH）、多平台开源客户端官方安全渠道，到 Clash Verge Rev 规则分流、url-test 自动测速与 DNS 防泄漏排错，帮助你建立系统且可靠的跨境访问体验；尚未确定主力线路时，可先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>选择稳定机场后再导入订阅。
+            按顺序了解协议、安装客户端和配置规则。遇到连接问题时，可直接跳到排错。准备导入订阅前，可以在<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>核对方案和客户端要求。
           </p>
         </div>
 
         <div class="flex shrink-0 flex-wrap gap-3">
           <a
-            href="/blog/proxy-protocols-and-routing-basics/"
+            href="#learning-path"
             class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
           >
-            <span>从第一步原理读起</span>
+            <span>查看三步入门路径</span>
             <ArrowRight class="h-4 w-4" />
           </a>
           <a
-            href="/airports/yinxingren/"
+            href="#authoritative-refs-heading"
             class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <span>主力机场推荐</span>
+            <span>客户端官方资源</span>
           </a>
           <a
-            href="/tools/"
+            href="#troubleshooting-heading"
             class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <span>排错工具箱</span>
+            <span>常见故障排查</span>
           </a>
         </div>
       </div>
     </header>
 
     <!-- 3-Step Roadmap -->
-    <section class="mb-12">
+    <section id="learning-path" class="mb-12 scroll-mt-24">
       <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
@@ -355,7 +350,7 @@ const tutorialsSchema = [
     </section>
 
     <section class="mb-12" aria-labelledby="troubleshooting-heading">
-      <h2 id="troubleshooting-heading" class="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+      <h2 id="troubleshooting-heading" class="scroll-mt-24 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
         遇到问题，先按现象排查
       </h2>
       <p class="mt-2 mb-5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">

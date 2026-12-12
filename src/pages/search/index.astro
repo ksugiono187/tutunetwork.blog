@@ -4,25 +4,24 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '@/config/site';
 ---
 
-<BaseLayout title="站内搜索" description={`在 ${SITE_CONFIG.name} 中搜索全部文章、标签与专栏内容。`} noindex={true}>
+<BaseLayout title="站内搜索" description={`在 ${SITE_CONFIG.name} 中搜索文章、机场品牌、优惠码和站点栏目。`} noindex={true}>
   <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
     <header class="mb-8">
-      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">Search</span>
       <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-        站内文章搜索
+        站内搜索
       </h1>
       <p class="mt-2 text-sm text-[var(--text-secondary)]">
-        支持对文章标题、摘要、分类、标签及正文章节标题进行多关键词组合匹配；若想直接对比稳定线路与节点方案，也可先前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看精选榜单。
+        可搜索文章、品牌、优惠码和工具。想直接比较套餐与线路，也可前往<a href="/airports/" class="font-semibold text-[var(--accent)] hover:underline">机场推荐</a>查看精选榜单。
       </p>
     </header>
 
     <div class="relative mb-6">
-      <label class="sr-only" for="page-search-input">搜索文章</label>
+      <label class="sr-only" for="page-search-input">搜索站内内容</label>
       <Search class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
       <input
         id="page-search-input"
         type="search"
-        placeholder="输入关键词，例如：Astro、网络、架构、MDX..."
+        placeholder="输入关键词，例如：唯兔云、晚高峰测速、DNS"
         class="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3.5 pl-12 pr-4 text-base text-[var(--text-primary)] shadow-2xs placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
       />
     </div>
@@ -32,18 +31,7 @@ import { SITE_CONFIG } from '@/config/site';
   </div>
 
   <script>
-    interface SearchItem {
-      id: string;
-      url: string;
-      title: string;
-      description: string;
-      categoryName: string;
-      tags: string[];
-      seriesTitle?: string;
-      pubDate: string;
-      readingTimeText: string;
-      headings: string[];
-    }
+    import { loadSearchIndex, matchSearchItems, type SearchItem } from "@/utils/search";
 
     async function initDedicatedSearch() {
       const input = document.getElementById('page-search-input') as HTMLInputElement | null;
@@ -55,9 +43,7 @@ import { SITE_CONFIG } from '@/config/site';
 
       let items: SearchItem[] = [];
       try {
-        const res = await fetch('/search-index.json');
-        if (!res.ok) throw new Error('Search index is unavailable');
-        items = (await res.json()) as SearchItem[];
+        items = await loadSearchIndex();
       } catch {
         meta.textContent = '搜索索引加载失败，请刷新重试。';
         return;
@@ -66,32 +52,11 @@ import { SITE_CONFIG } from '@/config/site';
       if (!input.isConnected) return;
 
       const render = (query: string) => {
-        const q = query.trim().toLowerCase();
-        const terms = q.split(/\s+/).filter(Boolean);
+        const matched = matchSearchItems(items, query);
 
-        const matched = !terms.length
-          ? items
-          : items
-              .map((item) => {
-                let score = 0;
-                for (const t of terms) {
-                  let hit = false;
-                  if (item.title.toLowerCase().includes(t)) { score += 10; hit = true; }
-                  if (item.tags.some((tag) => tag.toLowerCase().includes(t))) { score += 6; hit = true; }
-                  if (item.categoryName.toLowerCase().includes(t)) { score += 5; hit = true; }
-                  if (item.headings.some((h) => h.toLowerCase().includes(t))) { score += 4; hit = true; }
-                  if (item.description.toLowerCase().includes(t)) { score += 3; hit = true; }
-                  if (!hit) return { item, score: 0 };
-                }
-                return { item, score };
-              })
-              .filter((r) => r.score > 0)
-              .sort((a, b) => b.score - a.score)
-              .map((r) => r.item);
-
-        meta.textContent = q
-          ? `共找到 ${matched.length} 篇与 “${query.trim()}” 相关的文章`
-          : `全部可检索文章（${items.length} 篇）`;
+        meta.textContent = query.trim()
+          ? `共找到 ${matched.length}  条与 “${query.trim()}” 相关的结果`
+          : `全部可检索内容（${items.length} 条）`;
 
         resultsEl.replaceChildren();
 
@@ -122,7 +87,8 @@ import { SITE_CONFIG } from '@/config/site';
           dateSpan.className = 'font-mono text-[var(--text-muted)]';
           dateSpan.textContent = `${item.pubDate} · ${item.readingTimeText}`;
 
-          top.append(badge, dateSpan);
+          top.append(badge);
+          if (item.pubDate && item.readingTimeText) top.append(dateSpan);
 
           const h2 = document.createElement('h2');
           h2.className = 'mt-2.5 text-base font-bold text-[var(--text-primary)]';

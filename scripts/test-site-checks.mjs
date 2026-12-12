@@ -46,6 +46,22 @@ test('built-site check detects missing anchors, files and metadata', (t) => {
   assert.ok(result.errors.some((error) => error.includes('description')));
 });
 
+test('built-site check rejects mismatched canonicals, duplicate IDs and noindex sitemap entries', (t) => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, 'index.html'), `
+    <title>首页</title><meta name="description" content="站点首页">
+    <link rel="canonical" href="https://www.tutunetwork.blog/">
+    <meta property="og:url" content="https://tutunetwork.blog/">
+    <meta name="robots" content="noindex, follow">
+    <main><h1 id="content">首页</h1><p id="content">可在<a href="/airports/">机场推荐</a>查看各品牌测速。</p></main>
+  `);
+  fs.writeFileSync(path.join(root, 'sitemap-0.xml'), '<urlset><url><loc>https://tutunetwork.blog/</loc></url></urlset>');
+  const { errors } = checkBuiltSite(root);
+  assert.ok(errors.some((error) => error.includes('canonical')));
+  assert.ok(errors.some((error) => error.includes('重复 HTML ID content')));
+  assert.ok(errors.some((error) => error.includes('Sitemap 含无对应可索引 HTML')));
+});
+
 test('sitemap reads frontmatter dates, never dates from code examples or build time', (t) => {
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'guide.md'), '---\npubDate: 2026-11-01\nupdatedDate: 2026-12-02\n---\n```\nupdatedDate: 2099-01-01\n```');
